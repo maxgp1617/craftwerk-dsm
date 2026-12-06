@@ -1,0 +1,10 @@
+id;name;role;component;unit;domain;integer;note
+A;Die area;design;Logic die;mm²;positive;0;Illustrative placeholder
+n;Memory layers;design;Main memory;layers;positive;1;Illustrative placeholder
+L;Context length;design;Outside the stack;tokens;positive;1;Scenario input, kept in the editable input vector
+Amem;Memory die area;derived;Main memory;mm²;positive;0;Illustrative placeholder
+C;Memory capacity;derived;Main memory;GB;positive;0;Decimal gigabytes
+B;Memory bandwidth;derived;Memory connection;TB/s;positive;0;Decimal terabytes per second
+U;Users that fit;derived;Main memory;users;positive;0;Continuous capacity approximation, not an integer admission count
+s;Interactivity;performance;Chiplet stack;words/s/user;positive;0;illustrative example calls these words, not independently validated tokens
+Theta;Throughput;performance;Chiplet stack;words/s;positive;0;Illustrative KPI

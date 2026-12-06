@@ -1,0 +1,10 @@
+# Python 3.11 or newer. Same RaGraph API as the teacher's workshops.
+# 1.24.1 avoids the older plot extra's openchord/NumPy dependency conflict.
+ragraph[plot]==1.24.1
+sympy>=1.12,<2
+numpy>=2.4.4,<3
+pandas>=2.0,<3
+matplotlib>=3.7,<4
+nbformat>=5.9,<6
+ipykernel>=6,<8
+openpyxl>=3.1,<4

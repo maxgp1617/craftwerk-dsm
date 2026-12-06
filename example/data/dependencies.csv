@@ -1,0 +1,12 @@
+source;target;exists;type;note
+A;Amem;1;spatial;Memory die follows logic footprint
+Amem;C;1;spatial;Area determines capacity per layer
+n;C;1;spatial;Additional memory layers add capacity
+A;B;1;spatial;Area determines available connections
+C;U;1;data;Memory space available for user contexts
+L;U;1;data;Context length determines space per user
+B;s;1;data;Bandwidth available for reading weights and contexts
+U;s;1;data;Concurrent users determine context traffic
+L;s;1;data;Context length determines read traffic
+U;Theta;1;data;Total throughput scales with concurrent users
+s;Theta;1;data;Total throughput includes per-user interactivity
