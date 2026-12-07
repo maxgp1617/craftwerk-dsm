@@ -41,7 +41,7 @@ rather than overwriting them with the included blank templates.
 | `dsm_model.py` | Common results/export and original complete CSV/Python mode |
 | `dsm_plot.py` | Labelled matrix and native interactive RaGraph view |
 | `run_model.py` | Terminal entry point using the same functions |
-| `outputs/` | Calculated values/statuses, matrices, issue report and figures |
+| `outputs/` | Latest results: values/statuses, matrices, issue report and figures. Stored in git and overwritten on every run, so commit it after a rerun to share new figures |
 
 ## Fill the parameter workbook
 
@@ -251,7 +251,6 @@ physical limits to your inventory and equations as the model develops.
 
 ```bash
 python run_model.py                         # Combined Excel workbooks
-python run_model.py --goal-demo             # Separate three-tab demo in outputs_goal/
 python run_model.py --examples              # Explicit example-sheet demonstration
 python run_model.py --mode csv              # Original numerical model
 python -m pip install -r requirements-dev.txt

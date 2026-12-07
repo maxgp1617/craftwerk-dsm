@@ -1,0 +1,133 @@
+;source;target;exists;type;status;note;evidence_source;origin;partial_symbolic;partial_value;e;e_status
+0;U;Theta;1.0;data;confirmed;More concurrent users linearly multiply total chiplet token throughput.;"Pope et al. (2023); Project plan Sec. 3.5";declared;s;;;pending_values
+1;s;Theta;1.0;data;confirmed;Higher per-user interactivity linearly scales total token throughput.;"Pope et al. (2023); Project plan Sec. 3.5";declared;U;1.0;;pending_values
+2;t_token;s;1.0;data;confirmed;Interactivity is the reciprocal of decode step time per token.;"Pope et al. (2023); Yuan et al. (2024)";declared;-1/t_token**2;;;pending_values
+3;P_sys;eot;1.0;power;confirmed;Higher facility power per chiplet directly increases energy per token.;"Samsi et al. (2023); Project plan Sec. 4.1";declared;1/Theta;;;pending_values
+4;Theta;eot;1.0;data;confirmed;Higher token throughput amortizes power across more tokens per second.;"Samsi et al. (2023); Project plan Sec. 4.1";declared;-P_sys/Theta**2;;;pending_values
+5;t_comm;t_token;1.0;data;assumed;Exposed activation communication latency added to step time.;"Pope et al. (2023); Shao et al. (2019)";declared;1;1.0;;pending_values
+6;t_mem;t_token;1.0;data;confirmed;Memory-bound branch of roofline decode step time.;"Williams et al. (2009); Yuan et al. (2024)";declared;Heaviside(-t_comp + t_mem);;;pending_values
+7;t_comp;t_token;1.0;data;confirmed;Compute-bound branch of roofline decode step time.;"Williams et al. (2009); Yuan et al. (2024)";declared;Heaviside(t_comp - t_mem);;;pending_values
+8;D_mem;t_mem;1.0;data;confirmed;More bytes read per step increases memory transfer time.;"Pope et al. (2023); Kipply (2022)";declared;1/B_m_eff;;;pending_values
+9;B_m_eff;t_mem;1.0;data;confirmed;Higher effective memory bandwidth reduces memory transfer time.;"Pope et al. (2023); Kipply (2022)";declared;-D_mem/B_m_eff**2;;;pending_values
+10;N_w;W;1.0;data;confirmed;More resident weight parameters linearly increase stored weight bytes.;"Pope et al. (2023); Euclyd kickoff (2026)";declared;b_w;1.0;1.0;ok
+11;b_w;W;1.0;data;confirmed;Higher bytes per weight linearly increase stored weight bytes.;"Pope et al. (2023); Yuan et al. (2024)";declared;N_w;12800000000.0;1.0;ok
+12;N_kv;k;1.0;data;confirmed;More KV elements per token linearly increase KV-cache bytes per token.;"Pope et al. (2023); Kipply (2022)";declared;b_kv;1.0;1.0;ok
+13;b_kv;k;1.0;data;confirmed;Higher bytes per KV element linearly increase KV-cache bytes per token.;"Pope et al. (2023); Yuan et al. (2024)";declared;N_kv;8000.0;1.0;ok
+14;W;D_mem;1.0;data;confirmed;Stored model weights are read once per decode step.;"Pope et al. (2023); Euclyd kickoff (2026)";declared;1;1.0;0.9799310128566949;ok
+15;k;D_mem;1.0;data;confirmed;Larger KV-cache footprint per token increases bytes read per step.;"Pope et al. (2023); Kipply (2022)";declared;L*U;32768.0;0.02006898714330511;ok
+16;U;D_mem;1.0;data;confirmed;Each concurrent user adds its own KV-cache read traffic.;"Pope et al. (2023); Euclyd kickoff (2026)";declared;L*k;262144000.0;0.02006898714330511;ok
+17;L;D_mem;1.0;data;confirmed;Longer context linearly increases KV-cache bytes read per step.;"Pope et al. (2023); Kipply (2022)";declared;U*k;8000.0;0.02006898714330511;ok
+18;A_die;A_mem;1.0;spatial;assumed;3D stacked memory footprint matches logic die area.;"Euclyd kickoff (2026); Li et al. (2025)";declared;1;1.0;1.0;ok
+19;A_mem;C_m;1.0;spatial;confirmed;Larger memory die area increases capacity per layer.;"Euclyd kickoff (2026); Mo et al. (2026)";declared;n_layer*rho_mem;160000000000000.0;1.0;ok
+20;rho_mem;C_m;1.0;spatial;confirmed;Higher areal storage density increases memory capacity.;"Euclyd kickoff (2026); Mo et al. (2026)";declared;A_mem*n_layer;0.0016;1.0;ok
+21;n_layer;C_m;1.0;spatial;confirmed;More stacked memory layers scale total capacity linearly.;"Euclyd kickoff (2026); Mo et al. (2026)";declared;A_mem*rho_mem;4000000000.0;1.0;ok
+22;C_m;U_max;1.0;data;confirmed;More total memory capacity allows more user KV caches to fit.;"Pope et al. (2023); Euclyd kickoff (2026)";declared;1/(L*k);3.814697265625e-09;1.6666666666666667;ok
+23;W;U_max;1.0;data;confirmed;Larger model weight footprint reduces remaining space for KV caches.;"Pope et al. (2023); Euclyd kickoff (2026)";declared;-1/(L*k);-3.814697265625e-09;-0.6666666666666666;ok
+24;L;U_max;1.0;data;confirmed;Longer context per user reduces how many users fit in memory.;"Pope et al. (2023); Kipply (2022)";declared;-(C_m - W)/(L**2*k);-0.0022351741790771484;-1.0;ok
+25;k;U_max;1.0;data;confirmed;Larger KV-cache per token reduces maximum concurrent users.;"Pope et al. (2023); Kipply (2022)";declared;-(C_m - W)/(L*k**2);-0.0091552734375;-1.0;ok
+26;f_conn;B_m;1.0;data;confirmed;Higher per-lane signaling rate increases aggregate bandwidth.;"Li et al. (2025); Mo et al. (2026)";declared;A_mem*rho_conn/8;125000.0;1.0;ok
+27;A_mem;B_m;1.0;spatial;confirmed;Larger 3D interface area provides proportionally more vertical lanes.;"Li et al. (2025); Mo et al. (2026)";declared;f_conn*rho_conn/8;1.25e+18;1.0;ok
+28;rho_conn;B_m;1.0;spatial;confirmed;Higher vertical bond/TSV density increases aggregate bandwidth.;"Li et al. (2025); Mo et al. (2026)";declared;A_mem*f_conn/8;50000.0;1.0;ok
+29;eta_mem;B_m_eff;1.0;data;assumed;Bank conflicts and protocol overhead reduce usable bandwidth fraction.;"Mo et al. (2026); Pope et al. (2023)";declared;B_m*(1 - r_ref);;;pending_values
+30;B_m;B_m_eff;1.0;data;confirmed;Raw vertical bandwidth scales sustained effective bandwidth.;Mo et al. (2026);declared;eta_mem*(1 - r_ref);;;pending_values
+31;r_ref;B_m_eff;1.0;data;confirmed;DRAM refresh cycles steal usable memory bandwidth.;"Liu et al. (2013); Eckert et al. (2014)";declared;-B_m*eta_mem;-212500000000000.0;;pending_values
+32;r_ref_0;r_ref;1.0;thermal;confirmed;Baseline refresh share at reference temperature.;Liu et al. (2013);declared;exp(alpha_ref*(T_mem - T_ref));;;pending_values
+33;alpha_ref;r_ref;1.0;thermal;confirmed;Controls steepness of exponential refresh rise with temperature.;Liu et al. (2013);declared;r_ref_0*(T_mem - T_ref)*exp(alpha_ref*(T_mem - T_ref));;;pending_values
+34;T_mem;r_ref;1.0;thermal;confirmed;Higher memory temperature accelerates capacitor leakage and refresh rate.;"Liu et al. (2013); Eckert et al. (2014)";declared;alpha_ref*r_ref_0*exp(alpha_ref*(T_mem - T_ref));;;pending_values
+35;T_ref;r_ref;1.0;thermal;confirmed;Reference temperature anchor (358.15 K) for refresh scaling.;Liu et al. (2013);declared;-alpha_ref*r_ref_0*exp(alpha_ref*(T_mem - T_ref));;;pending_values
+36;n_layer;R_th_stack;1.0;thermal;confirmed;Additional stacked memory layers lengthen the vertical heat path.;"Eckert et al. (2014); Mo et al. (2026)";declared;k_hot*(R_th_bond + thk_mem/k_Si)/A_die;0.040033783783783784;1.0;ok
+37;R_th_bond;R_th_stack;1.0;thermal;confirmed;Bonding interface thermal resistance accumulates per stacked layer.;"Eckert et al. (2014); Mo et al. (2026)";declared;k_hot*n_layer/A_die;60000.0;0.9367088607594938;ok
+38;k_hot;R_th_stack;1.0;thermal;assumed;Localized power hotspots increase effective vertical thermal resistance.;"Eckert et al. (2014); Project plan Sec. 4.1";declared;n_layer*(R_th_bond + thk_mem/k_Si)/A_die;0.21351351351351353;1.0;ok
+39;A_die;R_th_stack;1.0;spatial;confirmed;Larger die area lowers 1D vertical thermal resistance.;"Eckert et al. (2014); Mo et al. (2026)";declared;-k_hot*n_layer*(R_th_bond + thk_mem/k_Si)/A_die**2;-1601.3513513513512;-1.0;ok
+40;thk_mem;R_th_stack;1.0;thermal;confirmed;Thicker memory silicon dies add conductive resistance per layer.;Eckert et al. (2014);declared;k_hot*n_layer/(A_die*k_Si);405.40540540540536;0.06329113924050632;ok
+41;k_Si;R_th_stack;1.0;thermal;confirmed;Silicon thermal conductivity governs conductive resistance through dies.;Eckert et al. (2014);declared;-k_hot*n_layer*thk_mem/(A_die*k_Si**2);-0.00013696128560993425;-0.06329113924050633;ok
+42;T_top;T_mem;1.0;thermal;confirmed;Boundary temperature at top of stack sets thermal baseline.;"Eckert et al. (2014); Project plan Sec. 3.1";declared;1;1.0;;pending_values
+43;P_chip;T_mem;1.0;thermal;confirmed;Chiplet heat dissipation raises memory temperature across vertical resistance.;"Eckert et al. (2014); Mo et al. (2026)";declared;R_th_stack;0.3202702702702703;;pending_values
+44;R_th_stack;T_mem;1.0;thermal;confirmed;Higher vertical thermal resistance increases temperature rise for a given power.;"Eckert et al. (2014); Mo et al. (2026)";declared;P_chip;;;pending_values
+45;P_ref;P_chip;1.0;power;confirmed;DRAM refresh power adds to total chiplet power (closes thermal-refresh loop).;"Liu et al. (2013); Eckert et al. (2014)";declared;1;1.0;;pending_values
+46;P_logic;P_chip;1.0;power;confirmed;Logic die power is a primary component of total chiplet power.;"Horowitz (2014); Eckert et al. (2014)";declared;1;1.0;;pending_values
+47;P_mem;P_chip;1.0;power;confirmed;3D main memory access power adds to total chiplet power.;"Horowitz (2014); O'Connor et al. (2017)";declared;1;1.0;;pending_values
+48;O_step;t_comp;1.0;data;confirmed;More arithmetic operations per step increase compute time.;"Williams et al. (2009); Pope et al. (2023)";declared;1/F_c_eff;1.8165225074404762e-15;0.9999999999999999;ok
+49;F_c_eff;t_comp;1.0;data;confirmed;Higher sustained compute throughput reduces compute time.;"Williams et al. (2009); Pope et al. (2023)";declared;-O_step/F_c_eff**2;-8.620372434862619e-20;-1.0;ok
+50;U;O_step;1.0;data;confirmed;Decode arithmetic operations scale linearly with concurrent users.;"Pope et al. (2023); Euclyd kickoff (2026)";declared;2*L*N_kv + 2*N_w;26124288000.0;1.0;ok
+51;N_w;O_step;1.0;data;confirmed;Each resident weight parameter requires 2 FLOPs per token per user.;"Pope et al. (2023); Gholami et al. (2024)";declared;2*U;2.0;0.9799310128566949;ok
+52;L;O_step;1.0;data;confirmed;Longer context linearly increases attention FLOPs over the KV cache.;"Pope et al. (2023); Yuan et al. (2024)";declared;2*N_kv*U;16000.0;0.02006898714330511;ok
+53;N_kv;O_step;1.0;data;confirmed;Each KV-cache scalar element requires 2 FLOPs per token per user (MHA).;"Pope et al. (2023); Yuan et al. (2024)";declared;2*L*U;65536.0;0.02006898714330511;ok
+54;f;F_tile;1.0;data;confirmed;Higher clock frequency linearly increases peak compute per tile.;"Williams et al. (2009); Yuan et al. (2024)";declared;2*m_pe;2048.0;1.0;ok
+55;m_pe;F_tile;1.0;data;confirmed;More MAC units per tile increase peak compute per tile.;"Williams et al. (2009); Yuan et al. (2024)";declared;2*f;3000000000.0;1.0;ok
+56;F_tile;F_c_eff;1.0;data;confirmed;Per-tile compute scales total chiplet compute.;"Pope et al. (2023); Yuan et al. (2024)";declared;eta_comp*n_pe;179.2;1.0000000000000002;ok
+57;eta_comp;F_c_eff;1.0;data;assumed;Utilization factor converts peak FLOP/s to sustained compute.;"Pope et al. (2023); Yuan et al. (2024)";declared;F_tile*n_pe;786432000000000.0;1.0000000000000002;ok
+58;n_pe;F_c_eff;1.0;data;confirmed;More compute tiles per chiplet scale aggregate compute linearly.;"Pope et al. (2023); Yuan et al. (2024)";declared;F_tile*eta_comp;2150399999999.9998;0.9999999999999999;ok
+59;t_noc;t_comm;1.0;data;assumed;On-chip activation movement contributes to communication delay.;"Dally & Towles (2004); Shao et al. (2019)";declared;1;1.0;0.059054443415661954;ok
+60;t_c2c;t_comm;1.0;data;assumed;Inter-chiplet activation movement contributes to communication delay.;"Shao et al. (2019); Das Sharma (2023)";declared;1;1.0;0.940945556584338;ok
+61;f;B_noc;1.0;data;confirmed;Higher clock frequency linearly scales NoC link transfer rate.;Dally & Towles (2004);declared;sqrt(n_pe)*w_noc/8;1024.0;1.0;ok
+62;w_noc;B_noc;1.0;data;confirmed;Wider NoC channels linearly increase bisection bandwidth.;Dally & Towles (2004);declared;f*sqrt(n_pe)/8;3000000000.0;1.0;ok
+63;n_pe;B_noc;1.0;spatial;assumed;2D square mesh bisection crosses sqrt(n_pe) parallel links.;"Dally & Towles (2004); Shao et al. (2019)";declared;f*w_noc/(16*sqrt(n_pe));3000000000.0;0.5;ok
+64;n_pe;N_hops;1.0;spatial;assumed;Average Manhattan hop count scales as (2/3)*sqrt(n_pe) on a 2D mesh.;"Dally & Towles (2004); Shao et al. (2019)";declared;1/(3*sqrt(n_pe));0.020833333333333332;0.5;ok
+65;B_noc;t_noc;1.0;data;confirmed;Higher NoC bandwidth lowers serialization delay.;"Dally & Towles (2004); Shao et al. (2019)";declared;-U*d_act_noc/B_noc**2;-4.238552517361111e-19;-0.9786216831249086;ok
+66;f;t_noc;1.0;data;confirmed;Higher clock frequency shortens cycle time per router hop.;Dally & Towles (2004);declared;-L_hop*N_hops/f**2;-9.481481481481482e-18;-0.021378316875091338;ok
+67;U;t_noc;1.0;data;confirmed;Batch size scales on-chip activation volume linearly.;"Dally & Towles (2004); Shao et al. (2019)";declared;d_act_noc/B_noc;6.510416666666666e-07;0.9786216831249087;ok
+68;d_act_noc;t_noc;1.0;data;assumed;Activation bytes per user set NoC serialization load.;Shao et al. (2019);declared;U/B_noc;6.510416666666666e-13;0.9786216831249087;ok
+69;N_hops;t_noc;1.0;data;confirmed;More router hops increase zero-load NoC latency.;Dally & Towles (2004);declared;L_hop/f;1.3333333333333333e-09;0.021378316875091338;ok
+70;L_hop;t_noc;1.0;data;confirmed;More clock cycles per router hop increase zero-load latency.;Dally & Towles (2004);declared;N_hops/f;7.111111111111111e-09;0.02137831687509134;ok
+71;B_c2c;t_c2c;1.0;data;confirmed;Higher D2D link bandwidth reduces serialization time.;"Das Sharma (2023); Shao et al. (2019)";declared;-U*d_act_c2c/B_c2c**2;-2.6e-18;-0.24528301886792456;ok
+72;N_sync;t_c2c;1.0;data;assumed;More inter-chiplet sync hops per token accumulate link latency.;Pope et al. (2023);declared;t_lat_c2c;5e-08;0.7547169811320754;ok
+73;t_lat_c2c;t_c2c;1.0;data;confirmed;Higher per-message D2D latency increases exposed sync time.;"Das Sharma (2023); Shao et al. (2019)";declared;N_sync;160.0;0.7547169811320754;ok
+74;U;t_c2c;1.0;data;confirmed;Batch size scales inter-chiplet activation payload linearly.;"Pope et al. (2023); Shao et al. (2019)";declared;d_act_c2c/B_c2c;2.6e-06;0.24528301886792453;ok
+75;d_act_c2c;t_c2c;1.0;data;assumed;Activation bytes sent off-chiplet determine link transfer volume.;"Pope et al. (2023); Shao et al. (2019)";declared;U/B_c2c;1e-12;0.24528301886792453;ok
+76;PUE;P_sys;1.0;power;confirmed;Facility cooling and distribution overhead scales total wall-plug power.;"ISO/IEC 30134-2; Samsi et al. (2023)";declared;P_pd;;;pending_values
+77;P_pd;P_sys;1.0;power;confirmed;Board-level input power drives facility-level power draw.;ISO/IEC 30134-2;declared;PUE;1.15;;pending_values
+78;P_chip;P_pd;1.0;power;confirmed;Chiplet power consumption sets board input power demand.;Project plan Appendix A (K10/K22);declared;1/eta_pd;1.1111111111111112;;pending_values
+79;eta_pd;P_pd;1.0;power;confirmed;Lower converter/PDN efficiency increases conversion losses and input power.;Project plan Appendix A (K10/K22);declared;-P_chip/eta_pd**2;;;pending_values
+80;P_leak;P_logic;1.0;power;confirmed;Static logic and SRAM leakage dissipates continuously on the logic die (closes thermal-leakage loop).;Liao et al. (2005);declared;1;1.0;;pending_values
+81;P_c2c;P_logic;1.0;power;confirmed;Die-to-die PHY switching power dissipates at logic die edges.;"Das Sharma (2023); Shao et al. (2019)";declared;1;1.0;;pending_values
+82;P_comp;P_logic;1.0;power;confirmed;Dynamic compute switching power dissipates on the logic die.;Horowitz (2014);declared;1;1.0;;pending_values
+83;P_noc;P_logic;1.0;power;confirmed;On-chip NoC switching power dissipates on the logic die.;"Dally & Towles (2004); Shao et al. (2019)";declared;1;1.0;;pending_values
+84;C_op;e_op;1.0;power;confirmed;Higher effective switched capacitance per FLOP linearly raises energy per operation.;"Horowitz (2014); Liao et al. (2005)";declared;V**2;0.5625;1.0;ok
+85;V;e_op;1.0;power;confirmed;Dynamic switching energy per FLOP scales quadratically with core supply voltage.;"Horowitz (2014); Liao et al. (2005)";declared;2*C_op*V;2.25e-13;2.0;ok
+86;e_op;P_comp;1.0;power;confirmed;Higher energy per FLOP linearly scales dynamic compute power.;Horowitz (2014);declared;O_step*s;;;pending_values
+87;O_step;P_comp;1.0;data;confirmed;More arithmetic operations per decode step increase compute power.;"Pope et al. (2023); Samsi et al. (2023)";declared;e_op*s;;;pending_values
+88;s;P_comp;1.0;data;confirmed;Higher step rate executes more operations per second, raising dynamic compute power.;"Pope et al. (2023); Samsi et al. (2023)";declared;O_step*e_op;0.0022042368;;pending_values
+89;e_mem_bit;P_mem;1.0;power;confirmed;Higher access energy per bit linearly scales dynamic memory power.;"Horowitz (2014); O'Connor et al. (2017); Li et al. (2025)";declared;8*D_mem*s;;;pending_values
+90;s;P_mem;1.0;data;confirmed;Higher decode step rate increases sustained memory bit-transfer rate and power.;"Pope et al. (2023); Li et al. (2025)";declared;8*D_mem*e_mem_bit;0.00417988608;;pending_values
+91;D_mem;P_mem;1.0;data;confirmed;More bytes read per decode step increase memory access power.;"Pope et al. (2023); O'Connor et al. (2017)";declared;8*e_mem_bit*s;;;pending_values
+92;e_noc_hop;P_noc;1.0;power;confirmed;Higher energy per bit per hop linearly raises NoC power.;"Dally & Towles (2004); Shao et al. (2019)";declared;8*N_hops*U*d_act_noc*s;;;pending_values
+93;N_hops;P_noc;1.0;spatial;assumed;More average router hops multiply energy spent per transferred bit.;"Dally & Towles (2004); Shao et al. (2019)";declared;8*U*d_act_noc*e_noc_hop*s;;;pending_values
+94;s;P_noc;1.0;data;confirmed;Higher decode step rate scales NoC switching frequency and power.;Dally & Towles (2004);declared;8*N_hops*U*d_act_noc*e_noc_hop;4.266666666666667e-06;;pending_values
+95;d_act_noc;P_noc;1.0;data;assumed;Activation payload per user determines bits traversing the NoC per step.;Shao et al. (2019);declared;8*N_hops*U*e_noc_hop*s;;;pending_values
+96;U;P_noc;1.0;data;confirmed;More concurrent users multiply on-chip activation traffic and NoC power.;Shao et al. (2019);declared;8*N_hops*d_act_noc*e_noc_hop*s;;;pending_values
+97;e_c2c_bit;P_c2c;1.0;power;confirmed;Higher D2D energy per bit linearly scales inter-chiplet link power.;"Das Sharma (2023); Shao et al. (2019)";declared;8*U*d_act_c2c*s;;;pending_values
+98;s;P_c2c;1.0;data;confirmed;Higher decode step rate scales D2D link bit rate and power.;Das Sharma (2023);declared;8*U*d_act_c2c*e_c2c_bit;4.16e-06;;pending_values
+99;d_act_c2c;P_c2c;1.0;data;assumed;Off-chiplet activation payload per user sets D2D bit traffic per step.;"Pope et al. (2023); Shao et al. (2019)";declared;8*U*e_c2c_bit*s;;;pending_values
+100;U;P_c2c;1.0;data;confirmed;More concurrent users multiply off-chiplet activation volume and link power.;"Pope et al. (2023); Shao et al. (2019)";declared;8*d_act_c2c*e_c2c_bit*s;;;pending_values
+101;S_sram;A_sram;1.0;spatial;confirmed;Larger on-die SRAM capacity requires proportionally more silicon area.;Project plan Appendix A (K2);declared;1/rho_sram;3.3333333333333334e-13;1.0;ok
+102;rho_sram;A_sram;1.0;spatial;confirmed;Higher SRAM areal density shrinks silicon area for a given buffer size.;Project plan Appendix A (K2);declared;-S_sram/rho_sram**2;-7.11111111111111e-18;-0.9999999999999999;ok
+103;A_die;A_logic_act;1.0;spatial;confirmed;Total logic die footprint sets available non-SRAM logic area.;Project plan Appendix A (K6/K2);declared;1;1.0;1.1194029850746268;ok
+104;A_sram;A_logic_act;1.0;spatial;confirmed;On-die SRAM area subtracts from non-SRAM logic area.;Project plan Appendix A (K2);declared;-1;-1.0;-0.11940298507462686;ok
+105;k_hot;R_th_logic;1.0;thermal;assumed;Localized compute hotspots raise effective logic-to-memory thermal resistance.;Eckert et al. (2014);declared;(R_th_bond + thk_logic/k_Si)/A_die;0.02668918918918919;1.0;ok
+106;A_die;R_th_logic;1.0;spatial;confirmed;Larger logic die area lowers 1D vertical thermal resistance.;Eckert et al. (2014);declared;-k_hot*(R_th_bond + thk_logic/k_Si)/A_die**2;-200.1689189189189;-1.0;ok
+107;R_th_bond;R_th_logic;1.0;thermal;confirmed;Bottom logic-to-memory bond interface impedes vertical heat flow.;"Eckert et al. (2014); Mo et al. (2026)";declared;k_hot/A_die;7500.0;0.9367088607594938;ok
+108;thk_logic;R_th_logic;1.0;thermal;confirmed;Thicker logic die silicon increases conductive resistance.;Eckert et al. (2014);declared;k_hot/(A_die*k_Si);50.67567567567567;0.06329113924050632;ok
+109;k_Si;R_th_logic;1.0;thermal;confirmed;Silicon thermal conductivity governs conductive resistance through logic die.;Eckert et al. (2014);declared;-k_hot*thk_logic/(A_die*k_Si**2);-1.7120160701241782e-05;-0.06329113924050633;ok
+110;T_mem;T_logic;1.0;thermal;confirmed;Stacked memory temperature above sets the thermal floor for the bottom logic die.;"Eckert et al. (2014); Mo et al. (2026)";declared;1;1.0;;pending_values
+111;P_logic;T_logic;1.0;thermal;confirmed;Logic die heat dissipation raises T_logic above T_mem (thermal-leakage loop).;"Eckert et al. (2014); Liao et al. (2005)";declared;R_th_logic;0.040033783783783784;;pending_values
+112;R_th_logic;T_logic;1.0;thermal;confirmed;Higher logic-to-memory thermal resistance increases logic temperature rise.;Eckert et al. (2014);declared;P_logic;;;pending_values
+113;A_logic_act;P_leak_logic;1.0;spatial;confirmed;More non-SRAM logic silicon area draws proportionally more static leakage.;Liao et al. (2005);declared;I_leak_0*V*exp(beta_leak*(T_logic - T_ref));;;pending_values
+114;V;P_leak_logic;1.0;power;confirmed;Higher core supply voltage scales static leakage power.;Liao et al. (2005);declared;A_logic_act*I_leak_0*exp(beta_leak*(T_logic - T_ref));;;pending_values
+115;I_leak_0;P_leak_logic;1.0;power;confirmed;Higher baseline leakage current density linearly increases logic leakage power.;Liao et al. (2005);declared;A_logic_act*V*exp(beta_leak*(T_logic - T_ref));;;pending_values
+116;beta_leak;P_leak_logic;1.0;thermal;confirmed;Controls exponential steepness of logic leakage rise with temperature.;Liao et al. (2005);declared;A_logic_act*I_leak_0*V*(T_logic - T_ref)*exp(beta_leak*(T_logic - T_ref));;;pending_values
+117;T_logic;P_leak_logic;1.0;thermal;confirmed;Higher logic junction temperature exponentially increases subthreshold leakage.;Liao et al. (2005);declared;A_logic_act*I_leak_0*V*beta_leak*exp(beta_leak*(T_logic - T_ref));;;pending_values
+118;T_ref;P_leak_logic;1.0;thermal;confirmed;Reference temperature anchor (358.15 K) for baseline leakage density.;Liao et al. (2005);declared;-A_logic_act*I_leak_0*V*beta_leak*exp(beta_leak*(T_logic - T_ref));;;pending_values
+119;S_sram;P_leak_sram;1.0;spatial;confirmed;Larger on-die SRAM capacity draws proportionally more standby leakage.;"Horowitz (2014); Project plan Appendix A (K2)";declared;V*i_sram_leak*exp(beta_leak*(T_logic - T_ref));;;pending_values
+120;V;P_leak_sram;1.0;power;confirmed;Higher supply voltage scales SRAM standby leakage power.;"Liao et al. (2005); Horowitz (2014)";declared;S_sram*i_sram_leak*exp(beta_leak*(T_logic - T_ref));;;pending_values
+121;i_sram_leak;P_leak_sram;1.0;power;confirmed;Higher baseline SRAM leakage current per byte increases SRAM leakage power.;Liao et al. (2005);declared;S_sram*V*exp(beta_leak*(T_logic - T_ref));;;pending_values
+122;beta_leak;P_leak_sram;1.0;thermal;confirmed;Controls exponential rise of SRAM cell leakage with temperature.;Liao et al. (2005);declared;S_sram*V*i_sram_leak*(T_logic - T_ref)*exp(beta_leak*(T_logic - T_ref));;;pending_values
+123;T_logic;P_leak_sram;1.0;thermal;confirmed;Higher logic die temperature exponentially increases on-die SRAM leakage.;Liao et al. (2005);declared;S_sram*V*beta_leak*i_sram_leak*exp(beta_leak*(T_logic - T_ref));;;pending_values
+124;T_ref;P_leak_sram;1.0;thermal;confirmed;Reference temperature anchor (358.15 K) for SRAM leakage current.;Liao et al. (2005);declared;-S_sram*V*beta_leak*i_sram_leak*exp(beta_leak*(T_logic - T_ref));;;pending_values
+125;P_leak_logic;P_leak;1.0;power;confirmed;Non-SRAM logic leakage contributes to total static leakage power.;Liao et al. (2005);declared;1;1.0;;pending_values
+126;P_leak_sram;P_leak;1.0;power;confirmed;On-die SRAM leakage contributes to total static leakage power.;"Liao et al. (2005); Horowitz (2014)";declared;1;1.0;;pending_values
+127;r_ref;P_ref;1.0;thermal;confirmed;Higher temperature-driven refresh share proportionally raises DRAM refresh power.;"Liu et al. (2013); Eckert et al. (2014)";declared;C_m*p_ref_full;80.0;;pending_values
+128;p_ref_full;P_ref;1.0;power;confirmed;Higher full-duty refresh power density linearly raises DRAM refresh power.;"Liu et al. (2013); O'Connor et al. (2017)";declared;C_m*r_ref;;;pending_values
+129;C_m;P_ref;1.0;data;confirmed;Larger DRAM capacity requires refreshing proportionally more rows/cells.;"Liu et al. (2013); O'Connor et al. (2017)";declared;p_ref_full*r_ref;;;pending_values
+130;infcostperhour;costpertoken;1.0;cost;assumed;Higher infrastructure cost per hour raises cost per token.;;declared;1/(3600*Theta);;;pending_values
+131;Theta;costpertoken;1.0;data;assumed;Higher throughput spreads hourly cost over more tokens.;;declared;-infcostperhour/(3600*Theta**2);;;pending_values

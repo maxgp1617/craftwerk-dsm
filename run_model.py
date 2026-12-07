@@ -13,11 +13,8 @@ def main():
     parser.add_argument("--parameters", type=Path, default=folder / "inputs" / "craftwerk_parameters_combined_SI_henri.xlsx")
     parser.add_argument("--dependencies", type=Path, default=folder / "inputs" / "craftwerk_dependencies_combined_SI_henri.xlsx")
     parser.add_argument("--examples", action="store_true", help="Read Examples sheets explicitly, for demonstration only.")
-    parser.add_argument("--goal-demo", action="store_true", help="Export the three-tab goal demo to outputs_goal/ by default.")
-    parser.add_argument("--output", type=Path, help="Output folder; defaults to outputs/ or outputs_goal/ for the goal demo.")
+    parser.add_argument("--output", type=Path, default=folder / "outputs", help="Output folder (default outputs/; files are overwritten).")
     args = parser.parse_args()
-    if args.output is None:
-        args.output = folder / ("outputs_goal" if args.goal_demo else "outputs")
     if args.mode == "csv":
         model = DSMModel(folder)
     else:
@@ -31,7 +28,7 @@ def main():
         print(f"  Coupled block {number}: {', '.join(block)}")
     result = model.evaluate()
     result.export(args.output)
-    save_figures(result, args.output, goal_demo=args.goal_demo)
+    save_figures(result, args.output, goal_demo=True)  # same files as DSM.ipynb
     columns = ["name", "role", "value", "unit"]
     if "calculation_status" in result.parameters: columns.append("calculation_status")
     print(result.parameters[columns].to_string())
