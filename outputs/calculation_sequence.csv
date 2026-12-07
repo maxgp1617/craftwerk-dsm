@@ -1,90 +1,109 @@
 id;position;block;block_size;coupled;calculation_status;reason
-infcostperhour;1;1;1;False;missing_value;Supply an input value and mark it known or estimated.
-A_die;2;2;1;False;available;
-n_pe;3;3;1;False;available;
-m_pe;4;4;1;False;available;
-f;5;5;1;False;available;
-eta_comp;6;6;1;False;available;
-n_layer;7;7;1;False;available;
-rho_mem;8;8;1;False;available;
-rho_conn;9;9;1;False;available;
-f_conn;10;10;1;False;available;
-eta_mem;11;11;1;False;available;
-r_ref_0;12;12;1;False;available;
-alpha_ref;13;13;1;False;available;
-T_ref;14;14;1;False;available;
-T_top;15;15;1;False;available;
-thk_mem;16;16;1;False;available;
-R_th_bond;17;17;1;False;available;
+n_model_layer;1;1;1;False;available;
+N_wl;2;2;1;False;available;
+d_kv;3;3;1;False;available;
+L;4;4;1;False;available;
+U_req;5;5;1;False;available;
+d_act_noc;6;6;1;False;available;
+d_act_c2c;7;7;1;False;available;
+B_c2c;8;8;1;False;available;
+N_sync;9;9;1;False;available;
+t_lat_c2c;10;10;1;False;available;
+e_c2c_bit;11;11;1;False;available;
+T_top;12;12;1;False;available;
+eta_pd;13;13;1;False;available;
+PUE;14;14;1;False;available;
+costperenergy;15;15;1;False;available;
+ohoperatingcostperhour;16;16;1;False;available;
+A_die;17;17;1;False;available;
 k_hot;18;18;1;False;available;
-k_Si;19;19;1;False;available;
-w_noc;20;20;1;False;available;
-L_hop;21;21;1;False;available;
-d_act_noc;22;22;1;False;available;
-d_act_c2c;23;23;1;False;available;
-B_c2c;24;24;1;False;available;
-N_sync;25;25;1;False;available;
-t_lat_c2c;26;26;1;False;available;
-N_w;27;27;1;False;available;
-b_w;28;28;1;False;available;
-N_kv;29;29;1;False;available;
-b_kv;30;30;1;False;available;
-L;31;31;1;False;available;
-U;32;32;1;False;available;
-V;33;33;1;False;available;
-C_op;34;34;1;False;available;
-e_mem_bit;35;35;1;False;available;
-e_noc_hop;36;36;1;False;available;
-e_c2c_bit;37;37;1;False;available;
-S_sram;38;38;1;False;available;
-rho_sram;39;39;1;False;available;
-I_leak_0;40;40;1;False;available;
-i_sram_leak;41;41;1;False;available;
-beta_leak;42;42;1;False;available;
-thk_logic;43;43;1;False;available;
-p_ref_full;44;44;1;False;available;
-eta_pd;45;45;1;False;available;
-PUE;46;46;1;False;available;
-W;47;47;1;False;available;
-k;48;48;1;False;available;
-A_mem;49;49;1;False;available;
-R_th_stack;50;50;1;False;available;
-O_step;51;51;1;False;available;
-F_tile;52;52;1;False;available;
-B_noc;53;53;1;False;available;
-N_hops;54;54;1;False;available;
-t_c2c;55;55;1;False;available;
-e_op;56;56;1;False;available;
-A_sram;57;57;1;False;available;
+thk_logic;19;19;1;False;available;
+I_leak_0;20;20;1;False;available;
+beta_leak;21;21;1;False;available;
+c_logic_area;22;22;1;False;available;
+D_0_logic;23;23;1;False;available;
+n_pe;24;24;1;False;available;
+m_pe;25;25;1;False;available;
+f;26;26;1;False;available;
+eta_comp;27;27;1;False;available;
+V;28;28;1;False;available;
+C_op;29;29;1;False;available;
+b_w;30;30;1;False;available;
+b_kv;31;31;1;False;available;
+S_sram;32;32;1;False;available;
+rho_sram;33;33;1;False;available;
+i_sram_leak;34;34;1;False;available;
+w_noc;35;35;1;False;available;
+L_hop;36;36;1;False;available;
+e_noc_hop;37;37;1;False;available;
+rho_conn;38;38;1;False;available;
+f_conn;39;39;1;False;available;
+eta_mem;40;40;1;False;available;
+e_mem_bit;41;41;1;False;available;
+R_th_bond;42;42;1;False;available;
+eta_bond;43;43;1;False;available;
+c_bond_step;44;44;1;False;available;
+n_layer;45;45;1;False;available;
+rho_mem;46;46;1;False;available;
+r_ref_0;47;47;1;False;available;
+alpha_ref;48;48;1;False;available;
+T_ref;49;49;1;False;available;
+p_ref_full;50;50;1;False;available;
+thk_mem;51;51;1;False;available;
+k_Si;52;52;1;False;available;
+c_mem_area;53;53;1;False;available;
+D_0_mem;54;54;1;False;available;
+lifetime;55;55;1;False;available;
+N_w;56;56;1;False;available;
+N_kv;57;57;1;False;available;
 R_th_logic;58;58;1;False;available;
-D_mem;59;59;1;False;available;
-C_m;60;60;1;False;available;
-B_m;61;61;1;False;available;
-F_c_eff;62;62;1;False;available;
-t_noc;63;63;1;False;available;
-A_logic_act;64;64;1;False;available;
-U_max;65;65;1;False;available;
-t_comp;66;66;1;False;available;
-t_comm;67;67;1;False;available;
-s;68;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-t_token;69;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-t_mem;70;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-B_m_eff;71;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-r_ref;72;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-T_mem;73;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-P_chip;74;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-P_logic;75;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-P_comp;76;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-P_mem;77;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-P_noc;78;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-P_c2c;79;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-T_logic;80;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-P_leak_logic;81;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-P_leak_sram;82;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-P_leak;83;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-P_ref;84;68;17;True;coupled_solver_required;"Part of a circular equation group; a coupled solver has not been added yet."
-Theta;85;69;1;False;blocked;Waiting for: s
-P_pd;86;70;1;False;blocked;Waiting for: P_chip
-costpertoken;87;71;1;False;blocked;Waiting for: Theta, infcostperhour
-P_sys;88;72;1;False;blocked;Waiting for: P_pd
-eot;89;73;1;False;blocked;Waiting for: Theta, P_sys
+C_logic_die;59;59;1;False;available;
+F_tile;60;60;1;False;available;
+e_op;61;61;1;False;available;
+A_sram;62;62;1;False;available;
+N_hops;63;63;1;False;available;
+B_noc;64;64;1;False;available;
+Y_stack;65;65;1;False;available;
+A_mem;66;66;1;False;available;
+R_th_stack;67;67;1;False;available;
+A_logic_act;68;68;1;False;available;
+F_c_eff;69;69;1;False;available;
+B_m;70;70;1;False;available;
+C_m;71;71;1;False;available;
+W;72;72;1;False;available;
+k;73;73;1;False;available;
+C_mem_die;74;74;1;False;available;
+U_max;75;75;1;False;available;
+chipletcost;76;76;1;False;available;
+modelcoverage;77;77;1;False;available;
+U;78;78;1;False;available;
+t_c2c;79;79;1;False;available;
+O_step;80;80;1;False;available;
+t_noc;81;81;1;False;available;
+D_mem;82;82;1;False;available;
+t_comp;83;83;1;False;available;
+t_comm;84;84;1;False;available;
+P_c2c;85;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+T_logic;86;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+P_leak_logic;87;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+P_leak;88;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+P_logic;89;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+P_comp;90;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+P_leak_sram;91;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+P_noc;92;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+B_m_eff;93;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+t_mem;94;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+P_mem;95;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+T_mem;96;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+r_ref;97;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+P_ref;98;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+t_token;99;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+P_chip;100;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+s;101;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
+P_pd;102;86;1;False;available;
+tokenspersec;103;87;1;False;available;
+P_sys;104;88;1;False;available;
+energycostperhour;105;89;1;False;available;
+energypertoken;106;90;1;False;available;
+chipletcostperhour;107;91;1;False;available;
+costpertoken;108;92;1;False;available;

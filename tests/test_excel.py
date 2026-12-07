@@ -148,11 +148,22 @@ def test_explicit_absent_relation_conflicting_with_equation_is_blocked(filled):
     assert r.values["B"] == 250
 
 
-def test_cycle_is_pending_but_independent_equations_run(filled):
+def test_feedback_loop_is_solved_and_downstream_runs(filled):
+    # Make a loop: Amem = A + C while C = n*Amem/50, with A = 200 and n = 8.
+    # By hand: Amem = 200 + 0.16*Amem, so Amem = 200/0.84 = 238.1 and C = 38.1.
     edit_workbook(filled[0], [("K11", "A + C")])
     r = DSMModel.from_excel(*filled).evaluate()
-    assert r.parameters.loc["C", "calculation_status"] == "coupled_solver_required"
-    assert r.parameters.loc["Amem", "calculation_status"] == "coupled_solver_required"
+    assert r.values["Amem"] == pytest.approx(200 / 0.84, rel=1e-9)
+    assert r.values["C"] == pytest.approx(8 * (200 / 0.84) / 50, rel=1e-9)
+    assert r.parameters.loc["U", "calculation_status"] == "available"
+    assert r.values["B"] == 250
+
+
+def test_runaway_loop_is_reported_and_downstream_waits(filled):
+    # Amem = A + 10*C gives Amem = 200 + 1.6*Amem: the loop amplifies (gain 1.6 > 1).
+    edit_workbook(filled[0], [("K11", "A + 10*C")])
+    r = DSMModel.from_excel(*filled).evaluate()
+    assert r.parameters.loc["Amem", "calculation_status"] == "loop_not_solved"
     assert r.parameters.loc["U", "calculation_status"] == "blocked"
     assert r.values["B"] == 250
 

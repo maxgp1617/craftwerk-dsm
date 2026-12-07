@@ -22,6 +22,7 @@ from ragraph.node import Node
 
 from dsm_model import DEPENDENCY_TYPES, ModelError, ModelResult, numerical
 from sequencing import sequence_dependencies, sequence_model
+from coupled_solver import solve_coupled_block
 
 PARAMETER_COLUMNS = (
     "id name component role data_type unit numeric_value choice_value category_list "
@@ -338,8 +339,31 @@ class ExcelDSMModel:
         self.evaluation_order = []
         for block in execution.blocks:
             if block in execution.feedback_blocks:
+                # Feedback loop: these parameters need each other, so they are
+                # calculated together by repeated substitution (coupled_solver.py).
+                outside = sorted({p for k in block for p in self.parents[k]} - set(block), key=self.ids.index)
+                pending = [p for p in outside if status.get(p) != "available"]
+                if pending:
+                    for key in block:
+                        mark(key, "blocked", "Feedback loop waiting for: " + ", ".join(pending))
+                    continue
+                try:
+                    solved, sweeps, step = solve_coupled_block(block, self.equations, self.symbols,
+                                                               {p: values[p] for p in outside})
+                except ValueError as exc:
+                    for key in block:
+                        mark(key, "loop_not_solved", f"Feedback loop not solved: {exc}", "error")
+                    continue
                 for key in block:
-                    mark(key, "coupled_solver_required", "Part of a circular equation group; a coupled solver has not been added yet.")
+                    try:
+                        self._check(key, solved[key])
+                        values[key] = solved[key]; status[key] = "available"
+                        reasons[key] = f"Solved together with its feedback loop ({len(block)} parameters, {sweeps} sweeps, step {step:g})."
+                    except ModelError as exc:
+                        mark(key, "invalid_result", str(exc), "error")
+                    self.evaluation_order.append(key)
+                issues.append(dict(severity="info", item="feedback loop: " + ", ".join(block), code="loop_solved",
+                                   message=f"{len(block)} parameters solved together in {sweeps} sweeps (step {step:g})."))
                 continue
             key = block[0]
             if key in status:

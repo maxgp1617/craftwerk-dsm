@@ -14,8 +14,8 @@ clustering example and the three-tab HTML explorer. Results go to `outputs/`.
 3. Check the two paths in the setup cell and choose **Run → Run All Cells**.
 
 Both notebook and terminal default to the combined workbooks in `inputs/`:
-`craftwerk_parameters_combined_SI_henri.xlsx` and
-`craftwerk_dependencies_combined_SI_henri.xlsx`. This inventory has 89 valid IDs.
+`craftwerk_parameters_combined_v2_henri.xlsx` and
+`craftwerk_dependencies_combined_v2_henri.xlsx`. This inventory has 108 valid IDs.
 Change the paths explicitly to select another pair; inputs are never merged.
 
 Normal mode reads **Parameters** and **Dependencies** only. `USE_EXAMPLES = True`
@@ -142,9 +142,11 @@ Declared links not represented by parsed equations remain in the inventory DSM
 but do not determine the equation sequence.
 
 Evaluation uses the same block algorithm with inactive equations excluded. Each
-ready singleton is evaluated once. A circular group is marked
-`coupled_solver_required`; downstream quantities are blocked while independent
-chains continue. A coupled numerical solver has not been added.
+ready singleton is evaluated once. A circular group (coupled block) is solved as a
+whole by `coupled_solver.py`; see *Feedback loop solver* below. If the block cannot
+be solved, its members are marked `loop_not_solved` (or `blocked` when a value
+outside the block is missing) and downstream quantities wait, while independent
+chains continue.
 Categorical input labels are accepted and validated, but automatic equation
 switching by category is also a future extension. A declared categorical relation
 or symbolic reference is marked `configuration_required`, not differentiated.
@@ -216,7 +218,41 @@ The example compares inflation 2, 3 and 4 and exports to `generic_clustering/`
 inside the selected notebook's output folder. `cluster_sensitivities(E, inflation=3.0)` accepts a
 complete numerical DSM with matching IDs on both axes. It rejects unavailable
 weights instead of silently treating them as zero. Full Craftwerk clustering
-still requires the missing values and feedback solver to be completed.
+still requires a complete numerical E (no `?` cells), which the workbook
+inventory now gives, but has not been run on Craftwerk yet.
+
+## Feedback loop solver
+
+Some parameters form a loop, e.g. chip power -> memory temperature -> DRAM refresh
+-> bandwidth -> token time -> speed -> compute power -> chip power. None of them
+can be calculated first, so `sequencing.py` groups them into one coupled block
+and `coupled_solver.py` calculates the block as a whole:
+
+1. Everything the loop uses from outside is calculated first and kept fixed.
+2. Every loop parameter starts at 0.
+3. One sweep recalculates each loop parameter once with its own equation, always
+   using the newest values.
+4. Sweeps repeat until no value changes by more than 1e-10 (relative). The
+   values then satisfy all loop equations at once.
+
+Near a thermal limit a full step can overshoot so far that the values blow up,
+although a steady state exists. The solver then starts again from cold and moves
+each value only part of the way: `value = old + step*(calculated - old)`, with
+step 1/2, 1/4, 1/8, 1/16. That changes the speed, not the answer. If no step size
+settles, there is no steady state to find (for example thermal runaway): the loop
+parameters are marked `loop_not_solved`, everything downstream waits, and no
+number is invented. After solving, the loop values are ordinary values, so the
+e-values inside the loop are calculated like all others.
+
+Where: `solve_coupled_block()` in `coupled_solver.py`, called from
+`ExcelDSMModel.evaluate()` in `excel_input.py`. Each loop parameter's `reason`
+column and `model_issues.csv` (code `loop_solved`) give the number of sweeps and the step size.
+
+With the v2 workbooks the 17-parameter loop settles in 34 full-step sweeps
+(T_mem = 366 K, P_chip = 103 W, refresh loss 5.3 %); its loop gain is about 0.78.
+Raising `T_top` shows the thermal limit of the model: up to about 361 K a steady
+state exists (smaller steps needed above about 356 K); from about 363 K the
+refresh term runs away and the loop is reported as `loop_not_solved`.
 
 ## HTML explorer
 
@@ -228,8 +264,8 @@ its section 7 link. The three tabs share one model snapshot:
   outgoing effects stay visible. Expand the rows for the full square DSM.
 - **Inputs → KPIs:** show equation-path reachability or total local sensitivity.
   Totals solve the evaluated local system `(I - E_zz) T = E_zu` on each KPI's
-  ancestors. Pending values/derivatives and singular systems remain unavailable.
-  This does not solve the original nonlinear feedback equations.
+  ancestors, which includes the effect of going round the loop. These totals
+  match a brute-force re-solve with one input changed by 0.01 %.
 - **Clustering example:** compare original/clustered order and inflation 2/3/4.
   Group membership suggests a coordination concept, not actual team assignments.
 
@@ -260,5 +296,6 @@ python tests/execute_notebook.py             # runs DSM.ipynb and saves its outp
 
 The tests cover numerical derivatives, Excel validation, partial calculations,
 SCC sequencing, matrix permutations and exports. See `VALIDATION.md` for the
-performed checks. Full-model clustering, coupled solving and total propagation
-remain future steps; no dependencies are torn or removed by sequencing.
+performed checks; `tests/test_coupled_solver.py` covers the loop solver.
+Full-model clustering remains a future step; no dependencies are torn or removed
+by sequencing.

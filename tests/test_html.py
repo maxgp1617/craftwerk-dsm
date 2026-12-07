@@ -72,19 +72,20 @@ def test_html_is_self_contained_and_embedded_data_remain_valid(tmp_path):
 
 
 def test_combined_model_compacts_only_empty_available_input_rows():
-    p = ROOT / "inputs" / "craftwerk_parameters_combined_SI_henri.xlsx"
-    d = ROOT / "inputs" / "craftwerk_dependencies_combined_SI_henri.xlsx"
+    p = ROOT / "inputs" / "craftwerk_parameters_combined_v2_henri.xlsx"
+    d = ROOT / "inputs" / "craftwerk_dependencies_combined_v2_henri.xlsx"
     if not p.exists() or not d.exists(): pytest.skip("Combined inventory is not included.")
     result = DSMModel.from_excel(p, d).evaluate()
     data = build_viewer_data(result)
     folded = {node["id"] for node in data["parameters"] if node["foldable"]}
-    assert len(folded) == 45
-    assert len(data["order"]) == 89  # tokenspersec removed (cost fix)
-    assert len([edge for edge in data["dependencies"] if edge["exists"] == 1]) == 132
-    assert not folded & {"costpertoken", "infcostperhour", "tokenspersec"}
+    assert len(folded) == 55
+    assert len(data["order"]) == 108
+    assert len([edge for edge in data["dependencies"] if edge["exists"] == 1]) == 164
+    assert not folded & {"costpertoken", "energypertoken", "tokenspersec", "s"}
     assert all(any(edge["source"] == key and edge["exists"] == 1 for edge in data["dependencies"]) for key in folded)
-    assert len(data["summary"]["kpis"]) == 4
-    assert all(cell["e"] is None for cell in data["summary"]["cells"])
+    assert len(data["summary"]["kpis"]) == 5
+    # With the loop solved, every input -> KPI total sensitivity is available.
+    assert all(cell["e"] is not None for cell in data["summary"]["cells"])
 
 
 def test_unresolved_incoming_relation_prevents_folding():

@@ -1,2 +1,2 @@
 ;block;example_cycle
-0;68;s -> P_comp -> P_logic -> P_chip -> T_mem -> r_ref -> B_m_eff -> t_mem -> t_token -> s
+0;85;T_logic -> P_leak_logic -> P_leak -> P_logic -> T_logic

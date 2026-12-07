@@ -104,21 +104,21 @@ def test_plots_use_the_sequence_without_mutating_the_model():
 
 
 def test_combined_workbook_sequence_before_evaluation():
-    parameters = ROOT / "inputs" / "craftwerk_parameters_combined_SI_henri.xlsx"
-    dependencies = ROOT / "inputs" / "craftwerk_dependencies_combined_SI_henri.xlsx"
+    parameters = ROOT / "inputs" / "craftwerk_parameters_combined_v2_henri.xlsx"
+    dependencies = ROOT / "inputs" / "craftwerk_dependencies_combined_v2_henri.xlsx"
     if not parameters.exists() or not dependencies.exists():
         pytest.skip("Combined inventory is not included in this checkout.")
     model = DSMModel.from_excel(parameters, dependencies)
-    assert len(model.sequence.order) == 89  # tokenspersec removed (cost fix)
-    assert len(model.sequence.blocks) == 73
+    assert len(model.sequence.order) == 108
+    assert len(model.sequence.blocks) == 92
     assert len(model.sequence.feedback_blocks) == 1
     assert len(model.sequence.feedback_blocks[0]) == 17
     assert_block_order(model.sequence)
     result = model.evaluate()
-    coupled = set(result.parameters.index[result.parameters.calculation_status == "coupled_solver_required"])
-    assert coupled == set(model.sequence.feedback_blocks[0])
-    assert (result.parameters.calculation_status == "available").sum() == 66
-    assert (result.dependencies.e_status == "ok").sum() == 64
+    # The feedback loop is solved by coupled_solver.py, so everything is calculated.
+    assert (result.parameters.calculation_status == "available").sum() == 108
+    assert (result.dependencies.e_status == "ok").sum() == 164
+    assert "loop_solved" in set(result.issues.code)
 
 
 def test_unknown_equation_does_not_create_an_active_feedback_loop(tmp_path):

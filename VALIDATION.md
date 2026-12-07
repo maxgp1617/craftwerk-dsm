@@ -1,4 +1,22 @@
-# Validation — 6 December 2026
+# Validation — 7 December 2026 (feedback loop solver, v2 workbooks)
+
+- 90 tests pass (`python -m pytest -q`), including `tests/test_coupled_solver.py`
+  (hand-checkable loops, overshoot needing smaller steps, thermal runaway) and two
+  workbook loop tests in `tests/test_excel.py`.
+- v2 workbooks: 108 parameters, 164 dependencies, one feedback loop of 17. It
+  settles in 34 sweeps; afterwards the largest relative residual of the 17 loop
+  equations is 1e-11. All 108 parameters and all 164 e-values are calculated.
+- Total input -> KPI sensitivities (HTML "Inputs -> KPIs" tab) agree with a
+  brute-force re-solve (each input +0.01 %) within 0.15 % for every input,
+  e.g. A_die -> s: +0.8670 vs +0.8670; T_top -> s: -1.2558 vs -1.2576.
+- Design range: T_top from 300 to 361 K solves (step 1/2 from about 356 K,
+  1/8 at 361.5 K); from 363 K no steady state exists (checked separately: the
+  loop always returns a hotter memory than it started with), reported as
+  `loop_not_solved`. U_req up to 73 users and f x0.5 to x3 solve with full steps.
+
+The section below is the earlier validation of the SI workbooks, kept for reference.
+
+## Validation — 6 December 2026
 
 ## Automated checks
 
