@@ -7,4 +7,4 @@ if [ ! -x .venv/bin/python ]; then
   python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt -r requirements-dev.txt || exit 1
 fi
 git pull --ff-only || echo "!! Could not pull (local changes or no connection). Opening the local version."
-open -a "Visual Studio Code" . DSM_mart_update.ipynb
+open -a "Visual Studio Code" . DSM.ipynb

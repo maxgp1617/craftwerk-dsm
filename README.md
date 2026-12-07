@@ -6,22 +6,16 @@ chains. RaGraph supplies the interactive DSM; SymPy supplies the derivatives.
 
 ## Start in Jupyter
 
-| Notebook | Purpose | Output folder |
-| --- | --- | --- |
-| `DSM_mart_update.ipynb` | Main working version: the previous DSM workflow, feedback reporting and generic clustering example | `outputs/` |
-| `DSM_goal_version.ipynb` | Goal demo: adds the three-tab HTML explorer and foldable rows | `outputs_goal/` |
+`DSM.ipynb` runs the whole workflow: calculation, feedback reporting, the generic
+clustering example and the three-tab HTML explorer. Results go to `outputs/`.
 
-Both notebooks use the same calculation modules and Excel inputs. Their output
-folders are separate, so running the demo does not replace the main results.
-
-1. Open `DSM_mart_update.ipynb` and select the project's `.venv` kernel (Python 3.11+).
+1. Open `DSM.ipynb` and select the project's `.venv` kernel (Python 3.11+).
 2. Run `%pip install -r requirements.txt` once if needed, then restart the kernel.
 3. Check the two paths in the setup cell and choose **Run → Run All Cells**.
 
 Both notebook and terminal default to the combined workbooks in `inputs/`:
 `craftwerk_parameters_combined_SI_henri.xlsx` and
-`craftwerk_dependencies_combined_SI_henri.xlsx`. This inventory has 90 valid IDs.
-The older interactivity files in `inputs/` contain a separate 55-parameter model.
+`craftwerk_dependencies_combined_SI_henri.xlsx`. This inventory has 89 valid IDs.
 Change the paths explicitly to select another pair; inputs are never merged.
 
 Normal mode reads **Parameters** and **Dependencies** only. `USE_EXAMPLES = True`
@@ -38,8 +32,7 @@ rather than overwriting them with the included blank templates.
 | --- | --- |
 | `inputs/craftwerk_parameters_template.xlsx` | Parameter metadata, numerical/choice inputs and equation text |
 | `inputs/craftwerk_dependencies_template.xlsx` | Existence, physical type and evidence for each directed pair |
-| `DSM_mart_update.ipynb` | Input controls, calculations, status reports, figures and export |
-| `DSM_goal_version.ipynb` | Separate goal demo of the foldable three-tab HTML explorer |
+| `DSM.ipynb` | Input controls, calculations, status reports, figures, HTML explorer and export |
 | `excel_input.py` | Excel reader, restricted equation parser and partial-model evaluator |
 | `sequencing.py` | Structural SCC blocks and deterministic calculation sequence |
 | `clustering.py` | RaGraph MCL for complete numerical sensitivity matrices |
@@ -203,8 +196,8 @@ the original matrices and input vector. Sequencing adds:
 | `dependency_exists_sequenced.csv` / `dependency_types_sequenced.csv` | Inventory matrices in the same order |
 | `dsm_structural.png` / `.svg` | Sequenced equation structure; orange outlines mark feedback blocks |
 | `dsm.png` / `.svg` | Sequenced weighted inventory DSM with feedback outlines |
-| `dsm_interactive.html` | Main output: optional RaGraph view; goal output: three-tab explorer |
-| `dsm_ragraph.html` | Optional RaGraph view in the goal demo output folder |
+| `dsm_interactive.html` | Three-tab HTML explorer (from the notebook) |
+| `dsm_ragraph.html` | Optional RaGraph view |
 
 Sequencing changes display order only; parameter IDs, equations and input-vector
 order are preserved. `plot_dsm(result)` still shows workbook order. To select a
@@ -225,9 +218,9 @@ complete numerical DSM with matching IDs on both axes. It rejects unavailable
 weights instead of silently treating them as zero. Full Craftwerk clustering
 still requires the missing values and feedback solver to be completed.
 
-## Goal demo HTML explorer
+## HTML explorer
 
-Run `DSM_goal_version.ipynb` and open `outputs_goal/dsm_interactive.html`, or use
+Run `DSM.ipynb` and open `outputs/dsm_interactive.html`, or use
 its section 7 link. The three tabs share one model snapshot:
 
 - **Full DSM:** toggle structure/sensitivities, inspect cells and resize cells.
@@ -263,8 +256,7 @@ python run_model.py --examples              # Explicit example-sheet demonstrati
 python run_model.py --mode csv              # Original numerical model
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
-python tests/execute_notebook.py
-python tests/execute_notebook.py --notebook DSM_goal_version.ipynb
+python tests/execute_notebook.py             # runs DSM.ipynb and saves its outputs (clear them before committing)
 ```
 
 The tests cover numerical derivatives, Excel validation, partial calculations,

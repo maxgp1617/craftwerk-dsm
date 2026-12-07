@@ -17,9 +17,9 @@ from traitlets.config import Config
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    parser = argparse.ArgumentParser(description="Execute the main or goal demo notebook.")
-    parser.add_argument("--notebook", choices=["DSM_mart_update.ipynb", "DSM_goal_version.ipynb"],
-                        default="DSM_mart_update.ipynb")
+    parser = argparse.ArgumentParser(description="Execute the DSM notebook.")
+    parser.add_argument("--notebook", choices=["DSM.ipynb"],
+                        default="DSM.ipynb")
     notebook_path = root / parser.parse_args().notebook
     notebook = nbformat.read(notebook_path, as_version=4)
     previous_cwd = Path.cwd()
