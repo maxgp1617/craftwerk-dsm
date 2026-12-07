@@ -20,6 +20,61 @@ COLORS = {
 ROLE_LETTERS = {"design": "C", "derived": "D", "performance": "P"}
 
 
+def _display_order(model, order):
+    ids = list(model.ids if order is None else order)
+    if len(ids) != len(model.ids) or set(ids) != set(model.ids):
+        raise ValueError("Display order must contain every parameter ID exactly once.")
+    return ids
+
+
+def _feedback_spans(ids, blocks):
+    spans, seen = [], set()
+    position = {key: i for i, key in enumerate(ids)}
+    for block in blocks:
+        if not block or set(block) - set(ids) or seen.intersection(block):
+            raise ValueError("Feedback blocks must be nonempty, disjoint groups of known IDs.")
+        indexes = sorted(position[key] for key in block)
+        if indexes != list(range(indexes[0], indexes[0] + len(block))):
+            raise ValueError("Each feedback block must be contiguous in the display order.")
+        seen.update(block)
+        spans.append((indexes[0], len(block)))
+    return spans
+
+
+def _outline_blocks(ax, spans):
+    for start, size in spans:
+        ax.add_patch(Rectangle((start - 0.5, start - 0.5), size, size,
+                               fill=False, edgecolor="#DC6B20", linewidth=2.2, zorder=5))
+
+
+def plot_structural_dsm(model, sequence=None):
+    """Show parsed equation inputs before values or sensitivities are calculated."""
+    from matplotlib.colors import ListedColormap
+
+    sequence = model.sequence if sequence is None else sequence
+    ids = _display_order(model, sequence.order)
+    spans = _feedback_spans(ids, sequence.feedback_blocks)
+    side = max(6, 0.30 * len(ids))
+    fig, ax = plt.subplots(figsize=(side + 2, side + 2), layout="constrained")
+    if not ids:
+        ax.axis("off")
+        ax.text(0.5, 0.5, "No parameters entered yet.", ha="center", va="center")
+        return fig
+    ax.imshow(sequence.matrix().to_numpy(), cmap=ListedColormap(["white", "#245DA8"]),
+              vmin=0, vmax=1, interpolation="none")
+    ax.set_xticks(range(len(ids)), ids, rotation=90, fontsize=8)
+    ax.set_yticks(range(len(ids)), ids, fontsize=8)
+    ax.tick_params(top=True, labeltop=True, bottom=False, labelbottom=False, length=0)
+    for boundary in range(len(ids) + 1):
+        ax.axhline(boundary - 0.5, color="#DADDE2", lw=0.4)
+        ax.axvline(boundary - 0.5, color="#DADDE2", lw=0.4)
+    _outline_blocks(ax, spans)
+    ax.set_title("Sequenced equation structure", loc="left", pad=15)
+    ax.set_xlabel("Blue = direct equation input; orange outline = coupled block. Row depends on column.\n"
+                  "Parsed equations only: missing or invalid equations may hide dependencies.", labelpad=12)
+    return fig
+
+
 def e_label(value):
     if not math.isfinite(value):
         return "n/a"
@@ -30,13 +85,10 @@ def e_label(value):
     return f"{value:+.2f}"
 
 
-def plot_dsm(result):
-    """Plot the RaGraph edges: typed cells, signed e-values and role diagonal.
-
-    Input-vector order and display order both follow parameters.csv.
-    Component names are metadata; no clustering is implied by the display.
-    """
-    ids = result.model.ids
+def plot_dsm(result, order=None, feedback_blocks=()):
+    """Plot signed sensitivities in the chosen order, outlining coupled blocks."""
+    ids = _display_order(result.model, order)
+    spans = _feedback_spans(ids, feedback_blocks)
     excel_mode = getattr(result.model, "mode", "csv") == "excel"
     if not ids:
         fig, ax = plt.subplots(figsize=(11, 5), facecolor="white")
@@ -94,11 +146,14 @@ def plot_dsm(result):
         p = boundary - 0.5
         ax.axhline(p, color="#DADDE2", lw=0.65, zorder=3)
         ax.axvline(p, color="#DADDE2", lw=0.65, zorder=3)
+    _outline_blocks(ax, spans)
     for spine in ax.spines.values():
         spine.set(color="#525B68", linewidth=0.9)
 
     fig.text(0.055, 0.965, "Craftwerk parameter DSM", fontsize=19, weight="bold", color="#1B283B")
-    fig.text(0.055, 0.928, "Parameter DSM | direct normalised partial sensitivities",
+    subtitle = ("Sequenced DSM | direct sensitivities | orange outlines: coupled equations"
+                if order is not None else "Parameter DSM | direct normalised partial sensitivities")
+    fig.text(0.055, 0.928, subtitle,
              fontsize=11, color="#566173")
     if excel_mode:
         available = int((result.parameters["calculation_status"] == "available").sum())
@@ -125,13 +180,15 @@ def plot_dsm(result):
     return fig
 
 
-def plot_teacher_dsm(result):
+def plot_teacher_dsm(result, order=None):
     """Native RaGraph/Plotly view, using the same API as the workshops.
 
     Colours distinguish dependency types; signed e is available on hover.
     'equal' avoids interpreting a negative sensitivity as a negative pie area.
     """
     from ragraph import plot
+
+    ids = _display_order(result.model, order)
 
     if not result.graph.edges:
         import plotly.graph_objects as go
@@ -143,7 +200,7 @@ def plot_teacher_dsm(result):
         return fig
 
     return plot.dsm(
-        leafs=[result.graph[key] for key in result.model.ids],
+        leafs=[result.graph[key] for key in ids],
         edges=result.graph.edges,
         style=plot.Style(
             piemap=dict(display="kinds", mode="equal"),
@@ -151,14 +208,53 @@ def plot_teacher_dsm(result):
     )
 
 
-def save_figures(result, directory):
+def plot_clustering_example(E, clustering):
+    """Compare a complete signed DSM before and after weighted clustering."""
+    import numpy as np
+
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5), layout="constrained")
+    maximum = max(float(E.abs().to_numpy().max()), 1.0)
+    for ax, order, title in zip(axes, [list(E.index), list(clustering.order)],
+                                ["Original order", "MCL order"]):
+        matrix = E.loc[order, order].to_numpy()
+        ax.imshow(np.abs(matrix), cmap="Blues", vmin=0, vmax=maximum)
+        ax.set_xticks(range(len(order)), order)
+        ax.set_yticks(range(len(order)), order)
+        ax.tick_params(top=True, labeltop=True, bottom=False, labelbottom=False, length=0)
+        ax.set_xticks(np.arange(-0.5, len(order), 1), minor=True)
+        ax.set_yticks(np.arange(-0.5, len(order), 1), minor=True)
+        ax.grid(which="minor", color="#CDD5DF", linewidth=0.6)
+        for row, column in zip(*np.nonzero(matrix)):
+            color = "white" if abs(matrix[row, column]) > 0.6 * maximum else "#172A3A"
+            ax.text(column, row, f"{matrix[row, column]:+.2f}", ha="center", va="center", color=color)
+        ax.set_title(title, pad=15)
+    start = 0
+    for group in clustering.clusters:
+        axes[1].add_patch(Rectangle((start - 0.5, start - 0.5), len(group), len(group),
+                                    fill=False, edgecolor="#2B8A57", linewidth=2.5))
+        start += len(group)
+    fig.supxlabel("Illustrative sensitivities. Fill = |e|; text = signed e; green outlines = MCL clusters.\n"
+                  "Rows depend on columns. Both views contain the same values.", fontsize=9)
+    return fig
+
+
+def save_figures(result, directory, *, goal_demo=False):
+    """Export the main figures, with the three-tab explorer only on request."""
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    figure = plot_dsm(result)
+    structural = plot_structural_dsm(result.model)
+    structural.savefig(directory / "dsm_structural.png", dpi=140, facecolor="white", bbox_inches="tight")
+    structural.savefig(directory / "dsm_structural.svg", facecolor="white", bbox_inches="tight")
+    plt.close(structural)
+    figure = plot_dsm(result, order=result.sequence.order, feedback_blocks=result.sequence.feedback_blocks)
     figure.savefig(directory / "dsm.png", dpi=180, facecolor="white", bbox_inches="tight", pad_inches=0.2)
     figure.savefig(directory / "dsm.svg", facecolor="white", bbox_inches="tight", pad_inches=0.2)
     plt.close(figure)
-    teacher = plot_teacher_dsm(result)
+    teacher = plot_teacher_dsm(result, order=result.sequence.order)
     # Self-contained HTML: no CDN or internet required to open it.
-    teacher.write_html(directory / "dsm_interactive.html", include_plotlyjs=True, full_html=True)
+    teacher.write_html(directory / ("dsm_ragraph.html" if goal_demo else "dsm_interactive.html"),
+                       include_plotlyjs=True, full_html=True)
+    if goal_demo:
+        from dsm_html import write_dsm_html
+        write_dsm_html(result, directory / "dsm_interactive.html")
     return directory

@@ -1,0 +1,85 @@
+# Validation — 6 December 2026
+
+## Automated checks
+
+85 tests passed with `python -m pytest -q` in the review environment (Python 3.12).
+These include 54 original, 11 sequencing, 11 clustering and 9 HTML/projection cases. The blank-inventory
+fixture now clears its temporary working sheets; delivered workbooks are unchanged.
+
+Sequencing checks cover shuffled chains, disconnected inputs, separate SCCs,
+self-loops, invalid IDs, empty inventories, state-independent ordering, unchanged
+matrices/input vectors, exports and plot ordering. The combined inventory gives
+90 parameters, 74 blocks and one 17-parameter feedback block. Evaluation still
+returns 66 available values and 64 available direct sensitivities. Inactive
+equations do not create active feedback loops.
+
+Feedback examples are closed paths made of real graph edges, including self-loops.
+Clustering checks confirm two strong groups inside one structural SCC, stability
+across inflation 2/3/4, preservation of signs and interface links, isolated nodes,
+and explicit rejection of pending weights or ambiguous axes.
+
+HTML checks cover path accumulation/cancellation, a completed coupled local
+sensitivity system, singular and unfinished systems, safe embedded JSON and
+fold eligibility. The combined model folds 45 available independent input rows;
+all 90 source columns and 130 established dependencies remain in the view.
+
+The new tests use temporary copies of the actual delivered workbook templates,
+including their dropdown lists and examples. They verify:
+
+- Blank working sheets load without silently importing the examples.
+- Populated working sheets reproduce all nine original numerical values and
+  eleven computed dependencies, while unfinished temperature rows stay pending.
+- Workbook value edits update both outputs and e-values on a fresh load.
+- Missing values, unknown statuses and missing equations block their own chains;
+  independent equations still calculate.
+- Binary zero remains a real value. Invalid integer/binary/category values,
+  non-kelvin absolute-temperature labels and bound violations are reported.
+- Unlisted, unresolved and explicitly absent dependencies remain distinguishable.
+- Missing mathematical links are inferred with a warning and type unknown.
+- Equation/table contradictions block the affected target.
+- Cyclic equation groups stay pending without stopping unrelated calculations.
+- Category labels are retained without invented numerical derivatives.
+- Unsafe expression syntax, attributes, imports, indexing, leading equals signs,
+  actual Excel formulas and unrecognised symbols are not executed as equations.
+- Documented functions and exact decimal coefficients are parsed correctly.
+- Minimum-function ties leave sensitivities undefined instead of reporting a
+  unique derivative.
+- Source workbook bytes remain unchanged; statuses and pending information
+  survive CSV export. Design-vector overrides preserve categorical selections.
+
+The original tests independently check symbolic partials against central numerical
+differences and local chain-rule accumulation against derivatives of expanded
+performance equations. They also cover zero references, input shape, domain
+checks, equation reloading and matrix orientation.
+
+## Application checks
+
+Both `DSM_mart_update.ipynb` and `DSM_goal_version.ipynb` run all 14 code cells
+without errors in the project's Python 3.13 `.venv`. Both saved notebooks contain
+the combined-model outputs. The main notebook uses `outputs/` and its previous
+RaGraph HTML; the goal demo uses `outputs_goal/` and the three-tab explorer.
+Their parameter values, direct sensitivities and calculation sequences match.
+CSV terminal runs pass for both the default main export and `--goal-demo`.
+The generic example exports separately and returns `{A, B, C}` and `{D, E, F}`
+at inflation 2, 3 and 4. Its sensitivities are hand-chosen test data, not physical
+Craftwerk predictions.
+The structural and weighted figures were visually checked for matching order,
+readable labels and the outline around the 17-parameter feedback block. The HTML
+was also checked in headless Edge: folding/expanding, zoom/reset, all three tabs,
+cell details, input values, clustering settings and keyboard tab navigation pass
+without script errors. Screenshots of all three views were visually reviewed.
+
+Cell execution uses an in-process IPython kernel. Its internal local sockets
+require execution outside the sandbox on this host. A separate live Jupyter
+server is not covered. Reproduce the cell check with
+`python tests/execute_notebook.py` for the main notebook, or add
+`--notebook DSM_goal_version.ipynb` for the demo.
+
+## Interpretation limits
+
+This verifies mathematical/software consistency, not physical accuracy. The
+included example equations and coefficients are illustrative. Continuous
+relaxations of integer/binary quantities do not predict exact discrete changes.
+The current engine records category selections and coupled groups, but category
+switching logic and a coupled numerical solver still require implementation.
+Unlisted Excel dependencies remain unreviewed, rather than established absent.

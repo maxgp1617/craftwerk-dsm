@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Craftwerk DSM explorer</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #233346; background: #f3f5f8; font: 14px/1.5 "Segoe UI", Arial, sans-serif; }
+main { max-width: 1800px; margin: auto; padding: 22px 26px; }
+h1 { margin: 0; font-size: 25px; letter-spacing: -.5px; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+p { margin: 7px 0; }
+.muted { color: #5e6f80; }
+.top { display: flex; justify-content: space-between; gap: 20px; align-items: start; }
+.badge { white-space: nowrap; border: 1px solid #d5deea; background: white; border-radius: 20px; padding: 6px 12px; font-size: 12px; }
+.tabs { display: flex; gap: 5px; margin-top: 21px; border-bottom: 1px solid #d5dce5; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid #cbd5e1; border-radius: 6px; background: white; padding: 7px 12px; }
+button:hover { background: #edf3fa; }
+button:focus-visible, select:focus-visible, td:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+.tab { border: 0; border-radius: 7px 7px 0 0; padding: 11px 18px; background: transparent; }
+.tab[aria-selected="true"] { background: white; color: #21589e; box-shadow: inset 0 -3px #245da8; font-weight: 600; }
+.card { background: white; border: 1px solid #d8e0e9; border-radius: 0 9px 9px 9px; padding: 17px; }
+.toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.toolbar label { display: inline-flex; gap: 7px; align-items: center; }
+select { padding: 6px; border: 1px solid #cbd5e1; border-radius: 5px; background: white; }
+.zoom { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.zoom button { min-width: 34px; padding: 5px 8px; }
+#zoom-label { min-width: 46px; text-align: center; }
+.notice { border-left: 3px solid #91afd2; background: #f3f7fc; padding: 9px 12px; margin: 10px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 11px 0; font-size: 12px; }
+.key { display: inline-flex; align-items: center; gap: 5px; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 15px; }
+.viewport { max-height: 65vh; min-height: 300px; overflow: auto; border: 1px solid #c9d4df; border-radius: 5px; background: white; }
+.matrix { --cell: 36px; --row-label: 196px; border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; }
+.matrix th, .matrix td { border-right: 1px solid #dfe5ec; border-bottom: 1px solid #dfe5ec; }
+.matrix thead th { position: sticky; top: 0; z-index: 3; background: #f7f9fc; height: 116px; vertical-align: bottom; }
+.matrix th.corner { position: sticky; left: 0; z-index: 5; width: var(--row-label); min-width: var(--row-label); padding: 9px; text-align: left; vertical-align: bottom; }
+.matrix .column { min-width: var(--cell); max-width: var(--cell); width: var(--cell); padding: 6px 0; text-align: center; }
+.column span { writing-mode: vertical-rl; transform: rotate(180deg); max-height: 102px; font-size: 11px; overflow: hidden; }
+.matrix .row { position: sticky; left: 0; z-index: 2; background: #f7f9fc; min-width: var(--row-label); max-width: var(--row-label); width: var(--row-label); padding: 4px 8px; text-align: left; font-size: 11px; line-height: 1.2; font-weight: 400; }
+.matrix.tiny .row { padding: 2px 8px; }
+.matrix.tiny .row small { display: none; }
+.row b { font-size: 11px; }
+.row small { display: block; color: #617386; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 176px; }
+.row.unfinished { box-shadow: inset 3px 0 #d59a46; }
+.matrix td { min-width: var(--cell); max-width: var(--cell); width: var(--cell); height: var(--cell); padding: 0; text-align: center; font-size: clamp(8px, calc(var(--cell) / 3.3), 12px); cursor: pointer; }
+.matrix td:hover { outline: 2px solid #21589e; outline-offset: -2px; }
+.matrix .diagonal { background: #b6bec7; color: white; font-weight: 700; }
+.matrix .unresolved { background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 4px, #dce3eb 4px, #dce3eb 5px); color: #566a7e; }
+.matrix .absent { color: #b1bac5; }
+.matrix .pending { background: #edf0f4; color: #526579; }
+.matrix .edge-top { border-top: 2px solid var(--outline); }
+.matrix .edge-bottom { border-bottom: 2px solid var(--outline); }
+.matrix .edge-left { border-left: 2px solid var(--outline); }
+.matrix .edge-right { border-right: 2px solid var(--outline); }
+aside { background: #f8fafc; border: 1px solid #e0e6ee; border-radius: 6px; padding: 13px; overflow-wrap: anywhere; }
+aside dl { margin: 0; }
+aside dt { color: #657587; margin-top: 8px; font-size: 12px; }
+aside dd { margin: 1px 0 0; }
+.equation { font-family: Consolas, monospace; font-size: 12px; white-space: pre-wrap; }
+.groups { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.group { padding: 7px 11px; background: #edf7f0; border: 1px solid #b9d9c4; border-radius: 5px; }
+details { margin-top: 15px; background: white; border: 1px solid #d8e0e9; border-radius: 7px; padding: 10px 14px; }
+summary { cursor: pointer; font-weight: 600; }
+.state-wrap { max-height: 300px; overflow: auto; margin-top: 10px; }
+.state { width: 100%; border-collapse: collapse; font-size: 12px; }
+.state th, .state td { padding: 6px 10px; border-bottom: 1px solid #e3e8ef; text-align: left; }
+.state th { position: sticky; top: 0; background: #f4f7fb; }
+.files { font-size: 11px; color: #6b7b8d; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+@media (max-width: 900px) { main { padding: 14px; } .layout { grid-template-columns: 1fr; } aside { min-height: 90px; } .zoom { margin-left: 0; } .top { flex-direction: column; gap: 5px; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><div><h1>Craftwerk DSM explorer</h1><p id="model-summary" class="muted"></p></div><span class="badge">Offline model snapshot</span></header>
+  <nav class="tabs" role="tablist" aria-label="DSM views">
+    <button class="tab" id="tab-full" role="tab" aria-selected="true" aria-controls="viewer">Full DSM</button>
+    <button class="tab" id="tab-kpi" role="tab" aria-selected="false" aria-controls="viewer" tabindex="-1">Inputs → KPIs</button>
+    <button class="tab" id="tab-clusters" role="tab" aria-selected="false" aria-controls="viewer" tabindex="-1">Clustering example</button>
+  </nav>
+  <section class="card" id="viewer" role="tabpanel" aria-labelledby="tab-full">
+    <div class="toolbar">
+      <label id="mode-control">View <select id="mode"><option value="weighted">Sensitivities</option><option value="structural">Structure</option></select></label>
+      <button id="fold" aria-expanded="false">Expand input rows</button>
+      <label id="inflation-control" hidden>Inflation <select id="inflation"><option>2</option><option selected>3</option><option>4</option></select></label>
+      <label id="order-control" hidden>Order <select id="example-order"><option value="clustered">Clustered</option><option value="original">Original</option></select></label>
+      <div class="zoom"><span class="muted">Cell size</span><button id="zoom-out" aria-label="Zoom out">−</button><span id="zoom-label">100%</span><button id="zoom-in" aria-label="Zoom in">+</button><button id="reset">Reset</button></div>
+    </div>
+    <h2 id="view-title"></h2><p id="description" class="muted"></p>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <div id="groups" class="groups" hidden></div>
+    <div id="legend" class="legend"></div>
+    <div class="layout"><div id="matrix-viewport" class="viewport"><table id="matrix" class="matrix" aria-label="Dependency matrix"></table></div>
+      <aside id="detail" aria-live="polite"><h2>Cell details</h2><p class="muted">Select a cell to inspect its dependency and calculation status.</p></aside></div>
+  </section>
+  <details id="state-panel"><summary>Model state · input values</summary><p class="muted">Values used for this snapshot. Save Excel changes and rerun Python to refresh the model.</p><div class="state-wrap"><table class="state" id="state-table"></table></div><p class="files" id="files"></p></details>
+</main>
+<script id="dsm-data" type="application/json">__DSM_DATA__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("dsm-data").textContent);
+const $ = id => document.getElementById(id);
+const nodes = new Map(data.parameters.map(node => [node.id, node]));
+const relations = new Map(data.dependencies.map(edge => [JSON.stringify([edge.target, edge.source]), edge]));
+const totals = new Map(data.summary.cells.map(cell => [JSON.stringify([cell.target, cell.source]), cell]));
+const key = (row, column) => JSON.stringify([row, column]);
+let current = "full", folded = true, size = 36;
+const format = value => {
+  if (value == null) return "?";
+  if (value === 0) return "0.00";
+  return (value > 0 ? "+" : "") + ((Math.abs(value) < .005 || Math.abs(value) >= 100) ? value.toExponential(1) : value.toFixed(2));
+};
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function detail(title, entries) {
+  const box = $("detail"); box.replaceChildren(element("h2", title));
+  const list = element("dl");
+  entries.forEach(([label, value]) => { list.append(element("dt", label), element("dd", String(value ?? "pending"), label === "Equation" ? "equation" : "")); });
+  box.append(list);
+}
+function setLegend(items) {
+  $("legend").replaceChildren();
+  items.forEach(([label, color]) => { const item = element("span", null, "key"), swatch = element("span", null, "swatch"); swatch.style.background = color; item.append(swatch, document.createTextNode(label)); $("legend").append(item); });
+}
+function markGroup(cell, row, column, rows, columns, groups, color) {
+  const group = groups.find(group => group.includes(row) && group.includes(column));
+  if (!group) return;
+  cell.style.setProperty("--outline", color);
+  const groupRows = rows.filter(id => group.includes(id)), groupCols = columns.filter(id => group.includes(id));
+  if (row === groupRows[0]) cell.classList.add("edge-top");
+  if (row === groupRows.at(-1)) cell.classList.add("edge-bottom");
+  if (column === groupCols[0]) cell.classList.add("edge-left");
+  if (column === groupCols.at(-1)) cell.classList.add("edge-right");
+}
+function buildMatrix(rows, columns, renderCell, groups = [], outline = "#DC6B20") {
+  const table = $("matrix"); table.replaceChildren(); table.style.setProperty("--cell", size + "px"); table.classList.toggle("tiny", size < 30);
+  const head = element("thead"), header = element("tr");
+  header.append(element("th", "Rows depend on columns →", "corner"));
+  columns.forEach(id => { const th = element("th", null, "column"), label = element("span", id); th.scope = "col"; th.title = nodes.has(id) && current !== "clusters" ? `${nodes.get(id).name} (${id})` : id; th.append(label); header.append(th); });
+  head.append(header); table.append(head);
+  const body = element("tbody");
+  rows.forEach(row => {
+    const tr = element("tr"); tr.dataset.parameter = row;
+    const node = current === "clusters" ? null : nodes.get(row);
+    const th = element("th", null, "row" + (node && node.status !== "available" ? " unfinished" : ""));
+    th.scope = "row"; th.append(element("b", row)); if (node) { th.append(element("small", node.name)); th.title = `${node.name}\n${node.status}${node.reason ? ": " + node.reason : ""}`; }
+    tr.append(th);
+    columns.forEach(column => { const td = element("td"); td.dataset.row = row; td.dataset.column = column; td.tabIndex = 0;
+      renderCell(td, row, column); markGroup(td, row, column, rows, columns, groups, outline); tr.append(td); });
+    body.append(tr);
+  });
+  table.append(body);
+}
+function bindCell(td, text, action) {
+  td.title = text; td.setAttribute("aria-label", text); td.onclick = action;
+  td.onkeydown = event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); action(); } };
+}
+function fullCell(td, row, column) {
+  const edge = relations.get(key(row, column)), target = nodes.get(row);
+  if (row === column && !edge) { td.classList.add("diagonal"); td.textContent = ({design:"C", derived:"D", performance:"P"})[target.role] || "?"; }
+  else if (edge?.exists === 1) { td.style.background = $("mode").value === "structural" ? "#245DA8" : (data.colors[edge.type] || data.colors.unknown); td.style.color = "white"; td.textContent = $("mode").value === "structural" ? "1" : (edge.e == null && ["undefined_zero_reference", "nondifferentiable_point"].includes(edge.status) ? "n/a" : format(edge.e)); }
+  else if (edge?.exists === 0) { td.classList.add("absent"); td.textContent = "×"; }
+  else if (edge) { td.classList.add("unresolved"); td.textContent = "?"; }
+  const exists = edge ? (edge.exists === 1 ? "Established direct dependency" : edge.exists === 0 ? "Explicitly absent" : "Existence unresolved") : row === column ? "Parameter" : "Unlisted / unreviewed pair";
+  bindCell(td, `${column} → ${row}: ${exists}`, () => detail(`${column} → ${row}`, [
+    ["Relationship", exists], ["Dependency type", edge?.type || "unreviewed"], ["Direct sensitivity", edge?.e == null ? "unavailable" : format(edge.e)],
+    ["Sensitivity status", edge?.status || "unreviewed"], ["Target value", `${target.value_text} ${target.unit}`], ["Target status", target.status], ["Reason", target.reason || "—"], ["Equation", `${row} = ${target.equation || "not defined"}`]
+  ]));
+}
+function kpiCell(td, row, column) {
+  const cell = totals.get(key(row, column)), structural = $("mode").value === "structural";
+  const value = structural ? cell?.reachable : cell?.e;
+  if (value == null) { td.classList.add("pending"); td.textContent = "?"; }
+  else if (structural) { td.textContent = value ? "1" : "—"; if (value) { td.style.background = "#245DA8"; td.style.color = "white"; } }
+  else { td.textContent = format(value); if (value !== 0) { td.style.background = value > 0 ? "#e2efe9" : "#f6e5e0"; } }
+  bindCell(td, `${column} → ${row}: ${value == null ? "pending" : structural ? (value ? "dependency path exists" : "no equation path") : format(value)}`, () => detail(`${column} → ${row}`, [
+    ["Equation path", cell?.reachable == null ? "Unfinished equation structure" : cell.reachable ? "A directed dependency path exists" : "No path in the complete equation structure"],
+    ["Total sensitivity", cell?.e == null ? "pending" : format(cell.e)], ["Reason", cell?.reason || "All direct and indirect paths included"], ["KPI value", `${nodes.get(row).value_text} ${nodes.get(row).unit}`]
+  ]));
+}
+function clusterCell(td, row, column) {
+  const value = data.example.matrix[data.example.ids.indexOf(row)][data.example.ids.indexOf(column)];
+  if (value !== 0) { td.style.background = `rgba(36,93,168,${.12 + .88 * Math.min(Math.abs(value), 1)})`; td.style.color = Math.abs(value) > .6 ? "white" : "#233346"; td.textContent = format(value); }
+  bindCell(td, `${column} → ${row}: example e = ${format(value)}`, () => detail(`${column} → ${row}`, [["Signed example sensitivity", format(value)], ["Clustering weight |e|", Math.abs(value)], ["Data", "Hand-chosen generic example; zero entries are declared absent."]]));
+}
+function render() {
+  const isFull = current === "full", isClusters = current === "clusters";
+  $("mode-control").hidden = isClusters; $("fold").hidden = !isFull;
+  $("inflation-control").hidden = !isClusters; $("order-control").hidden = !isClusters; $("groups").hidden = !isClusters;
+  $("viewer").setAttribute("aria-labelledby", "tab-" + current);
+  $("state-panel").querySelector("summary").textContent = isClusters ? "Craftwerk input values · separate from the example" : "Model state · input values";
+  $("detail").replaceChildren(element("h2", "Cell details"), element("p", "Select a cell to inspect its dependency and calculation status.", "muted"));
+  const viewport = $("matrix-viewport"), scroll = [viewport.scrollLeft, viewport.scrollTop];
+  if (isFull) {
+    const collapsible = data.order.filter(id => nodes.get(id).foldable), rows = data.order.filter(id => !folded || !nodes.get(id).foldable);
+    $("fold").textContent = folded ? `Expand input rows (${collapsible.length})` : `Collapse input rows (${collapsible.length})`;
+    $("fold").setAttribute("aria-expanded", String(!folded)); $("fold").disabled = collapsible.length === 0;
+    $("view-title").textContent = folded ? "Full model · compact rows" : "Full square DSM";
+    $("description").textContent = "Direct dependencies in equation-sequencing order. Orange outlines identify coupled feedback blocks.";
+    $("notice").textContent = folded ? `${collapsible.length} independent input rows collapsed. All ${data.order.length} source columns remain visible, so their outgoing dependencies are retained. Unfinished definitions remain visible.` : "All parameter rows and columns are shown. Independent inputs have empty incoming rows by definition; their influences appear in their columns.";
+    setLegend($("mode").value === "structural" ? [["Established direct dependency", "#245DA8"], ["Unresolved existence", "#dce3eb"], ["Coupled block outline", "#DC6B20"]] : Object.entries(data.colors).filter(([name]) => name !== "unresolved").map(([name, color]) => [name, color]));
+    buildMatrix(rows, data.order, fullCell, data.feedback);
+  } else if (current === "kpi") {
+    const pending = data.summary.cells.filter(cell => cell.e == null).length;
+    $("view-title").textContent = "Inputs → KPIs";
+    $("description").textContent = $("mode").value === "structural" ? "Structural influence through direct or indirect equation paths." : "Total relative sensitivities, including direct and indirect effects.";
+    $("notice").textContent = pending ? "Some results are pending because equations, values or direct sensitivities are unavailable. Use Structure to inspect paths that are already defined; select a cell for its reason." : "Total sensitivities are calculated from the evaluated local equation system. They apply near this model state.";
+    setLegend($("mode").value === "structural" ? [["Equation path exists", "#245DA8"], ["No equation path", "white"], ["Unfinished structure", "#edf0f4"]] : [["Positive total effect", "#e2efe9"], ["Negative total effect", "#f6e5e0"], ["Pending / unfinished", "#edf0f4"]]);
+    buildMatrix(data.summary.kpis, data.summary.inputs, kpiCell);
+  } else {
+    const setting = data.example.settings.find(setting => setting.inflation === Number($("inflation").value));
+    const order = $("example-order").value === "clustered" ? setting.order : data.example.ids;
+    $("view-title").textContent = "Clustering example · coordination groups";
+    $("description").textContent = "MCL uses |e| and symmetrized connections. Expansion = 2; decay = 2. Numbers retain their original signs.";
+    $("notice").textContent = "Illustrative data, not a Craftwerk team assignment. Clusters suggest parameters that need close coordination; engineering judgement is needed to name teams.";
+    $("groups").replaceChildren(...setting.clusters.map((group, i) => element("span", `Group ${i + 1}: ${group.join(", ")}`, "group")));
+    setLegend([["Strong |e|", "#245DA8"], ["Weak |e|", "#e2eaf5"], ["MCL cluster outline", "#2B8A57"]]);
+    buildMatrix(order, order, clusterCell, $("example-order").value === "clustered" ? setting.clusters : [], "#2B8A57");
+  }
+  viewport.scrollLeft = scroll[0]; viewport.scrollTop = scroll[1];
+  $("zoom-label").textContent = Math.round(size / 36 * 100) + "%";
+}
+function selectTab(name) {
+  current = name;
+  document.querySelectorAll(".tab").forEach(button => { const active = button.id === "tab-" + name; button.setAttribute("aria-selected", String(active)); button.tabIndex = active ? 0 : -1; });
+  $("matrix-viewport").scrollTo(0, 0); render();
+}
+const tabNames = ["full", "kpi", "clusters"];
+tabNames.forEach((name, i) => {
+  $("tab-" + name).onclick = () => selectTab(name);
+  $("tab-" + name).onkeydown = event => { if (["ArrowRight", "ArrowLeft"].includes(event.key)) { event.preventDefault(); const next = tabNames[(i + (event.key === "ArrowRight" ? 1 : 2)) % 3]; selectTab(next); $("tab-" + next).focus(); } };
+});
+$("fold").onclick = () => { folded = !folded; render(); };
+["mode", "inflation", "example-order"].forEach(id => $(id).onchange = render);
+$("zoom-in").onclick = () => { size = Math.min(64, size + 6); render(); };
+$("zoom-out").onclick = () => { size = Math.max(18, size - 6); render(); };
+$("reset").onclick = () => { size = 36; render(); $("matrix-viewport").scrollTo(0, 0); };
+$("model-summary").textContent = `${data.parameters.length} parameters · ${data.dependencies.filter(edge => edge.exists === 1).length} direct dependencies · ${data.feedback.flat().length} coupled parameters`;
+const state = $("state-table"), stateHead = element("thead"), stateHeader = element("tr");
+["Input", "Value", "Unit", "Status"].forEach(label => stateHeader.append(element("th", label))); stateHead.append(stateHeader); state.append(stateHead);
+const stateBody = element("tbody");
+data.parameters.filter(node => node.role === "design").forEach(node => { const row = element("tr"); [node.id, node.value_text, node.unit, node.status].forEach(value => row.append(element("td", value))); stateBody.append(row); });
+state.append(stateBody); $("files").textContent = data.input_files.join(" · ");
+render();
+</script>
+</body>
+</html>

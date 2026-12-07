@@ -14,7 +14,6 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE = ROOT / "example"
 sys.path.insert(0, str(ROOT))
 from dsm_model import DSMModel, ModelError
 from excel_input import parse_equation
@@ -74,6 +73,8 @@ def filled(workbooks):
 
 
 def test_blank_templates_are_usable_without_importing_examples(workbooks, tmp_path):
+    for path in workbooks:
+        edit_workbook(path, truncate_at=7)
     r = DSMModel.from_excel(*workbooks).evaluate()
     assert r.parameters.empty and r.dependencies.empty
     assert r.design_vector.shape == (1, 0)
@@ -87,7 +88,7 @@ def test_blank_templates_are_usable_without_importing_examples(workbooks, tmp_pa
 
 def test_filled_templates_match_existing_equations_and_retain_pending_rows(filled):
     r = DSMModel.from_excel(*filled).evaluate()
-    baseline = DSMModel(EXAMPLE).evaluate()
+    baseline = DSMModel(ROOT).evaluate()
     for key, value in baseline.values.items(): assert r.values[key] == pytest.approx(value)
     assert r.parameters.loc["T_cool", "calculation_status"] == "missing_value"
     assert r.parameters.loc["T_logic", "calculation_status"] == "missing_equation"

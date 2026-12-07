@@ -10,7 +10,6 @@ import pytest
 import sympy as sp
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE = ROOT / "example"
 sys.path.insert(0, str(ROOT))
 from dsm_model import DEPENDENCY_TYPES, DSMModel, ModelError
 
@@ -18,13 +17,13 @@ from dsm_model import DEPENDENCY_TYPES, DSMModel, ModelError
 @pytest.fixture
 def project(tmp_path):
     target = tmp_path / "model"
-    shutil.copytree(EXAMPLE / "data", target / "data")
-    shutil.copyfile(EXAMPLE / "equations.py", target / "equations.py")
+    shutil.copytree(ROOT / "data", target / "data")
+    shutil.copyfile(ROOT / "equations.py", target / "equations.py")
     return target
 
 
 def test_sample_values_and_structure():
-    r = DSMModel(EXAMPLE).evaluate()
+    r = DSMModel(ROOT).evaluate()
     expected = dict(A=200, n=8, L=32768, Amem=200, C=32, B=250,
                     U=73.2421875, s=7812.5, Theta=572204.58984375)
     assert r.values == pytest.approx(expected)
@@ -35,7 +34,7 @@ def test_sample_values_and_structure():
 
 
 def test_every_symbolic_partial_against_independent_numerical_difference():
-    model = DSMModel(EXAMPLE)
+    model = DSMModel(ROOT)
     r = model.evaluate()
     for row in r.dependencies.to_dict("records"):
         x, y = row["source"], row["target"]
@@ -52,7 +51,7 @@ def test_every_symbolic_partial_against_independent_numerical_difference():
 
 
 def test_immediate_inputs_remain_independent_for_direct_e():
-    r = DSMModel(EXAMPLE).evaluate()
+    r = DSMModel(ROOT).evaluate()
     assert r.E.loc["s", "U"] == pytest.approx(-0.6)
     assert r.E.loc["s", "L"] == pytest.approx(-0.6)
     assert r.E.loc["U", "C"] == pytest.approx(5 / 3)
@@ -64,7 +63,7 @@ def test_immediate_inputs_remain_independent_for_direct_e():
 
 
 def test_independent_chain_rule_check_for_future_propagation():
-    model = DSMModel(EXAMPLE)
+    model = DSMModel(ROOT)
     r = model.evaluate()
     # Reference only: differentiate the fully expanded KPI, then compare to
     # local chain-rule accumulation. Neither is part of the production engine.
@@ -94,7 +93,7 @@ def test_changed_design_row_updates_values_and_e(project):
 
 
 def test_exact_integer_layer_change():
-    r = DSMModel(EXAMPLE).evaluate([[200, 9, 32768]])
+    r = DSMModel(ROOT).evaluate([[200, 9, 32768]])
     assert r.values["C"] == pytest.approx(36)
     assert r.values["s"] == pytest.approx(250000 / 36)
 
@@ -110,7 +109,7 @@ def test_exact_integer_layer_change():
 ])
 def test_invalid_inputs_are_reported(vector, message):
     with pytest.raises(ModelError, match=message):
-        DSMModel(EXAMPLE).evaluate(vector)
+        DSMModel(ROOT).evaluate(vector)
 
 
 def test_csv_requires_one_numeric_row_and_matching_column_order(project):
@@ -209,10 +208,10 @@ def test_zero_reference_is_marked_undefined_not_absent(tmp_path, equation, x):
 
 
 def test_export_preserves_original_input_and_matrix_orientation(tmp_path):
-    original = (EXAMPLE / "data/design_vector.csv").read_bytes()
-    r = DSMModel(EXAMPLE).evaluate()
+    original = (ROOT / "data/design_vector.csv").read_bytes()
+    r = DSMModel(ROOT).evaluate()
     out = r.export(tmp_path / "outputs")
-    assert (EXAMPLE / "data/design_vector.csv").read_bytes() == original
+    assert (ROOT / "data/design_vector.csv").read_bytes() == original
     with (out / "E_direct.csv").open() as handle:
         rows = list(csv.DictReader(handle, delimiter=";"))
     u = next(row for row in rows if row["dependent_parameter"] == "U")

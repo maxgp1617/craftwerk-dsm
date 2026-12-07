@@ -21,6 +21,7 @@ from ragraph.graph import Graph
 from ragraph.node import Node
 
 from dsm_model import DEPENDENCY_TYPES, ModelError, ModelResult, numerical
+from sequencing import sequence_dependencies, sequence_model
 
 PARAMETER_COLUMNS = (
     "id name component role data_type unit numeric_value choice_value category_list "
@@ -132,28 +133,8 @@ def parse_equation(source, symbols):
 
 
 def cyclic_nodes(parents):
-    """Tarjan SCCs: only nodes actually on a directed cycle are marked coupled."""
-    counter, numbers, low, stack, active, found = 0, {}, {}, [], set(), set()
-    def visit(node):
-        nonlocal counter
-        numbers[node] = low[node] = counter
-        counter += 1
-        stack.append(node); active.add(node)
-        for parent in sorted(parents[node]):
-            if parent not in numbers:
-                visit(parent); low[node] = min(low[node], low[parent])
-            elif parent in active:
-                low[node] = min(low[node], numbers[parent])
-        if low[node] == numbers[node]:
-            component = []
-            while True:
-                other = stack.pop(); active.remove(other); component.append(other)
-                if other == node: break
-            if len(component) > 1 or node in parents[node]:
-                found.update(component)
-    for node in parents:
-        if node not in numbers: visit(node)
-    return found
+    """Return only cycle members, excluding downstream blocked parameters."""
+    return {key for block in sequence_dependencies(parents, parents).feedback_blocks for key in block}
 
 
 class ExcelDSMModel:
@@ -220,8 +201,9 @@ class ExcelDSMModel:
                         self.parents[key] = {str(s) for s in self.equations[key].free_symbols}
                     except ModelError as exc:
                         self.definition_errors[key] = ("invalid_equation", str(exc))
-        self.evaluation_order = list(self.ids)
         self.dependency_rows = self._dependencies(dependencies)
+        self.sequence = sequence_model(self)
+        self.evaluation_order = []
         self.partials = {(x, y): sp.diff(expr, self.symbols[x])
                          for y, expr in self.equations.items() for x in self.parents[y]
                          if self.meta[x]["data_type"] != "categorical"}
@@ -350,28 +332,30 @@ class ExcelDSMModel:
                 values[key] = value; status[key] = "available"; reasons[key] = ""
             except ModelError as exc:
                 mark(key, "invalid_value", str(exc), "error")
-        # Cyclic groups remain visible and explicitly pending; unrelated groups run.
+        # Remove inactive equations from execution, retaining their display structure.
         active_parents = {k: self.parents[k] if k in self.equations and k not in status else set() for k in self.ids}
-        for key in sorted(cyclic_nodes(active_parents)):
-            if key not in status: mark(key, "coupled_solver_required", "Part of a circular equation group; a coupled solver has not been added yet.")
-        remaining = [k for k in self.ids if k not in status]
+        execution = sequence_dependencies(self.ids, active_parents)
         self.evaluation_order = []
-        while remaining:
-            progressed = False
-            for key in remaining[:]:
-                parents = self.parents[key]
-                if all(status.get(p) == "available" for p in parents):
-                    try:
-                        numeric = {k: v for k, v in values.items() if isinstance(v, (int, float)) and math.isfinite(v)}
-                        value = numerical(self.equations[key], numeric, self.symbols, f"Equation for {key}")
-                        self._check(key, value)
-                        values[key] = value; status[key] = "available"; reasons[key] = ""
-                    except ModelError as exc: mark(key, "invalid_result", str(exc), "error")
-                    remaining.remove(key); self.evaluation_order.append(key); progressed = True
-            if not progressed: break
-        for key in remaining:
+        for block in execution.blocks:
+            if block in execution.feedback_blocks:
+                for key in block:
+                    mark(key, "coupled_solver_required", "Part of a circular equation group; a coupled solver has not been added yet.")
+                continue
+            key = block[0]
+            if key in status:
+                continue
             pending = [p for p in self.ids if p in self.parents[key] and status.get(p) != "available"]
-            mark(key, "blocked", "Waiting for: " + ", ".join(pending))
+            if pending:
+                mark(key, "blocked", "Waiting for: " + ", ".join(pending))
+                continue
+            try:
+                numeric = {k: v for k, v in values.items() if isinstance(v, (int, float)) and math.isfinite(v)}
+                value = numerical(self.equations[key], numeric, self.symbols, f"Equation for {key}")
+                self._check(key, value)
+                values[key] = value; status[key] = "available"; reasons[key] = ""
+            except ModelError as exc:
+                mark(key, "invalid_result", str(exc), "error")
+            self.evaluation_order.append(key)
         vector = np.array([[values[k] if status[k] == "available" else math.nan for k in self.design_ids]], dtype=float)
         parameter_rows = [{k: v for k, v in row.items() if not k.startswith("_")} for row in self.parameter_rows]
         parameters = pd.DataFrame(parameter_rows, columns=PARAMETER_COLUMNS).set_index("id")

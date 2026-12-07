@@ -8,3 +8,4 @@ venv/
 outputs/
 _archive/
 .pytest_cache/
+outputs_goal/

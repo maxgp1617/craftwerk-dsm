@@ -9,7 +9,6 @@ import csv
 import math
 import warnings
 from dataclasses import dataclass, field
-from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from types import ModuleType
 
@@ -19,6 +18,8 @@ import sympy as sp
 from ragraph.edge import Edge
 from ragraph.graph import Graph
 from ragraph.node import Node
+
+from sequencing import sequence_model
 
 DEPENDENCY_TYPES = ("thermal", "spatial", "cost", "power", "data")
 ROLES = ("design", "derived", "performance")
@@ -47,7 +48,7 @@ def read_table(path, required):
 
 
 def numerical(expression, values, symbols, description):
-    """Evaluate only after substitutions and reject complex/non-finite results."""
+    """Evaluate only after substitution and reject complex/non-finite results."""
     try:
         # Substitute exact representations of the numerical input floats first.
         # evalf(subs=...) alone can leave a tiny nonzero residue for exact
@@ -77,6 +78,10 @@ class ModelResult:
     issues: pd.DataFrame = field(default_factory=lambda: pd.DataFrame(
         columns=["severity", "item", "code", "message"]))
 
+    @property
+    def sequence(self):
+        return self.model.sequence
+
     def export(self, directory):
         """Export results without changing the editable model definition."""
         directory = Path(directory)
@@ -89,6 +94,20 @@ class ModelResult:
             "dependency_types.csv": self.types,
             "model_issues.csv": self.issues,
         }
+        sequence = self.sequence.table().set_index("id")
+        if "calculation_status" in self.parameters:
+            sequence = sequence.join(self.parameters[["calculation_status", "reason"]])
+        tables["calculation_sequence.csv"] = sequence
+        tables["feedback_blocks.csv"] = sequence.loc[sequence["coupled"].astype(bool)]
+        cycles = [dict(block=self.sequence.blocks.index(block) + 1,
+                       example_cycle=" -> ".join(cycle))
+                  for block, cycle in zip(self.sequence.feedback_blocks, self.sequence.cycle_examples())]
+        tables["feedback_cycles.csv"] = pd.DataFrame(cycles, columns=["block", "example_cycle"])
+        tables["equation_structure_sequenced.csv"] = self.sequence.matrix()
+        for name, matrix in [("E_sequenced.csv", self.E),
+                             ("dependency_exists_sequenced.csv", self.existence),
+                             ("dependency_types_sequenced.csv", self.types)]:
+            tables[name] = matrix.loc[list(self.sequence.order), list(self.sequence.order)]
         for name, table in tables.items():
             table.to_csv(directory / name, sep=";", index=True, encoding="utf-8")
         pd.DataFrame(self.design_vector, columns=self.model.design_ids).to_csv(
@@ -154,14 +173,14 @@ class DSMModel:
             if unknown:
                 raise ModelError(f"Equation for {key} has unknown symbols: {unknown}.")
             self.parents[key] = {str(symbol) for symbol in expression.free_symbols}
-        try:
-            self.evaluation_order = list(TopologicalSorter(self.parents).static_order())
-        except CycleError as exc:
+        self.sequence = sequence_model(self)
+        self.evaluation_order = list(self.sequence.order)
+        if self.sequence.feedback_blocks:
             raise ModelError(
-                f"Circular equations detected: {' -> '.join(exc.args[1])}. "
+                f"Circular equations detected in block: {', '.join(self.sequence.feedback_blocks[0])}. "
                 "This first version evaluates acyclic equation chains; "
                 "coupled feedback needs a separate solver."
-            ) from exc
+            )
 
         self.dependency_rows = read_table(
             self.folder / "data/dependencies.csv", ["source", "target", "exists", "type"]

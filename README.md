@@ -1,133 +1,273 @@
-# Craftwerk parameter DSM (4CM70 Integrated System Design, TU/e)
+# Craftwerk parameter DSM
 
-This repository holds our group's parameter DSM of Euclyd's Craftwerk chiplet stack. It
-models how design parameters (die area, memory layers, clock frequency, bond resistance, ...)
-drive the four KPIs: interactivity [tokens/s per user], throughput [tokens/s], energy
-[J/token] and cost [€/token]. Every cell of the matrix holds a number that says how strongly
-one parameter moves another.
+Read Excel equations, sequence their dependencies, evaluate available values,
+then calculate direct sensitivities. Unknown information blocks only affected
+chains. RaGraph supplies the interactive DSM; SymPy supplies the derivatives.
 
-## How it works in one picture
+## Start in Jupyter
 
-```mermaid
-flowchart LR
-    A["Parameters workbook<br/>(one row per parameter:<br/>role, unit, value or equation)"] --> C
-    B["Dependencies workbook<br/>(one row per arrow x → y:<br/>exists, type, source)"] --> C
-    C["excel_input.py<br/>reads and checks both files,<br/>parses the equations"] --> D
-    D["dsm_model.py<br/>1. calculates every parameter in order<br/>2. differentiates each equation<br/>3. fills the DSM with e-values"] --> E
-    E["outputs/<br/>dsm.png, dsm_interactive.html,<br/>CSV tables, issue list"]
-```
+| Notebook | Purpose | Output folder |
+| --- | --- | --- |
+| `DSM_mart_update.ipynb` | Main working version: the previous DSM workflow, feedback reporting and generic clustering example | `outputs/` |
+| `DSM_goal_version.ipynb` | Goal demo: adds the three-tab HTML explorer and foldable rows | `outputs_goal/` |
 
-1. **Parameters workbook.** Each parameter is either a *design* input (we choose a number,
-   e.g. die area = 200 mm²), a *derived* quantity, or a *performance* quantity (a KPI).
-   Derived and performance rows have an equation written in terms of other parameter IDs,
-   for example `C_m = rho_mem*n_layer*A_mem`.
-2. **Dependencies workbook.** Each row says "x influences y", with a type (spatial, data,
-   thermal, power, cost) and where the information came from. If an equation uses x, the
-   code adds the arrow automatically, with a warning.
-3. **Calculation.** The code sorts the equations so that every input is known before it is
-   used, then calculates all values at the chosen design point.
-4. **Sensitivities.** For every arrow x → y it takes the partial derivative of y's equation
-   and scales it:
+Both notebooks use the same calculation modules and Excel inputs. Their output
+folders are separate, so running the demo does not replace the main results.
 
-   e<sub>y,x</sub> = (x / y) · ∂f<sub>y</sub>/∂x
+1. Open `DSM_mart_update.ipynb` and select the project's `.venv` kernel (Python 3.11+).
+2. Run `%pip install -r requirements.txt` once if needed, then restart the kernel.
+3. Check the two paths in the setup cell and choose **Run → Run All Cells**.
 
-   so e means: *if x goes up by 1 %, y goes up by about e %* (other inputs held fixed).
-   e = +1 is proportional, e = −1 inversely proportional, e = 0 no effect at this point.
-5. **DSM.** Row = the parameter that depends, column = the parameter it depends on. The
-   cell colour is the dependency type and the number is e.
+Both notebook and terminal default to the combined workbooks in `inputs/`:
+`craftwerk_parameters_combined_SI_henri.xlsx` and
+`craftwerk_dependencies_combined_SI_henri.xlsx`. This inventory has 90 valid IDs.
+The older interactivity files in `inputs/` contain a separate 55-parameter model.
+Change the paths explicitly to select another pair; inputs are never merged.
 
-## Worked example (9 parameters)
+Normal mode reads **Parameters** and **Dependencies** only. `USE_EXAMPLES = True`
+selects **Examples** instead, for demonstration. Save Excel changes before
+rerunning; Python reloads the files and never writes back to them.
 
-The small example from our project plan (Sec. 3.5) is in [`example/`](example/).
-Design point: die area A = 200 mm², n = 8 memory layers, context length L = 32,768 tokens.
-
-![9-parameter example DSM](docs/dsm_example_9_parameters.png)
-
-Read the row **Users that fit (U)**. Its equation is U = (C − 12.8) / (L · 8·10⁻⁶): capacity
-left after the 12.8 GB of model weights, divided by the memory one user needs.
-
-- With C = 32 GB and L = 32,768: U = (32 − 12.8) / 0.262 = **73.2 users**.
-- e<sub>U,C</sub> = (C / U) · ∂U/∂C = (32 / 73.2) · (1 / 0.262) = **+1.67**. One per cent more
-  capacity gives 1.67 % more users, because the weights already fill 12.8 GB, so the extra
-  capacity all goes to users.
-- e<sub>U,L</sub> = **−1.00**. Twice the context per user means half the users.
-
-The full model (89 parameters) is shown in [`docs/dsm_full_model.png`](docs/dsm_full_model.png).
-
-## Run it yourself
-
-**Mac, VS Code:** double-click `open_in_vscode.command`. The first time it builds the Python
-environment (`.venv`), then it pulls the latest version from GitHub and opens the project.
-In `DSM.ipynb` click *Run All*; if VS Code asks for a kernel, choose `.venv`.
-
-**Any system, manual setup** (Python 3.11 or newer):
-
-```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt -r requirements-dev.txt
-```
-
-Then either open `DSM.ipynb` (VS Code or Jupyter) and run all cells, or use the terminal:
-
-```bash
-python run_model.py              # full model (combined workbooks in inputs/)
-python run_model.py --mode csv   # the 9-parameter example
-python -m pytest -q              # tests
-```
-
-Results go to `outputs/` (created on the first run, not stored in git). Open
-`outputs/dsm_interactive.html` in a browser to hover over cells; `outputs/model_issues.csv`
-lists everything that is missing or inconsistent.
-
-## How to read the full DSM
-
-| Cell | Meaning |
-| --- | --- |
-| Coloured number | dependency exists, e calculated |
-| Coloured `?` | dependency exists, e not yet available |
-| Grey cell | dependency type not chosen yet |
-| Hatched cell | not yet known whether the dependency exists |
-| `×` | dependency explicitly absent |
-| Blank | pair not reviewed |
-| Diagonal C / D / P | design input / derived / performance |
-
-A feedback loop (for example heat → DRAM refresh → bandwidth → power → heat) shows up as
-marks on **both** sides of the diagonal.
-
-## Current status (6 December 2026)
-
-- Full model (`inputs/*combined_SI_henri.xlsx`): 89 parameters, 132 dependencies.
-- The power model closes two loops: the heat–refresh loop and the logic leakage loop.
-  **The code has no loop solver yet**, so the 17 parameters on these loops and all KPIs
-  downstream of them (interactivity, throughput, energy/token, cost/token) are still `?`.
-- Cost per token = `infcostperhour / (Theta*3600)`. The hourly infrastructure cost per
-  chiplet stack still needs a value.
-- Not yet implemented: total (indirect) sensitivities, sequencing, clustering.
-
-## Saving and sharing changes
-
-Get the latest version with `git pull` before you start. After editing a workbook or the
-code, rerun the model, then:
-
-```bash
-git add -A
-git commit -m "Short description of what changed"
-git push
-```
-
-Excel files cannot be merged by git: agree who edits which workbook, and push soon after.
+**When upgrading an existing folder:** keep copies of your edited input files and
+plot settings. Merge the new code into it; use your filled workbooks in `inputs/`
+rather than overwriting them with the included blank templates.
 
 ## Files
 
-| Path | Contents |
+| File | Purpose |
 | --- | --- |
-| `DSM.ipynb` | notebook: load, calculate, equations, derivatives, DSM figure, export |
-| `excel_input.py` | reads and checks the workbooks, parses equations |
-| `dsm_model.py` | calculation, sensitivities, results and export |
-| `dsm_plot.py` | DSM figure and interactive view |
-| `run_model.py` | same model from the terminal |
-| `inputs/` | the two working workbooks (`*combined_SI_henri.xlsx`) and two blank templates |
-| `example/` | 9-parameter example as CSV + Python equations |
-| `tests/` | automated checks |
-| `docs/` | figures, [input rules](docs/input_rules.md), [validation](docs/validation.md) |
+| `inputs/craftwerk_parameters_template.xlsx` | Parameter metadata, numerical/choice inputs and equation text |
+| `inputs/craftwerk_dependencies_template.xlsx` | Existence, physical type and evidence for each directed pair |
+| `DSM_mart_update.ipynb` | Input controls, calculations, status reports, figures and export |
+| `DSM_goal_version.ipynb` | Separate goal demo of the foldable three-tab HTML explorer |
+| `excel_input.py` | Excel reader, restricted equation parser and partial-model evaluator |
+| `sequencing.py` | Structural SCC blocks and deterministic calculation sequence |
+| `clustering.py` | RaGraph MCL for complete numerical sensitivity matrices |
+| `dsm_html.py` | Three-tab HTML export and input-to-KPI sensitivity projection |
+| `templates/dsm_viewer.html` | Offline viewer layout, folding and tab controls |
+| `dsm_model.py` | Common results/export and original complete CSV/Python mode |
+| `dsm_plot.py` | Labelled matrix and native interactive RaGraph view |
+| `run_model.py` | Terminal entry point using the same functions |
+| `outputs/` | Calculated values/statuses, matrices, issue report and figures |
+
+## Fill the parameter workbook
+
+Keep the column headers unchanged. Each row needs a unique `id` for that
+parameter. IDs are case-sensitive ASCII names starting with a letter and using
+letters, digits and underscores. Python keywords, `pi` and the documented
+function names are reserved.
+
+- `role`: design, derived, performance or unknown.
+- `data_type`: continuous, integer, binary, categorical or unknown.
+- `numeric_value`: numerical continuous/integer design inputs.
+- `choice_value`: binary 0/1 and categorical selections. For categorical values,
+  also choose a `category_list`; choices are checked against the named list in
+  the workbook. Labels edited in the Lists sheet are read on the next run.
+- `equation`: RHS text for a derived/performance quantity, using immediate input
+  IDs. Leave it blank if unknown. Keep calculated numerical values blank.
+- `value_status` / `equation_status`: known, estimated, unknown or not_applicable.
+  An explicitly unknown item is not calculated, even if a stale value or draft
+  equation is still present. A populated field with a blank status is treated as
+  estimated and reported as a warning; setting the status explicitly is clearer.
+- `minimum` / `maximum`: optional inclusive numerical bounds.
+- `unit`: descriptive units. All absolute temperatures must use K. Celsius unit
+  labels are reported as invalid; values and equations are not converted silently.
+
+Use literal input values. Excel formulas in numerical/choice input cells are
+reported as invalid, rather than relying on possibly stale cached results.
+
+Unknown role or data type keeps a row pending. Unknown input values and equations
+block their own dependent chain while other completed chains still run. All
+parameters remain visible in the parameter report and matrix.
+
+## Equation syntax
+
+Enter plain RHS text, **without a leading equals sign or left-hand assignment**:
+
+| Target ID | Equation text |
+| --- | --- |
+| `Amem` | `A` |
+| `C` | `0.02*n*Amem` |
+| `U` | `(C-12.8)/(L*8e-6)` |
+| `Theta` | `U*s` |
+
+Use `+`, `-`, `*`, `/`, `**` and parentheses. Use decimal points and scientific
+notation such as `8e-6`. Functions are `sqrt`, `exp`, `log`, `Abs`, `Min`, `Max`,
+`sin`, `cos`, `tan`; `log` is natural logarithm. `pi` is available as a constant.
+Commas separate function arguments. All parameter references need inventory IDs.
+Units belong in the unit column, not inside the expression.
+
+The parser interprets a restricted expression tree. It does not evaluate arbitrary
+Python code, imports, attributes, indexing, spreadsheet cell references, `if/else`
+or Excel formulas. Invalid equations are reported by parameter and block only
+their affected calculations.
+
+Keep intermediate symbols. For example, use `C` in the equation for `U`, rather
+than substituting C's complete expression. This preserves the intended direct
+dependency structure for later change propagation.
+
+## Dependencies while the inventory is incomplete
+
+Use exact parameter IDs in `source_id` and `target_id`:
+
+- `exists = 1`: a direct relation exists; its equation or strength may be pending.
+- `exists = 0`: the direct relation is explicitly absent.
+- `exists = unknown` or blank: existence is unresolved.
+- Unlisted pairs remain unreviewed in Excel mode. They are **not filled with
+  false zero sensitivities**.
+- Type is thermal, spatial, cost, power, data or unknown.
+- Evidence status is confirmed, assumed or unknown. Source and notes are retained.
+
+Equations establish their direct mathematical inputs. If an equation input is
+missing from the dependency workbook, the evaluated report adds an inferred
+dependency with existence 1 and type unknown, together with a warning. A declared
+unknown existence is similarly resolved to 1 when the equation establishes it.
+The source workbook is unchanged and the `origin` column records the inference.
+
+If an equation uses a dependency explicitly marked absent, the target is blocked
+and reported as inconsistent. A declared existing relation omitted from a supplied
+equation also blocks that target until the equation or relation is completed.
+Unknown endpoint IDs are reported and that dependency row is omitted from the
+graph. Duplicate parameter IDs, duplicate dependency pairs, malformed headers or
+invalid dropdown categories remain explicit structural errors.
+
+## Evaluation and sensitivity states
+
+The numerical design vector has shape `(1, n_numerical_design_inputs)` in workbook
+row order. It includes binary inputs and NaN for pending numerical inputs.
+Categorical selections are recorded in the parameter table, outside this vector.
+
+Sequencing first builds arrows from each immediate equation input to its output.
+NetworkX finds strongly connected components (SCCs), collapses them into blocks,
+and topologically sorts those blocks. Workbook order breaks ties between blocks
+at the same dependency level and within each block. Values and weights are not
+used. `model.sequence` contains `order`, `blocks`, and `feedback_blocks`.
+
+The structural view includes all parsed equations. Missing or invalid equations
+may hide dependencies; an early position does not make a parameter a valid input.
+Declared links not represented by parsed equations remain in the inventory DSM
+but do not determine the equation sequence.
+
+Evaluation uses the same block algorithm with inactive equations excluded. Each
+ready singleton is evaluated once. A circular group is marked
+`coupled_solver_required`; downstream quantities are blocked while independent
+chains continue. A coupled numerical solver has not been added.
+Categorical input labels are accepted and validated, but automatic equation
+switching by category is also a future extension. A declared categorical relation
+or symbolic reference is marked `configuration_required`, not differentiated.
+
+For each immediate dependency x -> y:
+
+\[
+e_{y,x}=\frac{x}{y}\frac{\partial f_y}{\partial x}.
+\]
+
+The partial derivative is symbolic; numerical values are substituted afterwards,
+holding the other immediate inputs fixed. No total propagation calculation or
+clustering of the Craftwerk model is performed. Integer and binary e-values use a continuous relaxation;
+they do not predict exact jumps between valid designs.
+
+Zero source/target references leave normalised e undefined, with the raw partial
+retained. Branch ties in `Min`/`Max` and `Abs` at zero do not report a unique e.
+Missing values or equations leave e pending. The issue report explains these
+states. Numerical domain/bound errors leave the affected quantity unavailable.
+
+## Read and export results
+
+Rows are dependent targets, columns are influencing sources. In the labelled DSM:
+
+- Typed coloured number: available direct e.
+- Typed coloured `?`: established relation, numerical e still pending.
+- Grey cell: dependency type pending.
+- Hatched cell: existence unresolved.
+- `×`: explicitly absent direct relation.
+- Blank cell: unlisted pair, still unreviewed in Excel mode.
+- Grey diagonal C/D/P: design/input, derived, performance; ? means role unknown.
+
+`result.E`, `result.existence` and `result.types` share parameter ordering. NaN
+means unavailable/unresolved, rather than zero. An existing zero e is kept as a
+typed coloured zero and existence 1. The native RaGraph view provides hover
+details. Empty inventories and inventories without edges display an instruction
+panel instead of failing.
+
+Exports in `outputs/` include values/statuses, evaluated dependencies, issues,
+the original matrices and input vector. Sequencing adds:
+
+| File | Meaning |
+| --- | --- |
+| `calculation_sequence.csv` | Parameter position, block, coupled flag and calculation status |
+| `feedback_blocks.csv` | Members of the coupled blocks |
+| `feedback_cycles.csv` | One example closed path per coupled block; not an enumeration of all loops |
+| `equation_structure_sequenced.csv` | Binary dependencies from parsed equations |
+| `E_sequenced.csv` | Signed sensitivities with both axes in sequence order |
+| `dependency_exists_sequenced.csv` / `dependency_types_sequenced.csv` | Inventory matrices in the same order |
+| `dsm_structural.png` / `.svg` | Sequenced equation structure; orange outlines mark feedback blocks |
+| `dsm.png` / `.svg` | Sequenced weighted inventory DSM with feedback outlines |
+| `dsm_interactive.html` | Main output: optional RaGraph view; goal output: three-tab explorer |
+| `dsm_ragraph.html` | Optional RaGraph view in the goal demo output folder |
+
+Sequencing changes display order only; parameter IDs, equations and input-vector
+order are preserved. `plot_dsm(result)` still shows workbook order. To select a
+sequence, pass `order=result.sequence.order` and
+`feedback_blocks=result.sequence.feedback_blocks`.
+
+## Generic clustering example
+
+Notebook section 9 demonstrates RaGraph MCL on six parameters with hand-chosen
+sensitivities. The algorithm uses absolute values and symmetrized connections;
+the signed DSM is preserved. Strong groups `{A, B, C}` and `{D, E, F}` remain
+connected by weak links. All six form one structural SCC, showing that weighted
+clusters and feedback blocks answer different questions.
+
+The example compares inflation 2, 3 and 4 and exports to `generic_clustering/`
+inside the selected notebook's output folder. `cluster_sensitivities(E, inflation=3.0)` accepts a
+complete numerical DSM with matching IDs on both axes. It rejects unavailable
+weights instead of silently treating them as zero. Full Craftwerk clustering
+still requires the missing values and feedback solver to be completed.
+
+## Goal demo HTML explorer
+
+Run `DSM_goal_version.ipynb` and open `outputs_goal/dsm_interactive.html`, or use
+its section 7 link. The three tabs share one model snapshot:
+
+- **Full DSM:** toggle structure/sensitivities, inspect cells and resize cells.
+  Empty available input rows start collapsed; their source columns remain, so
+  outgoing effects stay visible. Expand the rows for the full square DSM.
+- **Inputs → KPIs:** show equation-path reachability or total local sensitivity.
+  Totals solve the evaluated local system `(I - E_zz) T = E_zu` on each KPI's
+  ancestors. Pending values/derivatives and singular systems remain unavailable.
+  This does not solve the original nonlinear feedback equations.
+- **Clustering example:** compare original/clustered order and inflation 2/3/4.
+  Group membership suggests a coordination concept, not actual team assignments.
+
+The input-values panel lists the state used for this snapshot. No server or
+internet connection is needed. Edit Excel and rerun Python to refresh the data.
+
+## Original CSV/Python mode
+
+Set `INPUT_MODE = "csv"` in the notebook, or run `python run_model.py --mode csv`.
+This mode uses `data/parameters.csv`, `data/dependencies.csv`, `data/design_vector.csv`
+and `equations.py`, with its existing strict complete-model validation. It does
+not read either Excel workbook. Its original unlisted-pair convention is absent.
+
+Excel mode uses equations in the workbook and generic bounds; it does not execute
+the example-specific `validate_state()` function from `equations.py`. Add suitable
+physical limits to your inventory and equations as the model develops.
+
+## Commands and checks
+
+```bash
+python run_model.py                         # Combined Excel workbooks
+python run_model.py --goal-demo             # Separate three-tab demo in outputs_goal/
+python run_model.py --examples              # Explicit example-sheet demonstration
+python run_model.py --mode csv              # Original numerical model
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python tests/execute_notebook.py
+python tests/execute_notebook.py --notebook DSM_goal_version.ipynb
+```
+
+The tests cover numerical derivatives, Excel validation, partial calculations,
+SCC sequencing, matrix permutations and exports. See `VALIDATION.md` for the
+performed checks. Full-model clustering, coupled solving and total propagation
+remain future steps; no dependencies are torn or removed by sequencing.
