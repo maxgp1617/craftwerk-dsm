@@ -1,109 +1,125 @@
 id;position;block;block_size;coupled;calculation_status;reason
-n_model_layer;1;1;1;False;available;
-N_wl;2;2;1;False;available;
-d_kv;3;3;1;False;available;
-L;4;4;1;False;available;
-U_req;5;5;1;False;available;
-d_act_noc;6;6;1;False;available;
-d_act_c2c;7;7;1;False;available;
-B_c2c;8;8;1;False;available;
-N_sync;9;9;1;False;available;
-t_lat_c2c;10;10;1;False;available;
-e_c2c_bit;11;11;1;False;available;
-T_top;12;12;1;False;available;
-eta_pd;13;13;1;False;available;
-PUE;14;14;1;False;available;
-costperenergy;15;15;1;False;available;
-ohoperatingcostperhour;16;16;1;False;available;
-A_die;17;17;1;False;available;
-k_hot;18;18;1;False;available;
-thk_logic;19;19;1;False;available;
-I_leak_0;20;20;1;False;available;
-beta_leak;21;21;1;False;available;
-c_logic_area;22;22;1;False;available;
-D_0_logic;23;23;1;False;available;
-n_pe;24;24;1;False;available;
-m_pe;25;25;1;False;available;
-f;26;26;1;False;available;
-eta_comp;27;27;1;False;available;
-V;28;28;1;False;available;
-C_op;29;29;1;False;available;
-b_w;30;30;1;False;available;
-b_kv;31;31;1;False;available;
-S_sram;32;32;1;False;available;
-rho_sram;33;33;1;False;available;
-i_sram_leak;34;34;1;False;available;
-w_noc;35;35;1;False;available;
-L_hop;36;36;1;False;available;
-e_noc_hop;37;37;1;False;available;
-rho_conn;38;38;1;False;available;
-f_conn;39;39;1;False;available;
-eta_mem;40;40;1;False;available;
-e_mem_bit;41;41;1;False;available;
-R_th_bond;42;42;1;False;available;
-eta_bond;43;43;1;False;available;
-c_bond_step;44;44;1;False;available;
-n_layer;45;45;1;False;available;
-rho_mem;46;46;1;False;available;
-r_ref_0;47;47;1;False;available;
-alpha_ref;48;48;1;False;available;
-T_ref;49;49;1;False;available;
-p_ref_full;50;50;1;False;available;
-thk_mem;51;51;1;False;available;
-k_Si;52;52;1;False;available;
-c_mem_area;53;53;1;False;available;
-D_0_mem;54;54;1;False;available;
-lifetime;55;55;1;False;available;
-N_w;56;56;1;False;available;
-N_kv;57;57;1;False;available;
-R_th_logic;58;58;1;False;available;
-C_logic_die;59;59;1;False;available;
-F_tile;60;60;1;False;available;
-e_op;61;61;1;False;available;
-A_sram;62;62;1;False;available;
-N_hops;63;63;1;False;available;
-B_noc;64;64;1;False;available;
-Y_stack;65;65;1;False;available;
-A_mem;66;66;1;False;available;
-R_th_stack;67;67;1;False;available;
-A_logic_act;68;68;1;False;available;
-F_c_eff;69;69;1;False;available;
-B_m;70;70;1;False;available;
-C_m;71;71;1;False;available;
-W;72;72;1;False;available;
-k;73;73;1;False;available;
-C_mem_die;74;74;1;False;available;
-U_max;75;75;1;False;available;
-chipletcost;76;76;1;False;available;
-modelcoverage;77;77;1;False;available;
-U;78;78;1;False;available;
-t_c2c;79;79;1;False;available;
-O_step;80;80;1;False;available;
-t_noc;81;81;1;False;available;
-D_mem;82;82;1;False;available;
-t_comp;83;83;1;False;available;
-t_comm;84;84;1;False;available;
-P_c2c;85;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-T_logic;86;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-P_leak_logic;87;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-P_leak;88;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-P_logic;89;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-P_comp;90;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-P_leak_sram;91;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-P_noc;92;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-B_m_eff;93;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-t_mem;94;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-P_mem;95;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-T_mem;96;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-r_ref;97;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-P_ref;98;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-t_token;99;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-P_chip;100;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-s;101;85;17;True;available;Solved together with its feedback loop (17 parameters, 34 sweeps, step 1).
-P_pd;102;86;1;False;available;
-tokenspersec;103;87;1;False;available;
-P_sys;104;88;1;False;available;
-energycostperhour;105;89;1;False;available;
-energypertoken;106;90;1;False;available;
-chipletcostperhour;107;91;1;False;available;
-costpertoken;108;92;1;False;available;
+EXT_model_layers;1;1;1;False;available;
+EXT_weights_layer;2;2;1;False;available;
+EXT_kv_elements_layer;3;3;1;False;available;
+EXT_context_length;4;4;1;False;available;
+EXT_users_req;5;5;1;False;available;
+EXT_data_act_noc;6;6;1;False;available;
+EXT_data_act_c2c;7;7;1;False;available;
+EXT_bw_c2c;8;8;1;False;available;
+EXT_sync_count;9;9;1;False;available;
+EXT_latency_c2c;10;10;1;False;available;
+EXT_energy_bit_c2c;11;11;1;False;available;
+EXT_temp_top;12;12;1;False;available;
+EXT_eff_power_delivery;13;13;1;False;available;
+EXT_pue;14;14;1;False;available;
+EXT_cost_energy;15;15;1;False;available;
+EXT_cost_overhead_hour;16;16;1;False;available;
+EXT_wafer_diameter;17;17;1;False;available;
+EXT_util_system;18;18;1;False;available;
+EXT_voltage_droop;19;19;1;False;available;
+EXT_current_density_max;20;20;1;False;available;
+LOG_area;21;21;1;False;available;
+LOG_hotspot_factor;22;22;1;False;available;
+LOG_thickness;23;23;1;False;available;
+LOG_current_leak_density_ref;24;24;1;False;available;
+LOG_leak_temp_coeff;25;25;1;False;available;
+LOG_cost_wafer;26;26;1;False;available;
+LOG_defect_density;27;27;1;False;available;
+CMP_tiles;28;28;1;False;available;
+CMP_macs_tile;29;29;1;False;available;
+CMP_freq;30;30;1;False;available;
+CMP_eff;31;31;1;False;available;
+CMP_voltage;32;32;1;False;available;
+CMP_cap_op;33;33;1;False;available;
+CMP_bytes_weight;34;34;1;False;available;
+CMP_bytes_kv;35;35;1;False;available;
+CMP_compute_density;36;36;1;False;available;
+SRM_capacity;37;37;1;False;available;
+SRM_storage_density;38;38;1;False;available;
+SRM_current_leak_byte_ref;39;39;1;False;available;
+NOC_width;40;40;1;False;available;
+NOC_cycles_hop;41;41;1;False;available;
+NOC_energy_bit_hop;42;42;1;False;available;
+MIF_conn_density;43;43;1;False;available;
+MIF_rate_conn;44;44;1;False;available;
+MIF_eff;45;45;1;False;available;
+MIF_energy_bit;46;46;1;False;available;
+MIF_res_thermal_bond;47;47;1;False;available;
+MIF_yield_bond;48;48;1;False;available;
+MIF_cost_bond;49;49;1;False;available;
+MIF_area_tsv;50;50;1;False;available;
+MEM_layers;51;51;1;False;available;
+MEM_storage_density;52;52;1;False;available;
+MEM_refresh_share_ref;53;53;1;False;available;
+MEM_refresh_temp_coeff;54;54;1;False;available;
+MEM_temp_ref;55;55;1;False;available;
+MEM_power_refresh_byte;56;56;1;False;available;
+MEM_thickness;57;57;1;False;available;
+MEM_conductivity_si;58;58;1;False;available;
+MEM_cost_wafer;59;59;1;False;available;
+MEM_defect_density;60;60;1;False;available;
+MEM_ecc_overhead;61;61;1;False;available;
+STK_lifetime;62;62;1;False;available;
+EXT_weights;63;63;1;False;available;
+EXT_kv_elements;64;64;1;False;available;
+LOG_res_thermal;65;65;1;False;available;
+LOG_voltage_eff;66;66;1;False;available;
+LOG_dies_wafer;67;67;1;False;available;
+CMP_compute_tile;68;68;1;False;available;
+SRM_area;69;69;1;False;available;
+NOC_hops;70;70;1;False;available;
+NOC_bw;71;71;1;False;available;
+MIF_yield_stack;72;72;1;False;available;
+MIF_tsv_fraction_bottom;73;73;1;False;available;
+MEM_area;74;74;1;False;available;
+MEM_res_thermal_stack;75;75;1;False;available;
+LOG_area_active;76;76;1;False;available;
+LOG_cost_die;77;77;1;False;available;
+CMP_energy_op;78;78;1;False;available;
+CMP_compute_peak;79;79;1;False;available;
+MIF_bw_raw;80;80;1;False;available;
+MEM_capacity;81;81;1;False;available;
+MEM_bytes_weights;82;82;1;False;available;
+MEM_bytes_kv_token;83;83;1;False;available;
+MEM_dies_wafer;84;84;1;False;available;
+CMP_compute_eff;85;85;1;False;available;
+CMP_area_tiles;86;86;1;False;available;
+MEM_users_max;87;87;1;False;available;
+MEM_cost_die;88;88;1;False;available;
+STK_model_coverage;89;89;1;False;available;
+EXT_users;90;90;1;False;available;
+CMP_util_area;91;91;1;False;available;
+STK_cost;92;92;1;False;available;
+EXT_time_c2c;93;93;1;False;available;
+CMP_ops_step;94;94;1;False;available;
+NOC_time_step;95;95;1;False;available;
+MEM_bytes_read_step;96;96;1;False;available;
+CMP_time_step;97;97;1;False;available;
+STK_time_comm;98;98;1;False;available;
+EXT_power_c2c;99;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+LOG_temp;100;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+LOG_power_leak;101;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+LOG_power_leak_total;102;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+LOG_power;103;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+CMP_power;104;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+SRM_power_leak;105;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+NOC_power;106;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+MIF_bw_eff;107;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+MIF_time_read;108;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+MIF_power;109;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+MEM_temp_max;110;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+MEM_refresh_share;111;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+MEM_power_refresh;112;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+STK_time_token;113;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+STK_power;114;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+STK_interactivity;115;99;17;True;available;Solved together with its feedback loop (17 parameters, 15 sweeps, step 1).
+EXT_power_board;116;100;1;False;available;
+STK_current_density;117;101;1;False;available;
+STK_throughput;118;102;1;False;available;
+EXT_power_facility;119;103;1;False;available;
+STK_util_current;120;104;1;False;available;
+EXT_cost_energy_hour;121;105;1;False;available;
+STK_energy_token;122;106;1;False;available;
+STK_cost_hour;123;107;1;False;available;
+STK_cost_token;124;108;1;False;available;

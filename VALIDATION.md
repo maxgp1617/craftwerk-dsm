@@ -1,3 +1,12 @@
+# Validation — 8 December 2026 (named workbooks)
+
+- Notebook, `run_model.py` and tests now use `inputs/craftwerk_*_named.xlsx` (v3
+  model, IDs per the workbook's ID naming guide). It gives the same values as
+  Henri's v3 workbooks: 124 parameters, 191 dependencies, one loop of 17 solved in
+  15 sweeps, every value and e-value calculated. The v2 and v3 workbooks were
+  removed from `inputs/` (still in git history). 98 tests pass; all notebook code
+  cells run.
+
 # Validation — 8 December 2026 (exceeded limits)
 
 - 98 tests pass (`python -m pytest -q`). `tests/test_limits.py` (8 tests) checks that a

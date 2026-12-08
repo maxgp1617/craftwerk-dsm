@@ -4,7 +4,8 @@ Why this is needed
     Most parameters can be calculated one after another: inputs first, then
     everything that only uses known values. A feedback loop breaks that, e.g.
 
-        P_chip -> T_mem -> r_ref -> B_m_eff -> t_mem -> t_token -> s -> P_comp -> P_chip
+        STK_power -> MEM_temp_max -> MEM_refresh_share -> MIF_bw_eff -> MIF_time_read
+                  -> STK_time_token -> STK_interactivity -> CMP_power -> STK_power
 
     Chip power sets the temperature, the temperature sets DRAM refresh, refresh
     sets bandwidth and speed, and speed sets power again. Every parameter in the

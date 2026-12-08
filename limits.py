@@ -114,7 +114,7 @@ def _label(value, unit):
 
 
 def describe(item):
-    """One readable line, e.g. 'T_mem = 366.3 K > max 358.2 K (+8.12 K, +2.3 %)'."""
+    """One readable line, e.g. 'MEM_temp_max = 338.84 K > max 330 K (+8.84 K, +2.7%)'."""
     sign = ">" if item["bound"] == "maximum" else "<"
     word = "max" if item["bound"] == "maximum" else "min"
     relative = f", {item['excess_relative']:+.1%}" if item["excess_relative"] is not None else ""

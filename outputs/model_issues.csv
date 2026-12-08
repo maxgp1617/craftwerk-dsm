@@ -1,2 +1,2 @@
 ;severity;item;code;message
-0;info;feedback loop: P_c2c, T_logic, P_leak_logic, P_leak, P_logic, P_comp, P_leak_sram, P_noc, B_m_eff, t_mem, P_mem, T_mem, r_ref, P_ref, t_token, P_chip, s;loop_solved;17 parameters solved together in 34 sweeps (step 1).
+0;info;feedback loop: EXT_power_c2c, LOG_temp, LOG_power_leak, LOG_power_leak_total, LOG_power, CMP_power, SRM_power_leak, NOC_power, MIF_bw_eff, MIF_time_read, MIF_power, MEM_temp_max, MEM_refresh_share, MEM_power_refresh, STK_time_token, STK_power, STK_interactivity;loop_solved;17 parameters solved together in 15 sweeps (step 1).

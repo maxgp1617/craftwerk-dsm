@@ -1,2 +1,2 @@
 ;block;example_cycle
-0;85;T_logic -> P_leak_logic -> P_leak -> P_logic -> T_logic
+0;99;LOG_temp -> LOG_power_leak -> LOG_power_leak_total -> LOG_power -> LOG_temp

@@ -13,9 +13,14 @@ clustering example and the three-tab HTML explorer. Results go to `outputs/`.
 2. Run `%pip install -r requirements.txt` once if needed, then restart the kernel.
 3. Check the two paths in the setup cell and choose **Run → Run All Cells**.
 
-Both notebook and terminal default to the combined workbooks in `inputs/`:
-`craftwerk_parameters_combined_v2_henri.xlsx` and
-`craftwerk_dependencies_combined_v2_henri.xlsx`. This inventory has 108 valid IDs.
+Both notebook and terminal default to the workbooks in `inputs/`:
+`craftwerk_parameters_named.xlsx` and `craftwerk_dependencies_named.xlsx` (the v3
+model). This inventory has 124 valid IDs. They follow the naming convention in the
+workbook's **ID naming guide** sheet: `GROUP_description`, with a three-letter group
+for the component (EXT outside the stack, LOG logic die, CMP compute block, SRM SRAM
+buffers, NOC on-chip network, MIF memory connection, MEM main memory, STK chiplet
+stack), e.g. `MEM_temp_max`, `STK_power`, `CMP_freq`. Use the same IDs in equations
+and in both dependency columns.
 Change the paths explicitly to select another pair; inputs are never merged.
 
 Normal mode reads **Parameters** and **Dependencies** only. `USE_EXAMPLES = True`
@@ -225,8 +230,9 @@ inventory now gives, but has not been run on Craftwerk yet.
 
 ## Feedback loop solver
 
-Some parameters form a loop, e.g. chip power -> memory temperature -> DRAM refresh
--> bandwidth -> token time -> speed -> compute power -> chip power. None of them
+Some parameters form a loop, e.g. chip power (`STK_power`) -> memory temperature
+(`MEM_temp_max`) -> DRAM refresh -> bandwidth -> token time -> speed -> compute power
+-> chip power. None of them
 can be calculated first, so `sequencing.py` groups them into one coupled block
 and `coupled_solver.py` calculates the block as a whole:
 
@@ -250,11 +256,11 @@ Where: `solve_coupled_block()` in `coupled_solver.py`, called from
 `ExcelDSMModel.evaluate()` in `excel_input.py`. Each loop parameter's `reason`
 column and `model_issues.csv` (code `loop_solved`) give the number of sweeps and the step size.
 
-With the v2 workbooks the 17-parameter loop settles in 34 full-step sweeps
-(T_mem = 366 K, P_chip = 103 W, refresh loss 5.3 %); its loop gain is about 0.78.
-Raising `T_top` shows the thermal limit of the model: up to about 361 K a steady
-state exists (smaller steps needed above about 356 K); from about 363 K the
-refresh term runs away and the loop is reported as `loop_not_solved`.
+With the named (v3) workbooks the 17-parameter loop settles in 15 full-step sweeps
+(`MEM_temp_max` = 338.8 K, `STK_power` = 247 W, refresh loss 0.8 %); the largest
+eigenvalue of the loop's sensitivity block is about 0.52. Raising `EXT_temp_top`
+shows the thermal limit of the model: a steady state exists up to about 415 K;
+above that the refresh term runs away and the loop is reported as `loop_not_solved`.
 
 ## Exceeded limits
 
@@ -275,11 +281,12 @@ The KPIs then describe a design that breaks the limit (`limits.py`).
   does to each KPI. Changes above 20 % are labelled: rerun to check. Inputs with
   `value_status` known (material constants, standards) are labelled as fixed facts.
 
-Example: give `T_mem` a maximum of 358.15 K (85 °C, an assumed DRAM limit, not in
-the v2 workbook) and the baseline is 8.12 K over. The strongest lever is `T_top`
-(e = +1.04, about −2.1 % or −7 K). The linear estimate gives +2.7 % tokens/s and
-−5.8 % energy/token; a rerun with that change gives +2.0 % and −4.7 %, because
-refresh falls exponentially with temperature. Quote rerun numbers, not estimates.
+Example: give `MEM_temp_max` a maximum of 330 K (not in the workbook; the baseline
+is 338.8 K, so an 85 °C limit would not be reached) and it is 8.84 K over. The
+strongest lever is `EXT_temp_top` (e = +0.99, about −2.6 % or −8.8 K). The linear
+estimate gives +0.48 % throughput and −1.86 % energy/token; a rerun with that change
+gives 330.01 K, +0.36 % and −1.64 %, because refresh falls exponentially with
+temperature. Quote rerun numbers, not estimates.
 
 ## HTML explorer
 

@@ -104,20 +104,20 @@ def test_plots_use_the_sequence_without_mutating_the_model():
 
 
 def test_combined_workbook_sequence_before_evaluation():
-    parameters = ROOT / "inputs" / "craftwerk_parameters_combined_v2_henri.xlsx"
-    dependencies = ROOT / "inputs" / "craftwerk_dependencies_combined_v2_henri.xlsx"
+    parameters = ROOT / "inputs" / "craftwerk_parameters_named.xlsx"
+    dependencies = ROOT / "inputs" / "craftwerk_dependencies_named.xlsx"
     if not parameters.exists() or not dependencies.exists():
         pytest.skip("Combined inventory is not included in this checkout.")
     model = DSMModel.from_excel(parameters, dependencies)
-    assert len(model.sequence.order) == 108
-    assert len(model.sequence.blocks) == 92
+    assert len(model.sequence.order) == 124
+    assert len(model.sequence.blocks) == 108
     assert len(model.sequence.feedback_blocks) == 1
     assert len(model.sequence.feedback_blocks[0]) == 17
     assert_block_order(model.sequence)
     result = model.evaluate()
     # The feedback loop is solved by coupled_solver.py, so everything is calculated.
-    assert (result.parameters.calculation_status == "available").sum() == 108
-    assert (result.dependencies.e_status == "ok").sum() == 164
+    assert (result.parameters.calculation_status == "available").sum() == 124
+    assert (result.dependencies.e_status == "ok").sum() == 191
     assert "loop_solved" in set(result.issues.code)
 
 
