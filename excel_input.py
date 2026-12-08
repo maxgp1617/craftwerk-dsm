@@ -265,14 +265,29 @@ class ExcelDSMModel:
                     self.definition_errors[y] = (code, f"Declared dependency {x} -> {y} is not represented in its equation. Complete the relation or configuration first.")
         return list(pairs.values())
 
-    def _check(self, key, value):
+    def _check(self, key, value, limits=True):
+        """Reject impossible values. Input limits are hard; calculated limits are reported by _limit."""
         row = self.meta[key]
         if row["data_type"] in {"integer", "binary"} and not float(value).is_integer():
             raise ModelError(f"{key} must have an integer value.")
         if row["data_type"] == "binary" and value not in (0, 1): raise ModelError(f"{key} must be 0 or 1.")
         if row["unit"].lower() in {"k", "kelvin"} and value <= 0: raise ModelError(f"{key}: absolute temperature must be greater than 0 K.")
-        if isinstance(row["minimum"], float) and value < row["minimum"]: raise ModelError(f"{key} is below its minimum {row['minimum']}.")
-        if isinstance(row["maximum"], float) and value > row["maximum"]: raise ModelError(f"{key} is above its maximum {row['maximum']}.")
+        if limits and isinstance(row["minimum"], float) and value < row["minimum"]: raise ModelError(f"{key} is below its minimum {row['minimum']}.")
+        if limits and isinstance(row["maximum"], float) and value > row["maximum"]: raise ModelError(f"{key} is above its maximum {row['maximum']}.")
+
+    def _limit(self, key, value):
+        """Return the exceeded limit of a calculated value, or None. The value itself is kept."""
+        row = self.meta[key]
+        for bound, side, exceeded in (("maximum", "above", value > row["maximum"] if isinstance(row["maximum"], float) else False),
+                                      ("minimum", "below", value < row["minimum"] if isinstance(row["minimum"], float) else False)):
+            if exceeded:
+                limit = row[bound]
+                unit = f" {row['unit']}" if row["unit"] not in {"", "-"} else ""
+                relative = f" ({value / limit - 1:+.1%})" if limit != 0 else ""
+                message = (f"{key} = {value:.6g}{unit} is {side} its {bound} {limit:.6g}{unit} "
+                           f"by {abs(value - limit):.4g}{unit}{relative}. Calculation continues; see limit_traceback.csv.")
+                return dict(bound=bound, limit=limit, status=f"{side} {bound}", message=message)
+        return None
 
     def read_design_vector(self):
         values = []
@@ -294,9 +309,18 @@ class ExcelDSMModel:
             if vector.shape != (1, len(self.design_ids)) or np.isinf(vector).any():
                 raise ModelError(f"Design vector must have shape (1, {len(self.design_ids)}); use NaN for pending numerical inputs.")
             override = dict(zip(self.design_ids, vector[0]))
+        limit_status = {}
         def mark(key, state, reason, severity="pending"):
             status[key], reasons[key] = state, reason
             issues.append(dict(severity=severity, item=key, code=state, message=reason))
+        def flag_limit(key):
+            # A calculated value outside its Excel min/max is kept and labelled, so its
+            # sensitivities and the downstream KPIs stay available for the traceback.
+            exceeded = self._limit(key, values[key])
+            limit_status[key] = exceeded["status"] if exceeded else "within limits"
+            if exceeded:
+                reasons[key] = ("Limit exceeded: " + exceeded["message"] + (" " + reasons[key] if reasons[key] else "")).strip()
+                issues.append(dict(severity="warning", item=key, code="limit_exceeded", message=exceeded["message"]))
         for key in self.ids:
             row = self.meta[key]
             if key in self.definition_errors:
@@ -356,9 +380,10 @@ class ExcelDSMModel:
                     continue
                 for key in block:
                     try:
-                        self._check(key, solved[key])
+                        self._check(key, solved[key], limits=False)
                         values[key] = solved[key]; status[key] = "available"
                         reasons[key] = f"Solved together with its feedback loop ({len(block)} parameters, {sweeps} sweeps, step {step:g})."
+                        flag_limit(key)
                     except ModelError as exc:
                         mark(key, "invalid_result", str(exc), "error")
                     self.evaluation_order.append(key)
@@ -375,8 +400,9 @@ class ExcelDSMModel:
             try:
                 numeric = {k: v for k, v in values.items() if isinstance(v, (int, float)) and math.isfinite(v)}
                 value = numerical(self.equations[key], numeric, self.symbols, f"Equation for {key}")
-                self._check(key, value)
+                self._check(key, value, limits=False)
                 values[key] = value; status[key] = "available"; reasons[key] = ""
+                flag_limit(key)
             except ModelError as exc:
                 mark(key, "invalid_result", str(exc), "error")
             self.evaluation_order.append(key)
@@ -386,6 +412,7 @@ class ExcelDSMModel:
         parameters["value"] = pd.Series(values, dtype=object)
         parameters["calculation_status"] = pd.Series(status, dtype=str)
         parameters["reason"] = pd.Series(reasons, dtype=str)
+        parameters["limit_status"] = pd.Series(limit_status, dtype=str).reindex(parameters.index).fillna("")
         E = pd.DataFrame(math.nan, index=self.ids, columns=self.ids)
         existence = E.copy(); types = pd.DataFrame("unknown", index=self.ids, columns=self.ids)
         for key in self.ids: E.loc[key, key] = 0; existence.loc[key, key] = 0; types.loc[key, key] = ""

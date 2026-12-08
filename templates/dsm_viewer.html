@@ -70,6 +70,18 @@ summary { cursor: pointer; font-weight: 600; }
 .state th, .state td { padding: 6px 10px; border-bottom: 1px solid #e3e8ef; text-align: left; }
 .state th { position: sticky; top: 0; background: #f4f7fb; }
 .files { font-size: 11px; color: #6b7b8d; overflow-wrap: anywhere; }
+.limits { border-left: 4px solid #e60000; background: #fdecea; color: #8e1c1c; padding: 9px 12px; margin: 10px 0; }
+.limits p { margin: 3px 0; }
+.limits button { margin-left: 8px; padding: 2px 9px; font-size: 12px; border-color: #e0a3a3; }
+.matrix .row.limit { box-shadow: inset 4px 0 #e60000; background: #fdecea; color: #8e1c1c; }
+.matrix .row.limit small { color: #a33a3a; }
+.matrix .row.infeasible { box-shadow: inset 4px 0 #e8a0a0; }
+.matrix tr.limit-row td { background-color: #fff5f4; }
+.matrix .diagonal.limit { background: #e60000; }
+.matrix td.cause { box-shadow: inset 0 0 0 3px #e60000; }
+.levers { margin: 4px 0 0; padding-left: 18px; font-size: 12px; }
+.levers li { margin-bottom: 5px; }
+.levers .note { color: #9a5a00; }
 [hidden] { display: none !important; }
 @media (max-width: 900px) { main { padding: 14px; } .layout { grid-template-columns: 1fr; } aside { min-height: 90px; } .zoom { margin-left: 0; } .top { flex-direction: column; gap: 5px; } }
 </style>
@@ -92,6 +104,7 @@ summary { cursor: pointer; font-weight: 600; }
     </div>
     <h2 id="view-title"></h2><p id="description" class="muted"></p>
     <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <div id="limits" class="limits" hidden></div>
     <div id="groups" class="groups" hidden></div>
     <div id="legend" class="legend"></div>
     <div class="layout"><div id="matrix-viewport" class="viewport"><table id="matrix" class="matrix" aria-label="Dependency matrix"></table></div>
@@ -108,6 +121,42 @@ const nodes = new Map(data.parameters.map(node => [node.id, node]));
 const relations = new Map(data.dependencies.map(edge => [JSON.stringify([edge.target, edge.source]), edge]));
 const totals = new Map(data.summary.cells.map(cell => [JSON.stringify([cell.target, cell.source]), cell]));
 const key = (row, column) => JSON.stringify([row, column]);
+const limits = new Map((data.limits || []).map(item => [item.id, item]));
+const pct = value => value == null ? "?" : (value > 0 ? "+" : "") + value.toFixed(1) + " %";
+function limitDetail(id) {
+  const item = limits.get(id), node = nodes.get(id), box = $("detail");
+  box.replaceChildren(element("h2", `Limit exceeded · ${id}`));
+  const list = element("dl");
+  const add = (label, value) => list.append(element("dt", label), element("dd", value));
+  add("What", item.text);
+  add("Meaning", "The value is kept and the model keeps calculating, so the KPIs are those of a design that breaks this limit.");
+  add("Direct causes (this row)", item.causes.map(cause => `${cause.source} (e ${format(cause.e)})`).join(", "));
+  add("Equation", `${id} = ${node.equation}`);
+  box.append(list);
+  box.append(element("h2", "Strongest levers (all paths, incl. loops)"));
+  if (!item.levers.length) { box.append(element("p", item.pending || "Total sensitivities unavailable.", "muted")); return; }
+  box.append(element("p", "Linear estimate of the input change that brings the value back to its limit, and its effect on each KPI. Rerun to confirm.", "muted"));
+  const ol = element("ol", null, "levers");
+  item.levers.forEach(lever => {
+    const li = element("li");
+    li.append(element("b", lever.input), document.createTextNode(` · e ${format(lever.e)} · change ${pct(lever.change)}`));
+    const effects = Object.entries(lever.effects).map(([kpi, value]) => `${kpi} ${pct(value)}`).join(", ");
+    li.append(element("div", effects, "muted"));
+    if (lever.note) li.append(element("div", lever.note, "note"));
+    ol.append(li);
+  });
+  box.append(ol);
+}
+function showLimits() {
+  const box = $("limits"); box.replaceChildren();
+  box.hidden = current === "clusters" || !limits.size;
+  limits.forEach(item => {
+    const line = element("p"), button = element("button", "Traceback");
+    line.append(element("b", "⚠ Limit exceeded: "), document.createTextNode(item.text));
+    button.onclick = () => limitDetail(item.id); line.append(button); box.append(line);
+  });
+  if (limits.size) box.append(element("p", "Red row = calculated value outside its Excel min/max; outlined cells = its direct causes. KPI rows marked red on the left depend on it.", "muted"));
+}
 let current = "full", folded = true, size = 36;
 const format = value => {
   if (value == null) return "?";
@@ -150,8 +199,11 @@ function buildMatrix(rows, columns, renderCell, groups = [], outline = "#DC6B20"
   rows.forEach(row => {
     const tr = element("tr"); tr.dataset.parameter = row;
     const node = current === "clusters" ? null : nodes.get(row);
-    const th = element("th", null, "row" + (node && node.status !== "available" ? " unfinished" : ""));
-    th.scope = "row"; th.append(element("b", row)); if (node) { th.append(element("small", node.name)); th.title = `${node.name}\n${node.status}${node.reason ? ": " + node.reason : ""}`; }
+    const limited = node && limits.has(row), infeasible = node && !limited && node.infeasible?.length;
+    const th = element("th", null, "row" + (node && node.status !== "available" ? " unfinished" : "") + (limited ? " limit" : "") + (infeasible ? " infeasible" : ""));
+    if (limited) tr.classList.add("limit-row");
+    th.scope = "row"; th.append(element("b", (limited ? "⚠ " : "") + row)); if (node) { th.append(element("small", limited ? "limit exceeded · " + node.name : node.name)); th.title = `${node.name}\n${node.status}${node.reason ? ": " + node.reason : ""}${infeasible ? "\nDepends on exceeded limit: " + node.infeasible.join(", ") : ""}`; }
+    if (limited) { th.style.cursor = "pointer"; th.onclick = () => limitDetail(row); }
     tr.append(th);
     columns.forEach(column => { const td = element("td"); td.dataset.row = row; td.dataset.column = column; td.tabIndex = 0;
       renderCell(td, row, column); markGroup(td, row, column, rows, columns, groups, outline); tr.append(td); });
@@ -165,7 +217,9 @@ function bindCell(td, text, action) {
 }
 function fullCell(td, row, column) {
   const edge = relations.get(key(row, column)), target = nodes.get(row);
-  if (row === column && !edge) { td.classList.add("diagonal"); td.textContent = ({design:"C", derived:"D", performance:"P"})[target.role] || "?"; }
+  if (limits.has(row) && edge?.exists === 1) td.classList.add("cause");
+  if (row === column && !edge) { td.classList.add("diagonal"); td.textContent = (({design:"C", derived:"D", performance:"P"})[target.role] || "?") + (limits.has(row) ? "!" : "");
+    if (limits.has(row)) { td.classList.add("limit"); bindCell(td, `${row}: limit exceeded`, () => limitDetail(row)); return; } }
   else if (edge?.exists === 1) { td.style.background = $("mode").value === "structural" ? "#245DA8" : (data.colors[edge.type] || data.colors.unknown); td.style.color = "white"; td.textContent = $("mode").value === "structural" ? "1" : (edge.e == null && ["undefined_zero_reference", "nondifferentiable_point"].includes(edge.status) ? "n/a" : format(edge.e)); }
   else if (edge?.exists === 0) { td.classList.add("absent"); td.textContent = "×"; }
   else if (edge) { td.classList.add("unresolved"); td.textContent = "?"; }
@@ -183,7 +237,8 @@ function kpiCell(td, row, column) {
   else { td.textContent = format(value); if (value !== 0) { td.style.background = value > 0 ? "#e2efe9" : "#f6e5e0"; } }
   bindCell(td, `${column} → ${row}: ${value == null ? "pending" : structural ? (value ? "dependency path exists" : "no equation path") : format(value)}`, () => detail(`${column} → ${row}`, [
     ["Equation path", cell?.reachable == null ? "Unfinished equation structure" : cell.reachable ? "A directed dependency path exists" : "No path in the complete equation structure"],
-    ["Total sensitivity", cell?.e == null ? "pending" : format(cell.e)], ["Reason", cell?.reason || "All direct and indirect paths included"], ["KPI value", `${nodes.get(row).value_text} ${nodes.get(row).unit}`]
+    ["Total sensitivity", cell?.e == null ? "pending" : format(cell.e)], ["Reason", cell?.reason || "All direct and indirect paths included"], [limits.has(row) ? "Value" : "KPI value", `${nodes.get(row).value_text} ${nodes.get(row).unit}`],
+    ...(limits.has(row) ? [["Limit exceeded", limits.get(row).text]] : nodes.get(row).infeasible?.length ? [["Depends on exceeded limit", nodes.get(row).infeasible.join(", ")]] : [])
   ]));
 }
 function clusterCell(td, row, column) {
@@ -209,12 +264,12 @@ function render() {
     setLegend($("mode").value === "structural" ? [["Established direct dependency", "#245DA8"], ["Unresolved existence", "#dce3eb"], ["Coupled block outline", "#DC6B20"]] : Object.entries(data.colors).filter(([name]) => name !== "unresolved").map(([name, color]) => [name, color]));
     buildMatrix(rows, data.order, fullCell, data.feedback);
   } else if (current === "kpi") {
-    const pending = data.summary.cells.filter(cell => cell.e == null).length;
-    $("view-title").textContent = "Inputs → KPIs";
+    const pending = data.summary.cells.filter(cell => cell.e == null).length, limited = data.summary.limited || [];
+    $("view-title").textContent = limited.length ? "Inputs → KPIs and exceeded limits" : "Inputs → KPIs";
     $("description").textContent = $("mode").value === "structural" ? "Structural influence through direct or indirect equation paths." : "Total relative sensitivities, including direct and indirect effects.";
     $("notice").textContent = pending ? "Some results are pending because equations, values or direct sensitivities are unavailable. Use Structure to inspect paths that are already defined; select a cell for its reason." : "Total sensitivities are calculated from the evaluated local equation system. They apply near this model state.";
     setLegend($("mode").value === "structural" ? [["Equation path exists", "#245DA8"], ["No equation path", "white"], ["Unfinished structure", "#edf0f4"]] : [["Positive total effect", "#e2efe9"], ["Negative total effect", "#f6e5e0"], ["Pending / unfinished", "#edf0f4"]]);
-    buildMatrix(data.summary.kpis, data.summary.inputs, kpiCell);
+    buildMatrix(data.summary.kpis.concat(limited), data.summary.inputs, kpiCell);
   } else {
     const setting = data.example.settings.find(setting => setting.inflation === Number($("inflation").value));
     const order = $("example-order").value === "clustered" ? setting.order : data.example.ids;
@@ -225,6 +280,7 @@ function render() {
     setLegend([["Strong |e|", "#245DA8"], ["Weak |e|", "#e2eaf5"], ["MCL cluster outline", "#2B8A57"]]);
     buildMatrix(order, order, clusterCell, $("example-order").value === "clustered" ? setting.clusters : [], "#2B8A57");
   }
+  showLimits();
   viewport.scrollLeft = scroll[0]; viewport.scrollTop = scroll[1];
   $("zoom-label").textContent = Math.round(size / 36 * 100) + "%";
 }

@@ -18,6 +18,7 @@ COLORS = {
     "unresolved": "#707C8D",
 }
 ROLE_LETTERS = {"design": "C", "derived": "D", "performance": "P"}
+LIMIT_COLOR = "#E60000"  # calculated value outside its Excel min/max
 
 
 def _display_order(model, order):
@@ -85,9 +86,19 @@ def e_label(value):
     return f"{value:+.2f}"
 
 
-def plot_dsm(result, order=None, feedback_blocks=()):
-    """Plot signed sensitivities in the chosen order, outlining coupled blocks."""
+def plot_dsm(result, order=None, feedback_blocks=(), subset=None):
+    """Plot signed sensitivities in the chosen order, outlining coupled blocks.
+
+    subset: optional parameter IDs to show as a readable excerpt (same order and
+    values; rows and columns outside the subset are left out).
+    """
     ids = _display_order(result.model, order)
+    total = len(ids)
+    if subset is not None:
+        keep = set(subset)
+        ids = [key for key in ids if key in keep]
+        feedback_blocks = [part for part in ([k for k in block if k in keep] for block in feedback_blocks)
+                           if len(part) > 1]
     spans = _feedback_spans(ids, feedback_blocks)
     excel_mode = getattr(result.model, "mode", "csv") == "excel"
     if not ids:
@@ -101,13 +112,19 @@ def plot_dsm(result, order=None, feedback_blocks=()):
         return fig
     index = {key: i for i, key in enumerate(ids)}
     count = len(ids)
+    exceeded = {}
+    if excel_mode:
+        from limits import describe, exceeded_limits
+        exceeded = {item["id"]: item for item in exceeded_limits(result) if item["id"] in index}
     side = max(5.5, 0.60 * count)
     longest = max(TextPath((0, 0), f"{result.model.meta[k]['name']} ({k})", size=9)
                   .get_extents().width / 72 for k in ids)
-    height = side + 1.8 + max(2.5, longest + 0.6)
-    fig = plt.figure(figsize=(side + 6.0, height), facecolor="white")
-    ax = fig.add_axes([5.6 / (side + 6), 1.8 / height,
-                       side / (side + 6), side / height])
+    # Vertical layout in inches: footer | matrix | column labels | header text.
+    footer, header = 1.8 + (0.3 if exceeded else 0), 1.5 + (0.3 * len(exceeded) if exceeded else 0)
+    height = footer + side + max(1.0, longest + 0.3) + header
+    width = side + 6.0 + (4.5 if exceeded else 0)
+    fig = plt.figure(figsize=(width, height), facecolor="white")
+    ax = fig.add_axes([5.6 / width, footer / height, side / width, side / height])
     ax.set(xlim=(-0.5, count - 0.5), ylim=(count - 0.5, -0.5))
     ax.set_aspect("equal")
     ax.set_xticks([])
@@ -115,17 +132,30 @@ def plot_dsm(result, order=None, feedback_blocks=()):
 
     for i, key in enumerate(ids):
         meta = result.model.meta[key]
-        ax.add_patch(Rectangle((i - 0.5, i - 0.5), 1, 1, facecolor="#B9B8B3", zorder=1))
-        ax.text(i, i, ROLE_LETTERS.get(meta["role"], "?"), ha="center", va="center",
+        broken = key in exceeded
+        ax.add_patch(Rectangle((i - 0.5, i - 0.5), 1, 1, facecolor=LIMIT_COLOR if broken else "#B9B8B3", zorder=1))
+        ax.text(i, i, ROLE_LETTERS.get(meta["role"], "?") + ("!" if broken else ""), ha="center", va="center",
                 color="white", fontsize=12, weight="bold", zorder=4)
         ax.text(-3.25, i, f"{meta['name']}  ({key})", ha="right", va="center",
-                fontsize=10, color="#242A33", clip_on=False)
+                fontsize=10, color=LIMIT_COLOR if broken else "#242A33",
+                weight="bold" if broken else "normal", clip_on=False)
         ax.text(-0.75, i, meta["component"], ha="right", va="center",
                 fontsize=8.5, color="#707784", fontstyle="italic", clip_on=False)
         ax.text(i, -0.73, f"{meta['name']} ({key})", rotation=90,
-                ha="left", va="bottom", fontsize=9, color="#242A33", clip_on=False)
+                ha="left", va="bottom", fontsize=9, color=LIMIT_COLOR if broken else "#242A33",
+                weight="bold" if broken else "normal", clip_on=False)
+        if broken:
+            # Whole row tinted, the breach written next to it, and its direct causes outlined.
+            ax.add_patch(Rectangle((-0.5, i - 0.5), count, 1, facecolor=LIMIT_COLOR, alpha=0.08, linewidth=0, zorder=0))
+            ax.text(count - 0.2, i, "◀ LIMIT EXCEEDED: " + describe(exceeded[key]), ha="left", va="center",
+                    fontsize=10, color=LIMIT_COLOR, weight="bold", clip_on=False)
+            for source in result.model.parents[key] & set(index):
+                ax.add_patch(Rectangle((index[source] - 0.5, i - 0.5), 1, 1, fill=False,
+                                       edgecolor=LIMIT_COLOR, linewidth=4.0, zorder=6))
 
     for edge in result.graph.edges:
+        if edge.source.name not in index or edge.target.name not in index:
+            continue
         column, row = index[edge.source.name], index[edge.target.name]
         ax.add_patch(Rectangle((column - 0.46, row - 0.46), 0.92, 0.92,
                                facecolor=COLORS.get(edge.kind, COLORS["unknown"]),
@@ -135,11 +165,11 @@ def plot_dsm(result, order=None, feedback_blocks=()):
         if excel_mode and edge.annotations.get("e_status", "") not in {
                 "ok", "undefined_zero_reference", "nondifferentiable_point"}:
             label = "?"
-        ax.text(column, row, label,
-                ha="center", va="center", color="white", fontsize=11, zorder=4)
+        ax.text(column, row, label, ha="center", va="center", color="white",
+                fontsize=8 if "e" in label else 11, zorder=4)  # powers of ten need a smaller font to fit
     if excel_mode:
         for row in result.dependencies.to_dict("records"):
-            if row["exists"] == 0:
+            if row["exists"] == 0 and row["source"] in index and row["target"] in index:
                 ax.text(index[row["source"]], index[row["target"]], "×", ha="center", va="center",
                         color="#9AA2AD", fontsize=13)
     for boundary in range(count + 1):
@@ -150,33 +180,53 @@ def plot_dsm(result, order=None, feedback_blocks=()):
     for spine in ax.spines.values():
         spine.set(color="#525B68", linewidth=0.9)
 
-    fig.text(0.055, 0.965, "Craftwerk parameter DSM", fontsize=19, weight="bold", color="#1B283B")
+    def from_top(inches):
+        return 1 - inches / height
+
+    def from_bottom(inches):
+        return inches / height
+
+    fig.text(0.055, from_top(0.45), "Craftwerk parameter DSM", fontsize=19, weight="bold", color="#1B283B", va="center")
     subtitle = ("Sequenced DSM | direct sensitivities | orange outlines: coupled equations"
                 if order is not None else "Parameter DSM | direct normalised partial sensitivities")
-    fig.text(0.055, 0.928, subtitle,
-             fontsize=11, color="#566173")
-    if excel_mode:
+    fig.text(0.055, from_top(0.85), subtitle, fontsize=11, color="#566173", va="center")
+    if subset is not None:
+        inputs = f"Excerpt: {count} of {total} parameters; rows and columns of the other parameters are left out"
+    elif excel_mode:
         available = int((result.parameters["calculation_status"] == "available").sum())
         inputs = f"{available} of {count} parameter values available; {count-available} pending or blocked"
     else:
         inputs = "   ·   ".join(f"{key} = {result.values[key]:g}" for key in result.model.design_ids)
-    fig.text(0.055, 0.89, inputs, fontsize=11, color="#245DA8")
+    fig.text(0.055, from_top(1.17), inputs, fontsize=11, color="#245DA8", va="center")
+    for line, item in enumerate(exceeded.values()):
+        fig.text(0.055, from_top(1.5 + 0.3 * line), "⚠ Limit exceeded: " + describe(item)
+                 + ". Values are kept; KPIs belong to an infeasible design.",
+                 fontsize=11.5, color=LIMIT_COLOR, weight="bold", va="center")
     handles = [Patch(color=color, label=kind.capitalize()) for kind, color in COLORS.items()
                if kind not in {"unknown", "unresolved"}]
     if excel_mode:
         handles.append(Patch(color=COLORS["unknown"], label="Type pending"))
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.54, 1.05 / height),
-               ncol=6 if excel_mode else 5, frameon=False, fontsize=10, handlelength=1.0, columnspacing=1.4)
-    fig.text(0.055, 0.71 / height,
+    if exceeded:
+        handles.append(Patch(facecolor="white", edgecolor=LIMIT_COLOR, linewidth=2, label="Direct cause of exceeded limit"))
+    shift = footer - 1.8
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.54, from_bottom(1.05 + shift)),
+               ncol=7 if exceeded else 6 if excel_mode else 5, frameon=False, fontsize=10,
+               handlelength=1.0, columnspacing=1.4)
+    fig.text(0.055, from_bottom(0.71 + shift),
              "Read: row depends on column. Cell number = direct e, with other equation inputs held fixed.",
              fontsize=9, color="#566173")
-    fig.text(0.055, 0.47 / height,
+    fig.text(0.055, from_bottom(0.47 + shift),
              ("C = design/input, D = derived, P = performance. ? = pending; × = declared absent; blank = unlisted."
               if excel_mode else "Diagonal: C = design choice/input, D = derived, P = performance. Blank cell = no dependency."),
              fontsize=9, color="#566173")
-    fig.text(0.055, 0.225 / height,
+    fig.text(0.055, from_bottom(0.225 + shift),
              "Integer/binary e-values use a continuous relaxation. Hatched cells have unresolved existence.",
              fontsize=8.5, color="#707784")
+    if exceeded:
+        fig.text(0.055, from_bottom(0.2),
+                 "Red row / D! = calculated value outside its Excel min or max. Red outlines = its direct causes (the e-values "
+                 "in that row). Root causes and the input change needed: limit_traceback.csv and the HTML viewer.",
+                 fontsize=9, color=LIMIT_COLOR)
     return fig
 
 
@@ -250,6 +300,21 @@ def save_figures(result, directory, *, goal_demo=False):
     figure.savefig(directory / "dsm.png", dpi=180, facecolor="white", bbox_inches="tight", pad_inches=0.2)
     figure.savefig(directory / "dsm.svg", facecolor="white", bbox_inches="tight", pad_inches=0.2)
     plt.close(figure)
+    # One readable excerpt per exceeded limit: the parameter, its direct causes and its
+    # coupled block. Old excerpts are removed first so none is left from an earlier run.
+    for old in directory.glob("dsm_limit_*.png"):
+        old.unlink()
+    if getattr(result.model, "mode", "csv") == "excel":
+        from limits import exceeded_limits
+        for item in exceeded_limits(result):
+            key = item["id"]
+            block = next((b for b in result.sequence.feedback_blocks if key in b), [])
+            subset = {key, *block, *result.model.parents[key]}
+            excerpt = plot_dsm(result, order=result.sequence.order,
+                               feedback_blocks=result.sequence.feedback_blocks, subset=subset)
+            excerpt.savefig(directory / f"dsm_limit_{key}.png", dpi=200, facecolor="white",
+                            bbox_inches="tight", pad_inches=0.2)
+            plt.close(excerpt)
     teacher = plot_teacher_dsm(result, order=result.sequence.order)
     # Self-contained HTML: no CDN or internet required to open it.
     teacher.write_html(directory / ("dsm_ragraph.html" if goal_demo else "dsm_interactive.html"),

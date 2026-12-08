@@ -62,7 +62,9 @@ function names are reserved.
   An explicitly unknown item is not calculated, even if a stale value or draft
   equation is still present. A populated field with a blank status is treated as
   estimated and reported as a warning; setting the status explicitly is clearer.
-- `minimum` / `maximum`: optional inclusive numerical bounds.
+- `minimum` / `maximum`: optional inclusive numerical bounds. For a design input a
+  value outside them is an input error. For a calculated parameter (e.g. a maximum
+  memory temperature) the value is kept and labelled: see Exceeded limits below.
 - `unit`: descriptive units. All absolute temperatures must use K. Celsius unit
   labels are reported as invalid; values and equations are not converted silently.
 
@@ -254,6 +256,31 @@ Raising `T_top` shows the thermal limit of the model: up to about 361 K a steady
 state exists (smaller steps needed above about 356 K); from about 363 K the
 refresh term runs away and the loop is reported as `loop_not_solved`.
 
+## Exceeded limits
+
+When a calculated value falls outside its `minimum`/`maximum`, the model keeps the
+value and keeps calculating, so its sensitivities and the KPIs remain available.
+The KPIs then describe a design that breaks the limit (`limits.py`).
+
+- Labels: the row turns red with `D!` on the diagonal and the breach written next
+  to it (`dsm.png`, the HTML explorer); its direct causes (the e-values in that row)
+  are outlined. For each exceeded limit, `outputs/dsm_limit_<id>.png` shows a readable
+  excerpt: the parameter, its direct causes and its coupled block.
+  `parameter_values.csv` gets a `limit_status` column and
+  `model_issues.csv` a `limit_exceeded` warning.
+- Traceback (`limit_traceback.csv`, and the Traceback button in the explorer): every
+  design input ranked by its total sensitivity on the exceeded parameter, including
+  indirect paths and loops; the relative input change that would bring the value
+  back to its limit (needed change / e_total, first order); and what that change
+  does to each KPI. Changes above 20 % are labelled: rerun to check. Inputs with
+  `value_status` known (material constants, standards) are labelled as fixed facts.
+
+Example: give `T_mem` a maximum of 358.15 K (85 °C, an assumed DRAM limit, not in
+the v2 workbook) and the baseline is 8.12 K over. The strongest lever is `T_top`
+(e = +1.04, about −2.1 % or −7 K). The linear estimate gives +2.7 % tokens/s and
+−5.8 % energy/token; a rerun with that change gives +2.0 % and −4.7 %, because
+refresh falls exponentially with temperature. Quote rerun numbers, not estimates.
+
 ## HTML explorer
 
 Run `DSM.ipynb` and open `outputs/dsm_interactive.html`, or use
@@ -296,6 +323,7 @@ python tests/execute_notebook.py             # runs DSM.ipynb and saves its outp
 
 The tests cover numerical derivatives, Excel validation, partial calculations,
 SCC sequencing, matrix permutations and exports. See `VALIDATION.md` for the
-performed checks; `tests/test_coupled_solver.py` covers the loop solver.
+performed checks; `tests/test_coupled_solver.py` covers the loop solver and
+`tests/test_limits.py` the exceeded-limit labels and traceback.
 Full-model clustering remains a future step; no dependencies are torn or removed
 by sequencing.

@@ -6,11 +6,12 @@ import math
 from pathlib import Path
 
 import networkx as nx
-import numpy as np
 import pandas as pd
 
 from clustering import cluster_sensitivities
 from dsm_plot import COLORS
+from limits import (dependency_graph, depends_on_exceeded, describe, exceeded_limits, limit_traceback,
+                    total_sensitivities)
 
 
 def _number(value):
@@ -30,58 +31,19 @@ def input_kpi_summary(result):
     model = result.model
     inputs = list(model.design_ids)
     kpis = [key for key in model.ids if model.meta[key]["role"] == "performance"]
-    graph = nx.DiGraph()
-    graph.add_nodes_from(model.ids)
-    graph.add_edges_from((source, target) for target, parents in model.parents.items() for source in parents)
+    # Exceeded limits are added as extra rows: their total sensitivities show which inputs drive them.
+    limited = [item["id"] for item in exceeded_limits(result) if item["id"] not in kpis]
+    graph = dependency_graph(model)
     summaries = []
-    for kpi in kpis:
-        relevant = nx.ancestors(graph, kpi) | {kpi}
-        outputs = [key for key in model.ids if key in relevant and key not in inputs]
-        complete = all(key in model.equations and key not in getattr(model, "definition_errors", {})
-                       for key in outputs)
-        pending = [key for key in relevant if _number(result.values.get(key)) is None
-                   or (hasattr(result, "parameters") and "calculation_status" in result.parameters
-                       and result.parameters.loc[key, "calculation_status"] != "available")]
-        reason = ""
-        totals = None
-        if not complete:
-            reason = "An equation or parameter definition on this KPI path is unfinished."
-        elif pending:
-            reason = "Waiting for values on this KPI path, including any unresolved feedback block."
-        else:
-            positions = {key: i for i, key in enumerate(outputs)}
-            input_positions = {key: i for i, key in enumerate(inputs)}
-            system = np.eye(len(outputs))
-            forcing = np.zeros((len(outputs), len(inputs)))
-            for target in outputs:
-                for source in model.parents[target]:
-                    weight = _number(result.E.loc[target, source])
-                    if weight is None:
-                        reason = "A direct sensitivity on this KPI path is unavailable."
-                        break
-                    if source in positions:
-                        system[positions[target], positions[source]] -= weight
-                    elif source in input_positions:
-                        forcing[positions[target], input_positions[source]] += weight
-                    else:
-                        reason = "This KPI path contains an input requiring configuration."
-                        break
-                if reason:
-                    break
-            if not reason:
-                try:
-                    totals = np.linalg.solve(system, forcing)[positions[kpi]]
-                    if not np.isfinite(totals).all():
-                        totals = None
-                        reason = "Total sensitivities are not finite at this state."
-                except np.linalg.LinAlgError:
-                    reason = "The coupled sensitivity system is singular at this state."
-        for column, source in enumerate(inputs):
-            summaries.append(dict(source=source, target=kpi,
-                                  reachable=nx.has_path(graph, source, kpi) if complete else None,
-                                  e=float(totals[column]) if totals is not None else None,
+    for target in kpis + limited:
+        traced = total_sensitivities(result, target, graph)
+        totals, reason = traced["totals"], traced["reason"]
+        for source in inputs:
+            summaries.append(dict(source=source, target=target,
+                                  reachable=nx.has_path(graph, source, target) if traced["complete"] else None,
+                                  e=totals[source] if totals is not None else None,
                                   reason=reason))
-    return dict(inputs=inputs, kpis=kpis, cells=summaries)
+    return dict(inputs=inputs, kpis=kpis, limited=limited, cells=summaries)
 
 
 def _default_example():
@@ -119,6 +81,24 @@ def build_viewer_data(result, example_E=None):
                                equation=str(model.equations.get(key, "")), feedback=feedback.get(key),
                                foldable=meta["role"] == "design" and status == "available"
                                         and key not in incoming and not model.parents[key]))
+    limits = []
+    traceback = limit_traceback(result) if exceeded_limits(result) else None
+    for item in exceeded_limits(result):
+        rows = traceback.loc[(traceback["limited_parameter"] == item["id"]) & (traceback["input"] != "")]
+        levers = []
+        for row in rows.head(8).to_dict("records"):
+            levers.append(dict(input=row["input"], e=_number(row["e_total"]),
+                               change=_number(row["input_change_needed_pct"]), note=row["note"] or "",
+                               effects={kpi: _number(row.get(f"{kpi}_effect_pct"))
+                                        for kpi in model.ids if model.meta[kpi]["role"] == "performance"}))
+        pending = traceback.loc[(traceback["limited_parameter"] == item["id"]) & (traceback["input"] == ""), "note"]
+        limits.append(dict(id=item["id"], text=describe(item), bound=item["bound"],
+                           causes=[dict(source=s, e=e) for s, e in item["direct_causes"]], levers=levers,
+                           pending=str(pending.iloc[0]) if len(pending) else ""))
+    upstream = depends_on_exceeded(result) if limits else {}
+    for node in parameters:
+        node["limit"] = next((entry["text"] for entry in limits if entry["id"] == node["id"]), "")
+        node["infeasible"] = upstream.get(node["id"], [])
     example_E = _default_example() if example_E is None else example_E
     examples = []
     for inflation in (2.0, 3.0, 4.0):
@@ -126,7 +106,7 @@ def build_viewer_data(result, example_E=None):
         examples.append(dict(inflation=inflation, order=list(groups.order),
                              clusters=[list(group) for group in groups.clusters]))
     return dict(parameters=parameters, order=list(result.sequence.order), dependencies=dependencies,
-                colors=COLORS, summary=input_kpi_summary(result),
+                colors=COLORS, summary=input_kpi_summary(result), limits=limits,
                 feedback=[list(group) for group in result.sequence.feedback_blocks],
                 example=dict(ids=list(example_E.index), matrix=example_E.to_numpy(dtype=float).tolist(), settings=examples),
                 input_files=list(getattr(model, "input_paths", [])))

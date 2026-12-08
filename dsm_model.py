@@ -104,6 +104,10 @@ class ModelResult:
                   for block, cycle in zip(self.sequence.feedback_blocks, self.sequence.cycle_examples())]
         tables["feedback_cycles.csv"] = pd.DataFrame(cycles, columns=["block", "example_cycle"])
         tables["equation_structure_sequenced.csv"] = self.sequence.matrix()
+        if "limit_status" in self.parameters:
+            # Always written (empty when nothing is exceeded) so no stale traceback remains.
+            from limits import limit_traceback
+            tables["limit_traceback.csv"] = limit_traceback(self).set_index("limited_parameter")
         for name, matrix in [("E_sequenced.csv", self.E),
                              ("dependency_exists_sequenced.csv", self.existence),
                              ("dependency_types_sequenced.csv", self.types)]:

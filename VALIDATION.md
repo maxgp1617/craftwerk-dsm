@@ -1,3 +1,17 @@
+# Validation — 8 December 2026 (exceeded limits)
+
+- 98 tests pass (`python -m pytest -q`). `tests/test_limits.py` (8 tests) checks that a
+  calculated value outside its min/max is kept and labelled while downstream values
+  and e-values stay available; that input limits stay hard errors; the traceback
+  against hand calculations (C = 0.02·n·A over a maximum of 20 needs −37.5 % on A or
+  n; inside a loop, Amem = A/(1 − 0.02n) gives total e = 0.16/0.84 for n); the
+  viewer data, the DSM labels and the excerpt figure.
+- v2 workbooks with a temporary T_mem maximum of 358.15 K: T_mem = 366.27 K is
+  labelled; the linear fix for T_top (−2.12 %) was checked by a rerun: T_mem
+  358.27 K (estimate 358.15 K), tokens/s +2.0 % (estimate +2.7 %). Without the limit
+  the outputs are unchanged apart from the new `limit_status` column and an empty
+  `limit_traceback.csv`.
+
 # Validation — 7 December 2026 (feedback loop solver, v2 workbooks)
 
 - 90 tests pass (`python -m pytest -q`), including `tests/test_coupled_solver.py`

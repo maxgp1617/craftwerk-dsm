@@ -38,6 +38,9 @@ def main():
     if not result.issues.empty:
         print("\nPending information and validation messages:")
         print(result.issues.to_string(index=False))
+    from limits import describe, exceeded_limits
+    for item in exceeded_limits(result):
+        print(f"\nLIMIT EXCEEDED: {describe(item)}. Traceback in limit_traceback.csv.")
     print(f"\nFigures and CSV results saved in {args.output.name}/.")
 
 
