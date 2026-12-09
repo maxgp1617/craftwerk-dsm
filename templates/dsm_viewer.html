@@ -70,6 +70,10 @@ summary { cursor: pointer; font-weight: 600; }
 .state th, .state td { padding: 6px 10px; border-bottom: 1px solid #e3e8ef; text-align: left; }
 .state th { position: sticky; top: 0; background: #f4f7fb; }
 .files { font-size: 11px; color: #6b7b8d; overflow-wrap: anywhere; }
+.regime { border-left: 4px solid #91afd2; background: #f3f7fc; padding: 9px 12px; margin: 10px 0; }
+.regime p { margin: 3px 0; }
+.regime p.warning { color: #8a4500; font-weight: 600; }
+.regime.capped { border-left-color: #b35900; background: #fff6ec; }
 .limits { border-left: 4px solid #e60000; background: #fdecea; color: #8e1c1c; padding: 9px 12px; margin: 10px 0; }
 .limits p { margin: 3px 0; }
 .limits button { margin-left: 8px; padding: 2px 9px; font-size: 12px; border-color: #e0a3a3; }
@@ -104,6 +108,7 @@ summary { cursor: pointer; font-weight: 600; }
     </div>
     <h2 id="view-title"></h2><p id="description" class="muted"></p>
     <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <div id="regime" class="regime" hidden></div>
     <div id="limits" class="limits" hidden></div>
     <div id="groups" class="groups" hidden></div>
     <div id="legend" class="legend"></div>
@@ -146,6 +151,12 @@ function limitDetail(id) {
     ol.append(li);
   });
   box.append(ol);
+}
+function showRegime() {
+  const box = $("regime"), lines = data.regime || []; box.replaceChildren();
+  box.hidden = current === "clusters" || !lines.length;
+  box.classList.toggle("capped", lines.some(line => line.kind === "warning"));
+  lines.forEach(line => box.append(element("p", line.text, line.kind)));
 }
 function showLimits() {
   const box = $("limits"); box.replaceChildren();
@@ -280,7 +291,7 @@ function render() {
     setLegend([["Strong |e|", "#245DA8"], ["Weak |e|", "#e2eaf5"], ["MCL cluster outline", "#2B8A57"]]);
     buildMatrix(order, order, clusterCell, $("example-order").value === "clustered" ? setting.clusters : [], "#2B8A57");
   }
-  showLimits();
+  showRegime(); showLimits();
   viewport.scrollLeft = scroll[0]; viewport.scrollTop = scroll[1];
   $("zoom-label").textContent = Math.round(size / 36 * 100) + "%";
 }

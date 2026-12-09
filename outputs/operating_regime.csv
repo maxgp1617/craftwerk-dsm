@@ -1,0 +1,15 @@
+item;value
+users_requested;1.0
+users_fit;19.63778409090909
+users_served;1.0
+whole_users_fit;19
+capacity_capped;False
+unused_user_slots;18.63778409090909
+time_memory_read;0.0003327746045956124
+time_compute;5.9319196428571426e-05
+bottleneck;memory-bandwidth-bound
+bottleneck_ratio;5.6098973794481415
+crossover_users;6.194747849946672
+capacity_levers;
+pace_levers;lower Model layers per stack (e +1.00), raise Logic die area (e -1.00), raise Vertical signal connection density (e -1.00)
+summary;Memory capacity: 1 user requested, 19.6 fit, all served (18.6 user slots unused). | Step time: memory read 333 µs, compute 59 µs, so memory-bandwidth-bound (memory read takes 5.6× longer). To shorten it (users fixed): lower Model layers per stack (e +1.00), raise Logic die area (e -1.00), raise Vertical signal connection density (e -1.00). | Memory read and compute take equally long at about 6.2 users: below that more users raise throughput almost one-for-one, above it throughput levels off and interactivity falls.

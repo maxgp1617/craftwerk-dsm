@@ -108,6 +108,9 @@ class ModelResult:
             # Always written (empty when nothing is exceeded) so no stale traceback remains.
             from limits import limit_traceback
             tables["limit_traceback.csv"] = limit_traceback(self).set_index("limited_parameter")
+            # Memory capacity vs requested users, memory bandwidth vs compute (empty if IDs are absent).
+            from regimes import operating_regime, regime_table
+            tables["operating_regime.csv"] = regime_table(operating_regime(self))
         for name, matrix in [("E_sequenced.csv", self.E),
                              ("dependency_exists_sequenced.csv", self.existence),
                              ("dependency_types_sequenced.csv", self.types)]:

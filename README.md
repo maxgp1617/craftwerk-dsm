@@ -15,7 +15,8 @@ clustering example and the three-tab HTML explorer. Results go to `outputs/`.
 
 Both notebook and terminal default to the workbooks in `inputs/`:
 `craftwerk_parameters_named.xlsx` and `craftwerk_dependencies_named.xlsx` (the v3
-model). This inventory has 124 valid IDs. They follow the naming convention in the
+model, updated 2026-12-09 with the frequency-voltage model and interconnect cost). This
+inventory has 136 valid IDs and 208 dependencies. They follow the naming convention in the
 workbook's **ID naming guide** sheet: `GROUP_description`, with a three-letter group
 for the component (EXT outside the stack, LOG logic die, CMP compute block, SRM SRAM
 buffers, NOC on-chip network, MIF memory connection, MEM main memory, STK chiplet
@@ -288,12 +289,44 @@ estimate gives +0.48 % throughput and −1.86 % energy/token; a rerun with that 
 gives 330.01 K, +0.36 % and −1.64 %, because refresh falls exponentially with
 temperature. Quote rerun numbers, not estimates.
 
+## Memory capacity, memory bandwidth and compute
+
+"Memory-bound" can mean two different things, so `regimes.py` reports them separately
+(DSM figure header, explorer, `run_model.py`, `operating_regime.csv`, mode comparison):
+
+- **Memory capacity** — how many users fit. Each user needs KV cache next to the weights,
+  so at most `MEM_users_max` users fit. `EXT_users = Min(EXT_users_req, MEM_users_max)`:
+  when more users are requested than fit, only the users that fit are served and the state
+  is **capacity-capped** (orange warning). KPIs and sensitivities are then for the served
+  users, and memory-capacity inputs also change the number of users. The warning lists the
+  inputs that let more users fit (total sensitivity of `MEM_users_max`).
+- **Time per decode step** — memory read time (`MIF_time_read`, bandwidth) against compute
+  time (`CMP_time_step`). The longer one sets the pace: **memory-bandwidth-bound** or
+  **compute-bound**, with the inputs that shorten it at a fixed user count.
+- **Crossover user count** — memory read and compute take equally long at about U* users
+  (linear estimate at the current state). Below U* more users raise throughput almost
+  one-for-one; above it throughput levels off and interactivity falls. With the committed
+  values: U* ≈ 6.2, while 19.6 users fit.
+
+## Inputs → KPIs: interactive vs. throughput (`compare_modes.py`)
+
+`python compare_modes.py` evaluates the model twice, with only the requested users changed
+(default 1 and 100), and draws the total sensitivity of every KPI to every design input in both
+states (`outputs/mode_comparison.png`, CSVs `mode_comparison_*.csv`).
+The columns are split by the tag that starts each input's note in the parameter workbook:
+`[C]` changeable design choice (the engineer decides), `[S]` use case (set by what the user
+wants), `[F]` fixed (technology value or boundary condition). The 12 `[C]` inputs come first,
+in bold, and are always shown; all other inputs follow after the thick line and are shown when
+|e| ≥ 0.2 in either state (`--min-abs-e 0` shows all). `mode_comparison_sensitivities.csv`
+lists every input with its class. Untagged inputs count as "other"; a workbook without tags
+gives one group.
+
 ## Folded input rows
 
 A design input depends on nothing, so its DSM row is empty. As agreed with the
 lecturers, the static figures (`dsm.png`, `dsm_structural.png` and the limit
-excerpts) leave these rows out: with the named workbooks the DSM shows 62 rows
-(calculated parameters and KPIs) by 124 columns (all parameters). Every input keeps
+excerpts) leave these rows out: with the named workbooks the DSM shows 66 rows
+(calculated parameters and KPIs) by 136 columns (all parameters). Every input keeps
 its column, left of the dark vertical line, so its effect on the calculated
 parameters stays visible; right of the line is the square DSM of the calculated
 parameters with the diagonal and the coupled block. An input that is still
@@ -344,6 +377,7 @@ python tests/execute_notebook.py             # runs DSM.ipynb and saves its outp
 The tests cover numerical derivatives, Excel validation, partial calculations,
 SCC sequencing, matrix permutations and exports. See `VALIDATION.md` for the
 performed checks; `tests/test_coupled_solver.py` covers the loop solver and
-`tests/test_limits.py` the exceeded-limit labels and traceback.
+`tests/test_limits.py` the exceeded-limit labels and traceback, `tests/test_regimes.py` the
+capacity / bandwidth / compute report.
 Full-model clustering remains a future step; no dependencies are torn or removed
 by sequencing.

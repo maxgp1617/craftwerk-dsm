@@ -11,6 +11,7 @@ import argparse
 from dataclasses import dataclass
 import math
 from pathlib import Path
+import re
 
 import matplotlib.pyplot as plt
 from matplotlib.colors import to_rgb
@@ -23,6 +24,21 @@ from dsm_html import input_kpi_summary
 from dsm_model import DSMModel, ModelError, ModelResult
 from dsm_plot import COLORS, LIMIT_COLOR, ROLE_LETTERS, e_label
 from limits import describe, exceeded_limits
+from regimes import BANDWIDTH_BOUND, COMPUTE_BOUND, describe_regime, operating_regime, regime_table
+
+# Input classes from the tag that starts each design input's note in the parameter workbook:
+# [C] changeable design choice (the engineer decides), [S] scenario / use case (set by what the
+# user wants), [F] fixed (technology value or boundary condition). Untagged inputs count as "other".
+INPUT_CLASSES = {"C": "changeable design choice", "S": "use case (set by the user)", "F": "fixed"}
+_CLASS_TAG = re.compile(r"^\s*\[\s*([CSF])\s*\]", re.IGNORECASE)
+
+
+def input_class(model: DSMModel, key: str) -> str:
+    """'C', 'S' or 'F' from the [C]/[S]/[F] tag at the start of the workbook note; '' if untagged."""
+    note = str(model.meta[key].get("notes", "") or "")
+    match = _CLASS_TAG.match(note)
+    return match.group(1).upper() if match else ""
+
 
 SHIFT_COLOR = "#000000"  # black outline highlighting strong regime shifts
 NEG_COLOR = "#D62828"    # crisp red for negative sensitivities (e < 0)
@@ -69,14 +85,18 @@ def total_kpi_matrix(result: ModelResult) -> pd.DataFrame:
 
 
 def _bottleneck_note(result: ModelResult) -> str:
-    """Identify memory-bound vs. compute-bound regime when step timings exist."""
+    """Time bottleneck per decode step: memory-bandwidth-bound vs. compute-bound.
+
+    Not the same as running out of memory CAPACITY (more users requested than fit);
+    that is reported separately by regimes.operating_regime (capacity_capped).
+    """
     t_mem = result.values.get("MIF_time_read")
     t_comp = result.values.get("CMP_time_step")
     if t_mem is None or t_comp is None:
         return ""
     if not (math.isfinite(float(t_mem)) and math.isfinite(float(t_comp))):
         return ""
-    return "memory-bound" if float(t_mem) >= float(t_comp) else "compute-bound"
+    return BANDWIDTH_BOUND if float(t_mem) >= float(t_comp) else COMPUTE_BOUND
 
 
 def _format_kpi_value(value: float, unit: str) -> str:
@@ -141,6 +161,7 @@ def compare_modes(
         row = dict(
             id=source,
             name=meta["name"],
+            input_class=INPUT_CLASSES.get(input_class(model, source), "other"),
             component=meta.get("component", ""),
             value_status=meta.get("value_status", ""),
             max_abs_e=max_abs_e,
@@ -152,7 +173,10 @@ def compare_modes(
             row[f"{kpi}_delta"] = float(delta.loc[kpi])
         sens_rows.append(row)
     sensitivity_table = (
-        pd.DataFrame(sens_rows).set_index("id").sort_values(["max_abs_e", "max_abs_delta"], ascending=False)
+        pd.DataFrame(sens_rows).set_index("id")
+        .assign(_changeable=lambda t: t["input_class"] == INPUT_CLASSES["C"])
+        .sort_values(["_changeable", "max_abs_e", "max_abs_delta"], ascending=False)
+        .drop(columns="_changeable")
         if sens_rows
         else pd.DataFrame()
     )
@@ -195,26 +219,32 @@ def _select_columns(
     min_abs_e: float,
     sort: str,
 ) -> list[str]:
-    """Filter and order design-input columns for display."""
+    """Order the design-input columns: changeable design choices first, then the other inputs.
+
+    The changeable inputs ([C] in the workbook) are always shown, also when their effect is
+    small. The other inputs are shown when max |e| >= min_abs_e in either state. Each group is
+    sorted by max |e| (sort="max_e") or kept in workbook order (sort="workbook").
+    """
+    if sort not in {"max_e", "workbook"}:
+        raise ValueError(f"Unsupported sort mode: {sort!r}. Use 'max_e' or 'workbook'.")
     e_int, e_thr = comparison.E_interactive, comparison.E_throughput
     all_cols = list(e_int.columns)
     if not all_cols:
         return []
+    model = comparison.interactive.model
     max_abs = {}
     for col in all_cols:
         vals = pd.concat([e_int[col].abs(), e_thr[col].abs()]).dropna()
         max_abs[col] = float(vals.max()) if not vals.empty else 0.0
-    if min_abs_e > 0:
-        kept = [col for col in all_cols if max_abs[col] >= min_abs_e]
-        if not kept:
-            kept = [max(all_cols, key=max_abs.get)]
-    else:
-        kept = all_cols
+    changeable = [col for col in all_cols if input_class(model, col) == "C"]
+    others = [col for col in all_cols if col not in changeable]
+    kept = [col for col in others if max_abs[col] >= min_abs_e] if min_abs_e > 0 else list(others)
+    if not kept and not changeable and others:
+        kept = [max(others, key=max_abs.get)]
     if sort == "max_e":
-        kept.sort(key=lambda c: (-max_abs[c], all_cols.index(c)))
-    elif sort != "workbook":
-        raise ValueError(f"Unsupported sort mode: {sort!r}. Use 'max_e' or 'workbook'.")
-    return kept
+        for group in (changeable, kept):
+            group.sort(key=lambda c: (-max_abs[c], all_cols.index(c)))
+    return changeable + kept
 
 
 def _mode_caption(prefix: str, result: ModelResult, user_param: str, users_req: float) -> str:
@@ -236,81 +266,88 @@ def plot_mode_comparison(
     sort: str = "max_e",
     shift_threshold: float = 0.50,
 ):
-    """Plot stacked Interactive vs. Throughput total-sensitivity matrices styled like dsm.png."""
+    """Interactive vs. Throughput: total input -> KPI sensitivities, one panel per state.
+
+    Labels are parameter names only (IDs are in the CSV files); text is sized for slides.
+    """
     model = comparison.interactive.model
     kpis = list(comparison.E_interactive.index)
     cols = _select_columns(comparison, min_abs_e=min_abs_e, sort=sort)
     n_rows, n_cols = len(kpis), len(cols)
+    n_chg = sum(1 for col in cols if input_class(model, col) == "C")   # changeable inputs come first
+    n_other_all = len(comparison.E_interactive.columns) - n_chg
+    ink, muted, info, warn = "#1B283B", "#566173", "#245DA8", "#B35900"
+    fs = dict(title=26, sub=15, note=15, panel=19, panel_sub=15, kpi=17, col=14.5, cell=14, tiny=11,
+              value=15.5, value_head=13, legend=16, footer=15)
 
     if n_rows == 0 or n_cols == 0:
         fig, ax = plt.subplots(figsize=(10, 4), facecolor="white")
         ax.axis("off")
-        ax.text(0.05, 0.7, "Craftwerk mode comparison", fontsize=19, weight="bold", color="#1B283B")
-        ax.text(0.05, 0.45, "No KPIs or design inputs available to compare.", fontsize=12, color="#566173")
+        ax.text(0.05, 0.7, "Inputs → KPIs", fontsize=19, weight="bold", color=ink)
+        ax.text(0.05, 0.45, "No KPIs or design inputs available to compare.", fontsize=12, color=muted)
         return fig
 
     e_int = comparison.E_interactive.loc[kpis, cols]
     e_thr = comparison.E_throughput.loc[kpis, cols]
-
     exc_int = {item["id"]: item for item in exceeded_limits(comparison.interactive)}
     exc_thr = {item["id"]: item for item in exceeded_limits(comparison.throughput)}
-    all_exceeded = [("Interactive", item) for item in exc_int.values()] + [
-        ("Throughput", item) for item in exc_thr.values()
-    ]
+    all_exceeded = ([("Interactive", item) for item in exc_int.values()]
+                    + [("Throughput", item) for item in exc_thr.values()])
+    regimes = {"Interactive": operating_regime(comparison.interactive, with_levers=False),
+               "Throughput": operating_regime(comparison.throughput, with_levers=False)}
 
-    def _panel_text(prefix_regime: str, goal: str, result: ModelResult, users_req: float) -> tuple[str, str]:
-        regime = _bottleneck_note(result) or prefix_regime
-        u_eff = result.values.get("EXT_users")
-        if prefix_regime == "memory-bound":
-            u_count = "1 user" if users_req == 1 else f"{users_req:g} users"
-            title = f"Reference state q with {u_count}"
+    def _panel_lines(mode: str, result: ModelResult, users_req: float):
+        """Short stacked heading for the left margin: users requested, users that fit, what sets the pace."""
+        users = ("1 user requested" if users_req == 1 else f"{users_req:g} users requested", muted)
+        reg = regimes[mode]
+        if reg is None:
+            return f"{mode} state", [users, (_bottleneck_note(result) or "", info)]
+        if reg["capacity_capped"]:
+            fit = (f"⚠ only {reg['users_fit']:.3g} fit: capacity-capped", warn)
         else:
-            title = "Reference state q with maximal possible amount of users"
-        u_str = f", U = {float(u_eff):.3g}" if u_eff is not None and math.isfinite(float(u_eff)) else ""
-        sub = f"→ {regime} working state\nwith {goal} ({comparison.user_param} = {users_req:g}{u_str})"
-        return title, sub
+            fit = (f"{reg['users_fit']:.3g} fit, {reg['users_served']:.3g} served", muted)
+        return f"{mode} state", [users, fit, (reg["bottleneck"], info)]
 
-    top_title, top_sub = _panel_text("memory-bound", "highest possible interactivity", comparison.interactive, comparison.interactive_users)
-    bot_title, bot_sub = _panel_text("compute-bound", "highest possible throughput", comparison.throughput, comparison.throughput_users)
+    panel_text = [_panel_lines("Interactive", comparison.interactive, comparison.interactive_users),
+                  _panel_lines("Throughput", comparison.throughput, comparison.throughput_users)]
+    notes = []
+    crossover = next((reg["crossover_users"] for reg in regimes.values()
+                      if reg is not None and reg["crossover_users"] is not None), None)
+    if crossover is not None:
+        notes.append((f"Throughput stops rising above about {crossover:.1f} users: from there on compute, "
+                      "not memory read, sets the time per token.", info, "normal"))
+    for mode, item in all_exceeded:
+        notes.append((f"⚠ {mode} state, limit exceeded: " + describe(item), LIMIT_COLOR, "bold"))
 
-    # Measure text extents in inches (same TextPath strategy as dsm_plot.py).
-    longest_col = max(
-        TextPath((0, 0), f"{model.meta[k]['name']} ({k})", size=9).get_extents().width / 72
-        for k in cols
-    )
-    longest_kpi = max(
-        TextPath((0, 0), f"{model.meta[k]['name']}  ({k})", size=10).get_extents().width / 72
-        for k in kpis
-    )
-    longest_hdr = max(
-        TextPath((0, 0), top_title, size=11.5).get_extents().width / 72,
-        TextPath((0, 0), bot_title, size=11.5).get_extents().width / 72,
-        *(TextPath((0, 0), line, size=9).get_extents().width / 72 for line in top_sub.splitlines()),
-        *(TextPath((0, 0), line, size=9).get_extents().width / 72 for line in bot_sub.splitlines()),
-    )
+    def width_in(text: str, size: float) -> float:
+        return TextPath((0, 0), text, size=size).get_extents().width / 72
 
-    cell = 0.50
-    matrix_w = max(5.5, cell * n_cols)
-    panel_h = max(2.2, cell * n_rows)
-
-    left_in = max(3.5, longest_kpi + 1.35, longest_hdr + 1.25)
-    right_in = 1.65
-    footer_in = 1.65
-    gap_in = 0.72
-    col_label_in = max(1.0, longest_col + 0.25)
-    header_in = 1.35 + (0.28 * len(all_exceeded) if all_exceeded else 0.0)
-
+    # Layout in inches.
+    cell = 0.70
+    longest_col = max(width_in(model.meta[k]["name"], fs["col"]) for k in cols)
+    longest_kpi = max(width_in(model.meta[k]["name"], fs["kpi"]) for k in kpis)
+    longest_panel = max(max(width_in(t, fs["panel"]), *(width_in(s, fs["panel_sub"]) for s, _ in lines))
+                        for t, lines in panel_text)
+    matrix_w, panel_h = cell * n_cols, cell * n_rows
+    left_in = max(longest_kpi, longest_panel) + 0.75   # headings sit in the left margin, clear of the labels
+    right_in = 2.1
+    panel_head_in = 0.35 + 0.30 * max(len(lines) for _, lines in panel_text) + 0.4
+    group_band_in = 0.55 if n_chg else 0.0     # group names above the column labels
+    col_label_in = max(longest_col + 0.3 + group_band_in, panel_head_in)
+    header_in = 1.25 + 0.38 * len(notes)
+    footer_in = 1.45
     width = left_in + matrix_w + right_in
-    height = footer_in + panel_h + gap_in + panel_h + col_label_in + header_in
+    height = header_in + col_label_in + panel_h + 0.45 + panel_head_in + panel_h + footer_in
 
     fig = plt.figure(figsize=(width, height), facecolor="white")
     bot_y = footer_in / height
-    top_y = (footer_in + panel_h + gap_in) / height
-
+    top_y = (footer_in + panel_h + panel_head_in + 0.45) / height     # top panel: heading beside the column labels
     ax_top = fig.add_axes([left_in / width, top_y, matrix_w / width, panel_h / height])
     ax_bot = fig.add_axes([left_in / width, bot_y, matrix_w / width, panel_h / height])
 
-    # Identify cells with strong regime shifts between the two modes.
+    def from_top(inches: float) -> float:
+        return 1.0 - inches / height
+
     shifts = set()
     for r_idx, kpi in enumerate(kpis):
         for c_idx, col in enumerate(cols):
@@ -318,253 +355,100 @@ def plot_mode_comparison(
             if math.isfinite(v1) and math.isfinite(v2) and abs(v2 - v1) >= shift_threshold:
                 shifts.add((r_idx, c_idx))
 
-    panels = [
-        (ax_top, comparison.interactive, e_int, exc_int, True),
-        (ax_bot, comparison.throughput, e_thr, exc_thr, False),
-    ]
-    for ax, res, matrix, exceeded, show_col_labels in panels:
+    for ax, res, matrix, exceeded, first, (title, lines) in [
+        (ax_top, comparison.interactive, e_int, exc_int, True, panel_text[0]),
+        (ax_bot, comparison.throughput, e_thr, exc_thr, False, panel_text[1]),
+    ]:
         ax.set(xlim=(-0.5, n_cols - 0.5), ylim=(n_rows - 0.5, -0.5))
         ax.set_aspect("equal")
         ax.set_xticks([])
         ax.set_yticks([])
-
-        if show_col_labels:
+        for spine in ax.spines.values():
+            spine.set(color="#525B68", linewidth=1.0)
+        if first:
             for c_idx, key in enumerate(cols):
-                meta = model.meta[key]
-                ax.text(
-                    c_idx,
-                    -0.72,
-                    f"{meta['name']} ({key})",
-                    rotation=90,
-                    ha="left",
-                    va="bottom",
-                    fontsize=9,
-                    color="#242A33",
-                    clip_on=False,
-                )
-
-        # Right-side column header for KPI values.
-        ax.text(
-            n_cols - 0.15,
-            -0.68,
-            "Value",
-            ha="left",
-            va="bottom",
-            fontsize=9,
-            weight="bold",
-            color="#566173",
-            clip_on=False,
-        )
+                ax.text(c_idx, -0.62, model.meta[key]["name"], rotation=90, ha="center", va="bottom",
+                        fontsize=fs["col"], color=ink if c_idx < n_chg else "#242A33",
+                        weight="bold" if c_idx < n_chg else "normal", clip_on=False)
+            if n_chg:
+                # Group names with a bracket line, above the tallest column label.
+                y_line = -0.62 - (longest_col + 0.12) / cell
+                groups = [(0, n_chg, f"Changeable design choices ({n_chg})")]
+                if n_cols > n_chg:
+                    groups.append((n_chg, n_cols, f"Other inputs, set by the use case or fixed "
+                                                  f"({n_cols - n_chg} of {n_other_all} shown)"))
+                for start, stop, label in groups:
+                    ax.plot([start - 0.42, stop - 0.58], [y_line, y_line], color=ink, lw=1.6,
+                            clip_on=False, solid_capstyle="butt")
+                    ax.text(start - 0.42, y_line - 0.1, label, ha="left", va="bottom", fontsize=fs["panel_sub"] + 1,
+                            weight="bold", color=ink, clip_on=False)
+        if 0 < n_chg < n_cols:
+            ax.axvline(n_chg - 0.5, color=ink, lw=3.2, zorder=6)   # changeable | other inputs
+        # Panel heading: left-aligned at the figure margin, just above the matrix.
+        x_left = -(left_in - 0.45) / cell - 0.5
+        step = 0.30 / cell                                      # one heading line, in cell units
+        for i, (text, colour) in enumerate(reversed(lines)):
+            ax.text(x_left, -0.62 - i * step, text, ha="left", va="bottom", fontsize=fs["panel_sub"],
+                    color=colour, weight="bold" if colour == warn else "normal", clip_on=False)
+        ax.text(x_left, -0.62 - len(lines) * step - 0.06, title, ha="left", va="bottom",
+                fontsize=fs["panel"], weight="bold", color=ink, clip_on=False)
+        ax.text(n_cols - 0.3, -0.62, "Value", ha="left", va="bottom", fontsize=fs["value_head"],
+                weight="bold", color=muted, clip_on=False)
 
         for r_idx, kpi in enumerate(kpis):
             meta = model.meta[kpi]
             broken = kpi in exceeded
-            # Grey "P" badge mirroring the diagonal P cell in dsm.png.
-            ax.add_patch(
-                Rectangle(
-                    (-1.45, r_idx - 0.44),
-                    0.82,
-                    0.88,
-                    facecolor=LIMIT_COLOR if broken else "#B9B8B3",
-                    zorder=2,
-                    clip_on=False,
-                )
-            )
-            ax.text(
-                -1.04,
-                r_idx,
-                ROLE_LETTERS.get(meta["role"], "P") + ("!" if broken else ""),
-                ha="center",
-                va="center",
-                color="white",
-                fontsize=11,
-                weight="bold",
-                zorder=4,
-                clip_on=False,
-            )
-            ax.text(
-                -1.65,
-                r_idx,
-                f"{meta['name']}  ({kpi})",
-                ha="right",
-                va="center",
-                fontsize=10,
-                color=LIMIT_COLOR if broken else "#242A33",
-                weight="bold" if broken else "normal",
-                clip_on=False,
-            )
-
-            val_str = _format_kpi_value(res.values.get(kpi), meta.get("unit", ""))
-            ax.text(
-                n_cols - 0.15,
-                r_idx,
-                val_str,
-                ha="left",
-                va="center",
-                fontsize=9.5,
-                weight="bold",
-                color=LIMIT_COLOR if broken else "#242A33",
-                clip_on=False,
-            )
-
+            ax.text(-0.72, r_idx, meta["name"] + (" ⚠" if broken else ""), ha="right", va="center",
+                    fontsize=fs["kpi"], color=LIMIT_COLOR if broken else "#242A33",
+                    weight="bold" if broken else "normal", clip_on=False)
+            ax.text(n_cols - 0.3, r_idx, _format_kpi_value(res.values.get(kpi), meta.get("unit", "")),
+                    ha="left", va="center", fontsize=fs["value"], weight="bold",
+                    color=LIMIT_COLOR if broken else "#242A33", clip_on=False)
             for c_idx, col in enumerate(cols):
                 val = float(matrix.loc[kpi, col])
+                if math.isfinite(val) and abs(val) < 0.005:      # effectively zero: no fill, quiet label
+                    ax.text(c_idx, r_idx, "0", ha="center", va="center", color="#B3B9C2",
+                            fontsize=fs["cell"] - 2, zorder=4)
+                    continue
                 bg, label, fg = _cell_style(val)
                 if bg is not None:
-                    ax.add_patch(
-                        Rectangle(
-                            (c_idx - 0.46, r_idx - 0.46),
-                            0.92,
-                            0.92,
-                            facecolor=bg,
-                            linewidth=0,
-                            zorder=2,
-                        )
-                    )
-                ax.text(
-                    c_idx,
-                    r_idx,
-                    label,
-                    ha="center",
-                    va="center",
-                    color=fg,
-                    fontsize=7.5 if "e" in label else 9.5,
-                    weight="bold" if (r_idx, c_idx) in shifts else "normal",
-                    zorder=4,
-                )
+                    ax.add_patch(Rectangle((c_idx - 0.47, r_idx - 0.47), 0.94, 0.94, facecolor=bg,
+                                           linewidth=0, zorder=2))
+                ax.text(c_idx, r_idx, label, ha="center", va="center", color=fg,
+                        fontsize=fs["tiny"] if "e" in label else fs["cell"],
+                        weight="bold" if (r_idx, c_idx) in shifts else "normal", zorder=4)
                 if (r_idx, c_idx) in shifts:
-                    ax.add_patch(
-                        Rectangle(
-                            (c_idx - 0.48, r_idx - 0.48),
-                            0.96,
-                            0.96,
-                            fill=False,
-                            edgecolor=SHIFT_COLOR,
-                            linewidth=1.8,
-                            zorder=5,
-                        )
-                    )
+                    ax.add_patch(Rectangle((c_idx - 0.485, r_idx - 0.485), 0.97, 0.97, fill=False,
+                                           edgecolor=SHIFT_COLOR, linewidth=2.2, zorder=5))
+        for boundary in range(n_rows + 1):
+            ax.axhline(boundary - 0.5, color="#DADDE2", lw=0.7, zorder=3)
+        for boundary in range(n_cols + 1):
+            ax.axvline(boundary - 0.5, color="#DADDE2", lw=0.7, zorder=3)
 
-        for b in range(n_rows + 1):
-            ax.axhline(b - 0.5, color="#DADDE2", lw=0.65, zorder=3)
-        for b in range(n_cols + 1):
-            ax.axvline(b - 0.5, color="#DADDE2", lw=0.65, zorder=3)
-        for spine in ax.spines.values():
-            spine.set(color="#525B68", linewidth=0.9)
-
-    # Panel headings: Interactive sits cleanly in the left margin just above top rows
-    # (clear of rotated column labels); Throughput sits directly above bottom panel.
-    def from_top(inches: float) -> float:
-        return 1.0 - inches / height
-
-    def from_bottom(inches: float) -> float:
-        return inches / height
-
-    left_x = 0.45 / width
-    for ax_panel, title, cap in [
-        (ax_top, top_title, top_sub),
-        (ax_bot, bot_title, bot_sub),
-    ]:
-        ax_panel.text(
-            -1.65,
-            -1.15,
-            title,
-            ha="right",
-            va="bottom",
-            fontsize=11.5,
-            weight="bold",
-            color="#1B283B",
-            clip_on=False,
-        )
-        ax_panel.text(
-            -1.65,
-            -0.58,
-            cap,
-            ha="right",
-            va="bottom",
-            fontsize=9,
-            color="#245DA8",
-            linespacing=1.25,
-            clip_on=False,
-        )
-
-    fig.text(
-        left_x,
-        from_top(0.42),
-        "Craftwerk mode comparison — Inputs → KPIs",
-        fontsize=19,
-        weight="bold",
-        color="#1B283B",
-        va="center",
-    )
-    fig.text(
-        left_x,
-        from_top(0.80),
-        "Total normalised sensitivities (all direct, indirect and feedback-loop paths) | Interactive vs. Throughput",
-        fontsize=11,
-        color="#566173",
-        va="center",
-    )
-    order_note = "sorted by max |e|" if sort == "max_e" else "workbook order"
-    filter_note = f"max |e| ≥ {min_abs_e:g}" if min_abs_e > 0 else "all inputs"
-    fig.text(
-        left_x,
-        from_top(1.12),
-        f"Only {comparison.user_param} varies between modes (all other {len(comparison.E_interactive.columns) - 1} design inputs identical)  ·  "
-        f"Showing {n_cols} of {len(comparison.E_interactive.columns)} inputs ({filter_note}, {order_note})  ·  "
-        f"{len(shifts)} cells with regime shift |Δe| ≥ {shift_threshold:g}",
-        fontsize=10.5,
-        color="#245DA8",
-        va="center",
-    )
-    for idx, (mode_name, item) in enumerate(all_exceeded):
-        fig.text(
-            left_x,
-            from_top(1.44 + 0.28 * idx),
-            f"⚠ {mode_name} limit exceeded: " + describe(item),
-            fontsize=10.5,
-            color=LIMIT_COLOR,
-            weight="bold",
-            va="center",
-        )
+    margin = 0.45 / width
+    fig.text(margin, from_top(0.5), "Inputs → KPIs: interactive vs. throughput state", fontsize=fs["title"],
+             weight="bold", color=ink, va="center")
+    fig.text(margin, from_top(0.98), "Cell = total sensitivity e: % change of the KPI (row) for a 1 % rise of the "
+             "input (column), all paths and feedback loops included.", fontsize=fs["sub"], color=muted, va="center")
+    for idx, (text, colour, weight) in enumerate(notes):
+        fig.text(margin, from_top(1.4 + 0.38 * idx), text, fontsize=fs["note"], color=colour, weight=weight,
+                 va="center")
 
     handles = [
-        Patch(color=COLORS["spatial"], label="KPI rises (e > 0)"),
-        Patch(color=NEG_COLOR, label="KPI falls (e < 0)"),
-        Patch(facecolor="white", edgecolor="#DADDE2", linewidth=1, label="Zero / inactive at state"),
-        Patch(facecolor="white", edgecolor=SHIFT_COLOR, linewidth=2, label=f"Regime shift (|Δe| ≥ {shift_threshold:g})"),
+        Patch(color=COLORS["spatial"], label="KPI rises"),
+        Patch(color=NEG_COLOR, label="KPI falls"),
+        Patch(facecolor="white", edgecolor=SHIFT_COLOR, linewidth=2.2,
+              label=f"Changes strongly between the states (|Δe| ≥ {shift_threshold:g})"),
     ]
-    fig.legend(
-        handles=handles,
-        loc="lower left",
-        bbox_to_anchor=(left_x, from_bottom(1.10)),
-        ncol=4,
-        frameon=False,
-        fontsize=10.5,
-        handlelength=1.1,
-        columnspacing=1.6,
-    )
-    fig.text(
-        left_x,
-        from_bottom(0.75),
-        "Read: KPI row responds to design-input column. Cell number = total local sensitivity e = (% change in KPI) / (% change in input), including loop passes.",
-        fontsize=10.5,
-        color="#566173",
-    )
-    fig.text(
-        left_x,
-        from_bottom(0.49),
-        "Direction: e > 0 improves Interactivity, Throughput and Model coverage, whereas e < 0 improves Energy/token and Cost/token.",
-        fontsize=10.5,
-        color="#566173",
-    )
-    fig.text(
-        left_x,
-        from_bottom(0.23),
-        "Black outline highlights parameters whose sensitivity shifts strongly between memory-bound Interactive and compute-bound Throughput modes.",
-        fontsize=10,
-        color="#707784",
-    )
+    fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(margin, 0.78 / height), ncol=3, frameon=False,
+               fontsize=fs["legend"], handlelength=1.3, columnspacing=2.0)
+    hidden = len(comparison.E_interactive.columns) - n_cols
+    footer = "Lower is better for energy and cost per token, so red is good there."
+    if hidden > 0 and min_abs_e > 0:
+        which = "Other inputs" if n_chg else "Inputs"
+        footer += (f" {which} with |e| < {min_abs_e:g} in both states are left out "
+                   f"({hidden} of {n_other_all if n_chg else hidden + n_cols}).")
+    fig.text(margin, 0.35 / height, footer, fontsize=fs["footer"], color=muted, va="center")
     return fig
 
 
@@ -590,6 +474,10 @@ def save_mode_comparison(
     plt.close(fig)
     comparison.kpi_table.to_csv(directory / "mode_comparison_kpis.csv", sep=";", encoding="utf-8")
     comparison.sensitivity_table.to_csv(directory / "mode_comparison_sensitivities.csv", sep=";", encoding="utf-8")
+    regimes = pd.concat({"interactive": regime_table(operating_regime(comparison.interactive)),
+                         "throughput": regime_table(operating_regime(comparison.throughput))}, axis=1)
+    regimes.columns = [mode for mode, _ in regimes.columns]
+    regimes.to_csv(directory / "mode_comparison_regimes.csv", sep=";", encoding="utf-8")
     return directory
 
 
@@ -620,6 +508,10 @@ def main():
         shift_threshold=args.shift_threshold,
     )
 
+    for mode, result in (("Interactive", comparison.interactive), ("Throughput", comparison.throughput)):
+        print(f"{mode} state:")
+        for kind, text in describe_regime(operating_regime(result)):
+            print(("  WARNING: " if kind == "warning" else "  ") + text)
     print("KPI comparison (Interactive vs. Throughput):")
     print(comparison.kpi_table[["name", "unit", "interactive", "throughput", "change_pct"]].to_string())
     print("\nTop 10 inputs by regime shift |e_thr - e_int|:")

@@ -19,6 +19,7 @@ COLORS = {
 }
 ROLE_LETTERS = {"design": "C", "derived": "D", "performance": "P"}
 LIMIT_COLOR = "#E60000"  # calculated value outside its Excel min/max
+REGIME_WARNING = "#B35900"  # more users requested than fit in memory (regimes.py)
 
 
 def _display_order(model, order):
@@ -169,8 +170,25 @@ def plot_dsm(result, order=None, feedback_blocks=(), subset=None, fold_inputs=Fa
     longest = max(TextPath((0, 0), f"{result.model.meta[k]['name']} ({k})", size=9)
                   .get_extents().width / 72 for k in ids)
     # Vertical layout in inches: footer | matrix | column labels | header text.
-    footer, header = 1.8 + (0.3 if exceeded else 0), 1.5 + (0.3 * len(exceeded) if exceeded else 0)
-    footer += 0.3 if folded else 0
+    header_lines = []                                   # (text, colour, bold) below the title and subtitle
+    if subset is not None:
+        header_lines.append((f"Excerpt: {count} of {total} parameters; the other rows and columns are left out.",
+                             "#245DA8", False))
+    elif excel_mode:
+        pending = int((result.parameters["calculation_status"] != "available").sum())
+        if pending:
+            header_lines.append((f"{pending} of {count} parameter values pending or blocked.", "#245DA8", False))
+        # Memory capacity vs requested users, and memory bandwidth vs compute (regimes.py), one compact line
+        from regimes import compact_regime_lines, operating_regime
+        header_lines += [(text, REGIME_WARNING if kind == "warning" else "#245DA8", kind == "warning")
+                         for kind, text in compact_regime_lines(operating_regime(result, with_levers=False))]
+    elif subset is None:
+        header_lines.append(("   ·   ".join(f"{key} = {result.values[key]:g}" for key in result.model.design_ids),
+                             "#245DA8", False))
+    header_lines += [("⚠ Limit exceeded: " + describe(item) + "; the KPIs belong to a design that breaks it.",
+                      LIMIT_COLOR, True) for item in exceeded.values()]
+    header = 1.35 + 0.42 * len(header_lines)
+    footer = 1.45 + (0.4 if exceeded else 0)
     height = footer + side_rows + max(1.0, longest + 0.3) + header
     width = side + 6.0 + (4.5 if exceeded else 0)
     fig = plt.figure(figsize=(width, height), facecolor="white")
@@ -206,6 +224,7 @@ def plot_dsm(result, order=None, feedback_blocks=(), subset=None, fold_inputs=Fa
                 ax.add_patch(Rectangle((index[source] - 0.5, i - 0.5), 1, 1, fill=False,
                                        edgecolor=LIMIT_COLOR, linewidth=4.0, zorder=6))
 
+    shown = set()                                       # '?', 'x', 'hatch': markers used in this figure
     for edge in result.graph.edges:
         if edge.source.name not in index or edge.target.name not in row_index:
             continue
@@ -217,12 +236,13 @@ def plot_dsm(result, order=None, feedback_blocks=(), subset=None, fold_inputs=Fa
         label = e_label(edge.weights.get("e", math.nan))
         if excel_mode and edge.annotations.get("e_status", "") not in {
                 "ok", "undefined_zero_reference", "nondifferentiable_point"}:
-            label = "?"
+            label = "?"; shown.add("?")
         ax.text(column, row, label, ha="center", va="center", color="white",
                 fontsize=8 if "e" in label else 11, zorder=4)  # powers of ten need a smaller font to fit
     if excel_mode:
         for row in result.dependencies.to_dict("records"):
             if row["exists"] == 0 and row["source"] in index and row["target"] in row_index:
+                shown.add("x")
                 ax.text(index[row["source"]], row_index[row["target"]], "×", ha="center", va="center",
                         color="#9AA2AD", fontsize=13)
     for boundary in range(row_count + 1):
@@ -242,56 +262,39 @@ def plot_dsm(result, order=None, feedback_blocks=(), subset=None, fold_inputs=Fa
     def from_bottom(inches):
         return inches / height
 
-    fig.text(0.055, from_top(0.45), "Craftwerk parameter DSM", fontsize=19, weight="bold", color="#1B283B", va="center")
-    subtitle = ("Sequenced DSM | direct sensitivities | orange outlines: coupled equations"
-                if order is not None else "Parameter DSM | direct normalised partial sensitivities")
-    fig.text(0.055, from_top(0.85), subtitle, fontsize=11, color="#566173", va="center")
-    if subset is not None:
-        inputs = f"Excerpt: {count} of {total} parameters; rows and columns of the other parameters are left out"
-        if folded:
-            inputs += f"; {len(folded)} empty input rows folded"
-    elif excel_mode:
-        available = int((result.parameters["calculation_status"] == "available").sum())
-        inputs = f"{available} of {count} parameter values available; {count-available} pending or blocked"
-        if folded:
-            inputs += f" · {row_count} rows × {count} columns ({len(folded)} empty input rows folded)"
-    else:
-        inputs = "   ·   ".join(f"{key} = {result.values[key]:g}" for key in result.model.design_ids)
-    fig.text(0.055, from_top(1.17), inputs, fontsize=11, color="#245DA8", va="center")
-    for line, item in enumerate(exceeded.values()):
-        fig.text(0.055, from_top(1.5 + 0.3 * line), "⚠ Limit exceeded: " + describe(item)
-                 + ". Values are kept; KPIs belong to an infeasible design.",
-                 fontsize=11.5, color=LIMIT_COLOR, weight="bold", va="center")
+    if any(edge.kind == "unresolved" for edge in result.graph.edges):
+        shown.add("hatch")
+    fig.text(0.055, from_top(0.5), "Craftwerk parameter DSM", fontsize=26, weight="bold", color="#1B283B", va="center")
+    subtitle = "Row depends on column · cell = direct sensitivity e"
+    if order is not None and spans:
+        subtitle += " · orange box = coupled equations (feedback loop)"
+    fig.text(0.055, from_top(1.0), subtitle, fontsize=15, color="#566173", va="center")
+    for line, (text, colour, bold) in enumerate(header_lines):
+        fig.text(0.055, from_top(1.45 + 0.42 * line), text, fontsize=15, color=colour,
+                 weight="bold" if bold else "normal", va="center")
     handles = [Patch(color=color, label=kind.capitalize()) for kind, color in COLORS.items()
                if kind not in {"unknown", "unresolved"}]
-    if excel_mode:
+    if excel_mode and any(edge.kind in {"unknown", "unresolved"} for edge in result.graph.edges):
         handles.append(Patch(color=COLORS["unknown"], label="Type pending"))
     if exceeded:
         handles.append(Patch(facecolor="white", edgecolor=LIMIT_COLOR, linewidth=2, label="Direct cause of exceeded limit"))
-    shift = footer - 1.8
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.54, from_bottom(1.05 + shift)),
-               ncol=7 if exceeded else 6 if excel_mode else 5, frameon=False, fontsize=10,
-               handlelength=1.0, columnspacing=1.4)
-    fig.text(0.055, from_bottom(0.71 + shift),
-             "Read: row depends on column. Cell number = direct e, with other equation inputs held fixed.",
-             fontsize=9, color="#566173")
-    fig.text(0.055, from_bottom(0.47 + shift),
-             ("C = design/input, D = derived, P = performance. ? = pending; × = declared absent; blank = unlisted."
-              if excel_mode else "Diagonal: C = design choice/input, D = derived, P = performance. Blank cell = no dependency."),
-             fontsize=9, color="#566173")
-    fig.text(0.055, from_bottom(0.225 + shift),
-             "Integer/binary e-values use a continuous relaxation. Hatched cells have unresolved existence.",
-             fontsize=8.5, color="#707784")
+    shift = footer - 1.45
+    fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.05, from_bottom(0.75 + shift)),
+               ncol=len(handles), frameon=False, fontsize=15, handlelength=1.2, columnspacing=1.8)
+    notes = ["Diagonal: C input, D calculated, P KPI."]
     if folded:
-        fig.text(0.055, from_bottom(0.2 + (0.3 if exceeded else 0)),
-                 f"{len(folded)} design-input rows are left out: an input depends on nothing, so its row is empty. "
-                 "Every input keeps its column (left of the dark line), so its influence on the other parameters stays visible.",
-                 fontsize=9, color="#245DA8")
+        notes.append(f"{len(folded)} empty input rows folded: inputs keep only their columns, left of the dark line.")
+    if "?" in shown:
+        notes.append("? = pending.")
+    if "x" in shown:
+        notes.append("× = declared absent.")
+    if "hatch" in shown:
+        notes.append("Hatched = existence not yet decided.")
+    fig.text(0.055, from_bottom(0.4 + shift), "  ".join(notes), fontsize=14, color="#566173", va="center")
     if exceeded:
-        fig.text(0.055, from_bottom(0.2),
-                 "Red row / D! = calculated value outside its Excel min or max. Red outlines = its direct causes (the e-values "
-                 "in that row). Root causes and the input change needed: limit_traceback.csv and the HTML viewer.",
-                 fontsize=9, color=LIMIT_COLOR)
+        fig.text(0.055, from_bottom(0.4), "Red row = limit exceeded; red outline = its direct causes "
+                 "(root causes and the change needed: limit_traceback.csv and the explorer).",
+                 fontsize=14, color=LIMIT_COLOR, va="center")
     return fig
 
 

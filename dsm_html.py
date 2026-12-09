@@ -99,6 +99,8 @@ def build_viewer_data(result, example_E=None):
     for node in parameters:
         node["limit"] = next((entry["text"] for entry in limits if entry["id"] == node["id"]), "")
         node["infeasible"] = upstream.get(node["id"], [])
+    from regimes import describe_regime, operating_regime
+    regime = [dict(kind=kind, text=text) for kind, text in describe_regime(operating_regime(result))]
     example_E = _default_example() if example_E is None else example_E
     examples = []
     for inflation in (2.0, 3.0, 4.0):
@@ -106,7 +108,7 @@ def build_viewer_data(result, example_E=None):
         examples.append(dict(inflation=inflation, order=list(groups.order),
                              clusters=[list(group) for group in groups.clusters]))
     return dict(parameters=parameters, order=list(result.sequence.order), dependencies=dependencies,
-                colors=COLORS, summary=input_kpi_summary(result), limits=limits,
+                colors=COLORS, summary=input_kpi_summary(result), limits=limits, regime=regime,
                 feedback=[list(group) for group in result.sequence.feedback_blocks],
                 example=dict(ids=list(example_E.index), matrix=example_E.to_numpy(dtype=float).tolist(), settings=examples),
                 input_files=list(getattr(model, "input_paths", [])))
