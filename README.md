@@ -203,8 +203,8 @@ the original matrices and input vector. Sequencing adds:
 | `equation_structure_sequenced.csv` | Binary dependencies from parsed equations |
 | `E_sequenced.csv` | Signed sensitivities with both axes in sequence order |
 | `dependency_exists_sequenced.csv` / `dependency_types_sequenced.csv` | Inventory matrices in the same order |
-| `dsm_structural.png` / `.svg` | Sequenced equation structure; orange outlines mark feedback blocks |
-| `dsm.png` / `.svg` | Sequenced weighted inventory DSM with feedback outlines |
+| `dsm_structural.png` / `.svg` | Sequenced equation structure; orange outlines mark feedback blocks; empty input rows folded |
+| `dsm.png` / `.svg` | Sequenced weighted DSM with feedback outlines; empty input rows folded (see below) |
 | `dsm_interactive.html` | Three-tab HTML explorer (from the notebook) |
 | `dsm_ragraph.html` | Optional RaGraph view |
 
@@ -287,6 +287,19 @@ strongest lever is `EXT_temp_top` (e = +0.99, about −2.6 % or −8.8 K). The l
 estimate gives +0.48 % throughput and −1.86 % energy/token; a rerun with that change
 gives 330.01 K, +0.36 % and −1.64 %, because refresh falls exponentially with
 temperature. Quote rerun numbers, not estimates.
+
+## Folded input rows
+
+A design input depends on nothing, so its DSM row is empty. As agreed with the
+lecturers, the static figures (`dsm.png`, `dsm_structural.png` and the limit
+excerpts) leave these rows out: with the named workbooks the DSM shows 62 rows
+(calculated parameters and KPIs) by 124 columns (all parameters). Every input keeps
+its column, left of the dark vertical line, so its effect on the calculated
+parameters stays visible; right of the line is the square DSM of the calculated
+parameters with the diagonal and the coupled block. An input that is still
+unfinished (missing or invalid value) keeps its row. Nothing is removed from the
+model or the CSV outputs, only from the figure; `plot_dsm(..., fold_inputs=False)`
+and the HTML explorer's Expand button give the full square DSM.
 
 ## HTML explorer
 

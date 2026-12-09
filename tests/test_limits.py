@@ -112,3 +112,25 @@ def test_dsm_excerpt_keeps_order_values_and_labels(filled):
     texts = [text.get_text() for text in figure.findobj(matplotlib.text.Text)]
     assert "Excerpt: 4 of" in " ".join(texts) and "D!" in texts
     assert not any("(A)" in text for text in texts)  # A is left out of the excerpt
+
+
+def test_folded_dsm_drops_only_empty_input_rows(filled):
+    from matplotlib.patches import Rectangle
+    from dsm_plot import foldable_inputs, plot_structural_dsm
+    r = DSMModel.from_excel(*filled).evaluate()
+    status = dict(r.parameters["calculation_status"])
+    folded = foldable_inputs(r.model, status, r.dependencies)
+    # A, n, L and the two choices are complete inputs; T_cool has no value yet, so its row stays.
+    assert folded == {"A", "n", "L", "refresh_enabled", "memory_technology"}
+    order = list(r.sequence.order)
+    figure = plot_dsm(r, order=order, feedback_blocks=r.sequence.feedback_blocks, fold_inputs=True)
+    ax = figure.axes[0]
+    assert ax.get_ylim() == (len(order) - len(folded) - 0.5, -0.5)   # fewer rows
+    assert ax.get_xlim() == (-0.5, len(order) - 0.5)                 # every column kept
+    texts = [t.get_text() for t in ax.texts]
+    assert sum(t.endswith("(A)") for t in texts) == 1                 # column label only, no row label
+    # Every dependency cell is still drawn: one coloured cell per existing edge.
+    cells = [p for p in ax.patches if isinstance(p, Rectangle) and abs(p.get_width() - 0.92) < 1e-9]
+    assert len(cells) == len(r.graph.edges)
+    assert "5 empty input rows folded" in " ".join(t.get_text() for t in figure.texts)
+    plot_structural_dsm(r.model, fold_inputs=True)
