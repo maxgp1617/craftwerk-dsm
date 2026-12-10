@@ -10,8 +10,8 @@ def main():
     folder = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description="Run the Craftwerk parameter DSM.")
     parser.add_argument("--mode", choices=["excel", "csv"], default="excel")
-    parser.add_argument("--parameters", type=Path, default=folder / "inputs" / "craftwerk_parameters_named.xlsx")
-    parser.add_argument("--dependencies", type=Path, default=folder / "inputs" / "craftwerk_dependencies_named.xlsx")
+    parser.add_argument("--parameters", type=Path, default=folder / "inputs" / "craftwerk_parameters_updated_new.xlsx")
+    parser.add_argument("--dependencies", type=Path, default=folder / "inputs" / "craftwerk_dependencies_updated.xlsx")
     parser.add_argument("--examples", action="store_true", help="Read Examples sheets explicitly, for demonstration only.")
     parser.add_argument("--output", type=Path, default=folder / "outputs", help="Output folder (default outputs/; files are overwritten).")
     args = parser.parse_args()

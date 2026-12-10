@@ -11,10 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from compare_modes import (
-    INPUT_CLASSES,
+    DESIGN_PARAMETER_TYPES,
+    NOT_CLASSIFIED,
     _bottleneck_note,
     _select_columns,
-    input_class,
+    design_parameter_type,
     compare_modes,
     evaluate_state,
     plot_mode_comparison,
@@ -25,13 +26,13 @@ from dsm_model import DSMModel, ModelError
 
 def _named_model():
     return DSMModel.from_excel(
-        ROOT / "inputs" / "craftwerk_parameters_named.xlsx",
-        ROOT / "inputs" / "craftwerk_dependencies_named.xlsx",
+        ROOT / "inputs" / "craftwerk_parameters_updated_new.xlsx",
+        ROOT / "inputs" / "craftwerk_dependencies_updated.xlsx",
     )
 
 
 def test_evaluate_state_rejects_unknown_parameter_and_preserves_workbook():
-    params_path = ROOT / "inputs" / "craftwerk_parameters_named.xlsx"
+    params_path = ROOT / "inputs" / "craftwerk_parameters_updated_new.xlsx"
     before = params_path.read_bytes()
     model = _named_model()
     with pytest.raises(ModelError, match="Unknown design parameter"):
@@ -115,29 +116,60 @@ def test_plot_and_save_mode_comparison(tmp_path):
     assert str(regimes.loc["capacity_capped", "throughput"]) == "True"
 
 
-def test_changeable_design_choices_come_first_and_are_never_hidden():
+def test_groups_in_order_chiplet_level_then_higher_level_then_external():
     model = _named_model()
     comp = compare_modes(model, interactive_users=1.0, throughput_users=100.0)
-    changeable = [key for key in model.design_ids if input_class(model, key) == "C"]
-    assert len(changeable) == 12                       # [C] tags in the workbook notes
-    cols = _select_columns(comp, min_abs_e=0.2, sort="max_e")
-    assert set(cols[:12]) == set(changeable)           # first, all of them, also when |e| is small
-    rest = cols[12:]
-    assert rest and all(input_class(model, key) != "C" for key in rest)
-    assert all(max(abs(comp.E_interactive[key]).max(), abs(comp.E_throughput[key]).max()) >= 0.2 for key in rest)
-    # with no threshold every input is shown, still changeable first
-    everything = _select_columns(comp, min_abs_e=0.0, sort="workbook")
-    assert len(everything) == len(model.design_ids) and set(everything[:12]) == set(changeable)
+    chiplet, higher, external = ([key for key in model.design_ids if design_parameter_type(model, key) == name]
+                                 for name in DESIGN_PARAMETER_TYPES)
+    assert (len(chiplet), len(higher), len(external)) == (12, 18, 40)   # workbook column design_parameter_type
+    strong = lambda key: max(abs(comp.E_interactive[key]).max(), abs(comp.E_throughput[key]).max()) >= 0.2
+    cols = _select_columns(comp, min_abs_e=0.2, sort="workbook")
+    # chiplet level first, all of them (also when |e| is small); then the strong higher level and
+    # external inputs; every group in workbook order
+    assert cols == chiplet + [k for k in higher if strong(k)] + [k for k in external if strong(k)]
+    assert len(cols) > 12
+    # with no threshold every input is shown, same group order
+    assert _select_columns(comp, min_abs_e=0.0, sort="workbook") == chiplet + higher + external
     fig = plot_mode_comparison(comp, min_abs_e=0.2)
     texts = " ".join(t.get_text() for t in fig.findobj(matplotlib.text.Text))
-    assert "Changeable design choices (12)" in texts and "Other inputs" in texts
+    assert "Chiplet level design parameters (12)" in texts
+    assert "Higher level design parameters (" in texts and "of 18 shown)" in texts
+    assert "External effects (" in texts and "of 40 shown)" in texts
     matplotlib.pyplot.close(fig)
     table = comp.sensitivity_table
-    assert list(table["input_class"][:12]) == [INPUT_CLASSES["C"]] * 12
+    assert list(table.index) == chiplet + higher + external
+    assert list(table["design_parameter_type"][:12]) == [DESIGN_PARAMETER_TYPES[0]] * 12
 
 
-def test_input_class_reads_the_note_tag():
+def test_column_order_does_not_change_when_inputs_change(monkeypatch):
+    """The KPI DSM keeps its columns in place; only the cell values change."""
     model = _named_model()
-    tags = {input_class(model, key) for key in model.design_ids}
-    assert tags <= {"C", "S", "F", ""}
-    assert input_class(model, "MEM_layers") == "C" and input_class(model, "EXT_users_req") == "S"
+    base = model.read_design_vector()
+    index = {key: i for i, key in enumerate(model.design_ids)}
+
+    def columns(overrides, interactive_users, throughput_users):
+        vector = base.copy()
+        for key, value in overrides.items():
+            vector[0, index[key]] = value
+        monkeypatch.setattr(model, "read_design_vector", lambda: vector.copy())
+        comp = compare_modes(model, interactive_users=interactive_users, throughput_users=throughput_users)
+        return _select_columns(comp, min_abs_e=0.0, sort="workbook"), list(comp.sensitivity_table.index)
+
+    reference = columns({}, 1.0, 100.0)
+    # these cases reshuffled the columns when they were ranked by |e|
+    for overrides, users in [({}, (4.0, 50.0)), ({"MEM_layers": 8}, (1.0, 100.0)),
+                             ({"CMP_tiles": 2 * base[0, index["CMP_tiles"]]}, (1.0, 100.0))]:
+        assert columns(overrides, *users) == reference
+    assert plot_mode_comparison.__kwdefaults__["sort"] == "workbook"
+
+
+def test_design_parameter_type_reads_the_workbook_column():
+    model = _named_model()
+    assert {design_parameter_type(model, key) for key in model.design_ids} == set(DESIGN_PARAMETER_TYPES)
+    assert design_parameter_type(model, "MEM_layers") == "Chiplet level design parameters"
+    assert design_parameter_type(model, "EXT_users_req") == "Higher level design parameters"
+    assert design_parameter_type(model, "EXT_cost_energy") == "External effects"
+    model.meta["MEM_layers"]["design_parameter_type"] = "  chiplet LEVEL design parameters "   # case/space tolerant
+    assert design_parameter_type(model, "MEM_layers") == DESIGN_PARAMETER_TYPES[0]
+    model.meta["MEM_layers"]["design_parameter_type"] = ""                                  # blank: own group, last
+    assert design_parameter_type(model, "MEM_layers") == NOT_CLASSIFIED

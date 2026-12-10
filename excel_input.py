@@ -29,6 +29,8 @@ PARAMETER_COLUMNS = (
     "equation value_status equation_status minimum maximum source notes"
 ).split()
 DEPENDENCY_COLUMNS = "source_id target_id exists type status source notes".split()
+# Optional parameter columns: read when the workbook has them, blank otherwise.
+OPTIONAL_PARAMETER_COLUMNS = ["design_parameter_type"]
 FUNCTIONS = {k: getattr(sp, k) for k in ("sqrt", "exp", "log", "Abs", "Min", "Max", "sin", "cos", "tan")}
 VALUE_STATES = {"known", "estimated", "unknown", "not_applicable"}
 
@@ -37,8 +39,12 @@ def text(value):
     return "" if value is None else str(value).strip()
 
 
-def read_sheet(path, sheet_name, columns):
-    """Find the header (row 7 in the supplied files), ignoring guide/example tabs."""
+def read_sheet(path, sheet_name, columns, optional=()):
+    """Find the header (row 7 in the supplied files), ignoring guide/example tabs.
+
+    `optional` columns are read when present exactly once; rows are kept or skipped on the
+    required columns only.
+    """
     path = Path(path).resolve()
     if not path.is_file():
         raise ModelError(f"Workbook not found: {path.name}. Put it in inputs/ or change its path.")
@@ -58,13 +64,14 @@ def read_sheet(path, sheet_name, columns):
                     raise ModelError(f"{sheet_name}: duplicate column headers.")
                 header = row[0].row
                 mapping = {name: names.index(name) for name in columns}
+                mapping.update({name: names.index(name) for name in optional if names.count(name) == 1})
                 break
         if header is None:
             raise ModelError(f"{sheet_name}: required headers not found. Use the supplied template.")
         records = []
         for row in sheet.iter_rows(min_row=header + 1):
             values = {name: row[index].value for name, index in mapping.items()}
-            if all(value is None or text(value) == "" for value in values.values()):
+            if all(values[name] is None or text(values[name]) == "" for name in columns):
                 continue
             values["_row"] = row[0].row
             values["_formulas"] = {name for name, index in mapping.items() if row[index].data_type == "f"}
@@ -146,11 +153,12 @@ class ExcelDSMModel:
         self.folder = Path(parameters_path).resolve().parent
         self.input_paths = [str(Path(p).resolve()) for p in (parameters_path, dependencies_path)]
         self._issues = []
-        rows, self.choices = read_sheet(parameters_path, parameters_sheet, PARAMETER_COLUMNS)
+        rows, self.choices = read_sheet(parameters_path, parameters_sheet, PARAMETER_COLUMNS,
+                                        optional=OPTIONAL_PARAMETER_COLUMNS)
         dependencies, _ = read_sheet(dependencies_path, dependencies_sheet, DEPENDENCY_COLUMNS)
         self.parameter_rows, self.meta = [], {}
         for source in rows:
-            row = {k: text(source[k]) for k in PARAMETER_COLUMNS}
+            row = {k: text(source.get(k)) for k in PARAMETER_COLUMNS + OPTIONAL_PARAMETER_COLUMNS}
             row.update({"_row": source["_row"], "_formulas": source["_formulas"]})
             key = row["id"]
             if not key:

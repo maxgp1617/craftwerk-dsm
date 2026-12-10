@@ -72,8 +72,8 @@ def test_html_is_self_contained_and_embedded_data_remain_valid(tmp_path):
 
 
 def test_combined_model_compacts_only_empty_available_input_rows():
-    p = ROOT / "inputs" / "craftwerk_parameters_named.xlsx"
-    d = ROOT / "inputs" / "craftwerk_dependencies_named.xlsx"
+    p = ROOT / "inputs" / "craftwerk_parameters_updated_new.xlsx"
+    d = ROOT / "inputs" / "craftwerk_dependencies_updated.xlsx"
     if not p.exists() or not d.exists(): pytest.skip("Combined inventory is not included.")
     result = DSMModel.from_excel(p, d).evaluate()
     data = build_viewer_data(result)

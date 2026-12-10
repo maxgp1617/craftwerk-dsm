@@ -11,7 +11,6 @@ import argparse
 from dataclasses import dataclass
 import math
 from pathlib import Path
-import re
 
 import matplotlib.pyplot as plt
 from matplotlib.colors import to_rgb
@@ -27,17 +26,28 @@ from limits import describe, exceeded_limits
 from regimes import BANDWIDTH_BOUND, COMPUTE_BOUND, describe_regime, operating_regime, regime_table
 
 # Input classes from the tag that starts each design input's note in the parameter workbook:
-# [C] changeable design choice (the engineer decides), [S] scenario / use case (set by what the
-# user wants), [F] fixed (technology value or boundary condition). Untagged inputs count as "other".
-INPUT_CLASSES = {"C": "changeable design choice", "S": "use case (set by the user)", "F": "fixed"}
-_CLASS_TAG = re.compile(r"^\s*\[\s*([CSF])\s*\]", re.IGNORECASE)
+# Column `design_parameter_type` of the parameter workbook. The KPI DSM shows the input groups
+# in this order: chiplet level first (the engineer's own choices), then higher level, then external.
+DESIGN_PARAMETER_TYPES = (
+    "Chiplet level design parameters",
+    "Higher level design parameters",
+    "External effects",
+)
+NOT_CLASSIFIED = "Not classified"   # blank or unknown value in the workbook column
 
 
-def input_class(model: DSMModel, key: str) -> str:
-    """'C', 'S' or 'F' from the [C]/[S]/[F] tag at the start of the workbook note; '' if untagged."""
-    note = str(model.meta[key].get("notes", "") or "")
-    match = _CLASS_TAG.match(note)
-    return match.group(1).upper() if match else ""
+def design_parameter_type(model: DSMModel, key: str) -> str:
+    """The input's group from the workbook column `design_parameter_type` (case-insensitive)."""
+    value = str(model.meta[key].get("design_parameter_type", "") or "").strip().lower()
+    return next((name for name in DESIGN_PARAMETER_TYPES if name.lower() == value), NOT_CLASSIFIED)
+
+
+def input_groups(model: DSMModel, keys: list[str]) -> list[tuple[str, list[str]]]:
+    """Split `keys` into the design-parameter groups, in the fixed group order; empty groups dropped."""
+    groups = {name: [] for name in (*DESIGN_PARAMETER_TYPES, NOT_CLASSIFIED)}
+    for key in keys:
+        groups[design_parameter_type(model, key)].append(key)
+    return [(name, members) for name, members in groups.items() if members]
 
 
 SHIFT_COLOR = "#000000"  # black outline highlighting strong regime shifts
@@ -161,7 +171,7 @@ def compare_modes(
         row = dict(
             id=source,
             name=meta["name"],
-            input_class=INPUT_CLASSES.get(input_class(model, source), "other"),
+            design_parameter_type=design_parameter_type(model, source),
             component=meta.get("component", ""),
             value_status=meta.get("value_status", ""),
             max_abs_e=max_abs_e,
@@ -172,14 +182,10 @@ def compare_modes(
             row[f"{kpi}_throughput"] = float(s_thr.loc[kpi])
             row[f"{kpi}_delta"] = float(delta.loc[kpi])
         sens_rows.append(row)
-    sensitivity_table = (
-        pd.DataFrame(sens_rows).set_index("id")
-        .assign(_changeable=lambda t: t["input_class"] == INPUT_CLASSES["C"])
-        .sort_values(["_changeable", "max_abs_e", "max_abs_delta"], ascending=False)
-        .drop(columns="_changeable")
-        if sens_rows
-        else pd.DataFrame()
-    )
+    # Same fixed row order as the figure (group order, then workbook order), so the CSV does not
+    # reshuffle when input values change; sort on max_abs_e / max_abs_delta in Excel for a ranking.
+    ordered = [key for _, members in input_groups(model, list(e_int.columns)) for key in members]
+    sensitivity_table = pd.DataFrame(sens_rows).set_index("id").loc[ordered] if sens_rows else pd.DataFrame()
 
     return ModeComparison(
         interactive=interactive,
@@ -219,11 +225,12 @@ def _select_columns(
     min_abs_e: float,
     sort: str,
 ) -> list[str]:
-    """Order the design-input columns: changeable design choices first, then the other inputs.
+    """Order the design-input columns by group: chiplet level, higher level, external effects.
 
-    The changeable inputs ([C] in the workbook) are always shown, also when their effect is
-    small. The other inputs are shown when max |e| >= min_abs_e in either state. Each group is
-    sorted by max |e| (sort="max_e") or kept in workbook order (sort="workbook").
+    The chiplet level design parameters are always shown, also when their effect is small. The
+    other groups show the inputs with max |e| >= min_abs_e in either state. Within a group the
+    columns keep workbook order (sort="workbook", default: they stay in the same place when input
+    values change) or are ranked by max |e| (sort="max_e": the order then follows the values).
     """
     if sort not in {"max_e", "workbook"}:
         raise ValueError(f"Unsupported sort mode: {sort!r}. Use 'max_e' or 'workbook'.")
@@ -236,15 +243,14 @@ def _select_columns(
     for col in all_cols:
         vals = pd.concat([e_int[col].abs(), e_thr[col].abs()]).dropna()
         max_abs[col] = float(vals.max()) if not vals.empty else 0.0
-    changeable = [col for col in all_cols if input_class(model, col) == "C"]
-    others = [col for col in all_cols if col not in changeable]
-    kept = [col for col in others if max_abs[col] >= min_abs_e] if min_abs_e > 0 else list(others)
-    if not kept and not changeable and others:
-        kept = [max(others, key=max_abs.get)]
-    if sort == "max_e":
-        for group in (changeable, kept):
-            group.sort(key=lambda c: (-max_abs[c], all_cols.index(c)))
-    return changeable + kept
+    selected = []
+    for name, members in input_groups(model, all_cols):
+        if name != DESIGN_PARAMETER_TYPES[0] and min_abs_e > 0:
+            members = [col for col in members if max_abs[col] >= min_abs_e]
+        if sort == "max_e":
+            members = sorted(members, key=lambda c: (-max_abs[c], all_cols.index(c)))
+        selected += members
+    return selected or [max(all_cols, key=max_abs.get)]
 
 
 def _mode_caption(prefix: str, result: ModelResult, user_param: str, users_req: float) -> str:
@@ -263,7 +269,7 @@ def plot_mode_comparison(
     comparison: ModeComparison,
     *,
     min_abs_e: float = 0.20,
-    sort: str = "max_e",
+    sort: str = "workbook",
     shift_threshold: float = 0.50,
 ):
     """Interactive vs. Throughput: total input -> KPI sensitivities, one panel per state.
@@ -274,8 +280,13 @@ def plot_mode_comparison(
     kpis = list(comparison.E_interactive.index)
     cols = _select_columns(comparison, min_abs_e=min_abs_e, sort=sort)
     n_rows, n_cols = len(kpis), len(cols)
-    n_chg = sum(1 for col in cols if input_class(model, col) == "C")   # changeable inputs come first
-    n_other_all = len(comparison.E_interactive.columns) - n_chg
+    # Column groups as (first, stop, name, shown, total); the chiplet level group comes first.
+    totals = {name: len(members) for name, members in input_groups(model, list(comparison.E_interactive.columns))}
+    spans, start = [], 0
+    for name, members in input_groups(model, cols):
+        spans.append((start, start + len(members), name, len(members), totals[name]))
+        start += len(members)
+    n_chg = spans[0][3] if spans and spans[0][2] == DESIGN_PARAMETER_TYPES[0] else 0
     ink, muted, info, warn = "#1B283B", "#566173", "#245DA8", "#B35900"
     fs = dict(title=26, sub=15, note=15, panel=19, panel_sub=15, kpi=17, col=14.5, cell=14, tiny=11,
               value=15.5, value_head=13, legend=16, footer=15)
@@ -332,7 +343,7 @@ def plot_mode_comparison(
     left_in = max(longest_kpi, longest_panel) + 0.75   # headings sit in the left margin, clear of the labels
     right_in = 2.1
     panel_head_in = 0.35 + 0.30 * max(len(lines) for _, lines in panel_text) + 0.4
-    group_band_in = 0.55 if n_chg else 0.0     # group names above the column labels
+    group_band_in = 0.55 if len(spans) > 1 or n_chg else 0.0     # group names above the column labels
     col_label_in = max(longest_col + 0.3 + group_band_in, panel_head_in)
     header_in = 1.25 + 0.38 * len(notes)
     footer_in = 1.45
@@ -370,20 +381,17 @@ def plot_mode_comparison(
                 ax.text(c_idx, -0.62, model.meta[key]["name"], rotation=90, ha="center", va="bottom",
                         fontsize=fs["col"], color=ink if c_idx < n_chg else "#242A33",
                         weight="bold" if c_idx < n_chg else "normal", clip_on=False)
-            if n_chg:
+            if group_band_in:
                 # Group names with a bracket line, above the tallest column label.
                 y_line = -0.62 - (longest_col + 0.12) / cell
-                groups = [(0, n_chg, f"Changeable design choices ({n_chg})")]
-                if n_cols > n_chg:
-                    groups.append((n_chg, n_cols, f"Other inputs, set by the use case or fixed "
-                                                  f"({n_cols - n_chg} of {n_other_all} shown)"))
-                for start, stop, label in groups:
-                    ax.plot([start - 0.42, stop - 0.58], [y_line, y_line], color=ink, lw=1.6,
+                for first_col, stop, name, shown, total in spans:
+                    label = f"{name} ({shown})" if shown == total else f"{name} ({shown} of {total} shown)"
+                    ax.plot([first_col - 0.42, stop - 0.58], [y_line, y_line], color=ink, lw=1.6,
                             clip_on=False, solid_capstyle="butt")
-                    ax.text(start - 0.42, y_line - 0.1, label, ha="left", va="bottom", fontsize=fs["panel_sub"] + 1,
-                            weight="bold", color=ink, clip_on=False)
-        if 0 < n_chg < n_cols:
-            ax.axvline(n_chg - 0.5, color=ink, lw=3.2, zorder=6)   # changeable | other inputs
+                    ax.text(first_col - 0.42, y_line - 0.1, label, ha="left", va="bottom",
+                            fontsize=fs["panel_sub"] + 1, weight="bold", color=ink, clip_on=False)
+        for first_col, *_ in spans[1:]:
+            ax.axvline(first_col - 0.5, color=ink, lw=3.2, zorder=6)   # boundary between groups
         # Panel heading: left-aligned at the figure margin, just above the matrix.
         x_left = -(left_in - 0.45) / cell - 0.5
         step = 0.30 / cell                                      # one heading line, in cell units
@@ -445,9 +453,8 @@ def plot_mode_comparison(
     hidden = len(comparison.E_interactive.columns) - n_cols
     footer = "Lower is better for energy and cost per token, so red is good there."
     if hidden > 0 and min_abs_e > 0:
-        which = "Other inputs" if n_chg else "Inputs"
-        footer += (f" {which} with |e| < {min_abs_e:g} in both states are left out "
-                   f"({hidden} of {n_other_all if n_chg else hidden + n_cols}).")
+        footer += (f" Inputs outside the chiplet level with |e| < {min_abs_e:g} in both states are left out "
+                   f"({hidden} of {len(comparison.E_interactive.columns) - n_chg}).")
     fig.text(margin, 0.35 / height, footer, fontsize=fs["footer"], color=muted, va="center")
     return fig
 
@@ -457,7 +464,7 @@ def save_mode_comparison(
     directory: Path | str,
     *,
     min_abs_e: float = 0.20,
-    sort: str = "max_e",
+    sort: str = "workbook",
     shift_threshold: float = 0.50,
 ) -> Path:
     """Export mode_comparison.png, .svg, and CSV tables into `directory`."""
@@ -484,12 +491,13 @@ def save_mode_comparison(
 def main():
     folder = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description="Compare Craftwerk Interactive vs. Throughput modes.")
-    parser.add_argument("--parameters", type=Path, default=folder / "inputs" / "craftwerk_parameters_updated.xlsx")
+    parser.add_argument("--parameters", type=Path, default=folder / "inputs" / "craftwerk_parameters_updated_new.xlsx")
     parser.add_argument("--dependencies", type=Path, default=folder / "inputs" / "craftwerk_dependencies_updated.xlsx")
     parser.add_argument("--interactive-users", type=float, default=1.0)
     parser.add_argument("--throughput-users", type=float, default=100.0)
     parser.add_argument("--min-abs-e", type=float, default=0.20, help="Hide inputs with max |e| below this threshold (0 = show all).")
-    parser.add_argument("--sort", choices=["max_e", "workbook"], default="max_e")
+    parser.add_argument("--sort", choices=["workbook", "max_e"], default="workbook",
+                        help="workbook: fixed column order (default); max_e: rank by |e| (order follows the values).")
     parser.add_argument("--shift-threshold", type=float, default=0.50, help="Highlight cells with |e_thr - e_int| >= threshold.")
     parser.add_argument("--output", type=Path, default=folder / "outputs")
     args = parser.parse_args()

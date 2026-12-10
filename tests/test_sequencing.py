@@ -104,8 +104,8 @@ def test_plots_use_the_sequence_without_mutating_the_model():
 
 
 def test_combined_workbook_sequence_before_evaluation():
-    parameters = ROOT / "inputs" / "craftwerk_parameters_named.xlsx"
-    dependencies = ROOT / "inputs" / "craftwerk_dependencies_named.xlsx"
+    parameters = ROOT / "inputs" / "craftwerk_parameters_updated_new.xlsx"
+    dependencies = ROOT / "inputs" / "craftwerk_dependencies_updated.xlsx"
     if not parameters.exists() or not dependencies.exists():
         pytest.skip("Combined inventory is not included in this checkout.")
     model = DSMModel.from_excel(parameters, dependencies)

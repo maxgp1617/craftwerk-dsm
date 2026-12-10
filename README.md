@@ -13,9 +13,11 @@ clustering example and the three-tab HTML explorer. Results go to `outputs/`.
 2. Run `%pip install -r requirements.txt` once if needed, then restart the kernel.
 3. Check the two paths in the setup cell and choose **Run → Run All Cells**.
 
-Both notebook and terminal default to the workbooks in `inputs/`:
-`craftwerk_parameters_named.xlsx` and `craftwerk_dependencies_named.xlsx` (the v3
-model, updated 2026-12-09 with the frequency-voltage model and interconnect cost). This
+The notebook, `run_model.py`, `compare_modes.py` and the tests all read the same two
+workbooks in `inputs/`: `craftwerk_parameters_updated_new.xlsx` and
+`craftwerk_dependencies_updated.xlsx` (the v3 model, updated 2026-12-09 with the
+frequency-voltage model and interconnect cost; the parameter workbook got the
+`design_parameter_type` column on 2026-12-10). Edit only these two files. This
 inventory has 136 valid IDs and 208 dependencies. They follow the naming convention in the
 workbook's **ID naming guide** sheet: `GROUP_description`, with a three-letter group
 for the component (EXT outside the stack, LOG logic die, CMP compute block, SRM SRAM
@@ -313,13 +315,18 @@ temperature. Quote rerun numbers, not estimates.
 `python compare_modes.py` evaluates the model twice, with only the requested users changed
 (default 1 and 100), and draws the total sensitivity of every KPI to every design input in both
 states (`outputs/mode_comparison.png`, CSVs `mode_comparison_*.csv`).
-The columns are split by the tag that starts each input's note in the parameter workbook:
-`[C]` changeable design choice (the engineer decides), `[S]` use case (set by what the user
-wants), `[F]` fixed (technology value or boundary condition). The 12 `[C]` inputs come first,
-in bold, and are always shown; all other inputs follow after the thick line and are shown when
-|e| ≥ 0.2 in either state (`--min-abs-e 0` shows all). `mode_comparison_sensitivities.csv`
-lists every input with its class. Untagged inputs count as "other"; a workbook without tags
-gives one group.
+The columns are grouped by the last column of the parameter workbook,
+`design_parameter_type`, in this order, with a thick line between the groups:
+
+1. **Chiplet level design parameters** (12): the engineer's own choices; in bold and always shown.
+2. **Higher level design parameters** (18): workload, users and system around the chiplet.
+3. **External effects** (40): technology values and boundary conditions.
+
+Groups 2 and 3 show the inputs with |e| ≥ 0.2 in either state (`--min-abs-e 0` shows all).
+Within a group the columns keep workbook order, so they stay in the same place when input
+values change; only the cell values change (`--sort max_e` ranks them by |e| instead).
+`mode_comparison_sensitivities.csv` lists every input in the same order, with its
+`design_parameter_type`. A blank or unknown type goes to a last group, "Not classified".
 
 ## Folded input rows
 

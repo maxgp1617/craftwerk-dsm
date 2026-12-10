@@ -1,3 +1,24 @@
+# Validation — 10 December 2026 (design parameter types, fixed column order)
+
+- Parameter workbook replaced by `inputs/craftwerk_parameters_updated_new.xlsx`: the only
+  difference with `craftwerk_parameters_updated.xlsx` is the last column, now
+  `design_parameter_type` (12 chiplet level, 18 higher level, 40 external effects; the
+  old, unused `effect_level` values are gone). Values, equations and dependencies are
+  unchanged; the old file is removed (in git history). The 12 chiplet level inputs are the
+  same 12 that the `[C]` note tags marked; the code no longer reads the note tags.
+- KPI DSM (`compare_modes.py`): columns in fixed group order (chiplet level, higher level,
+  external), workbook order inside each group. Before, columns were ranked by |e| and
+  reshuffled when inputs changed (e.g. `MEM_layers` 8 or users 4/50 moved clock frequency
+  and supply voltage). `tests/test_compare_modes.py` checks that the order is identical for
+  four different input states.
+
+# Validation — 10 December 2026 (one workbook pair)
+
+- Notebook, `run_model.py`, `compare_modes.py` and tests now all use
+  `inputs/craftwerk_*_updated.xlsx` (Sebert's update of 9 December: 136 parameters,
+  208 dependencies, one loop of 17, every value and e-value calculated). The
+  `craftwerk_*_named.xlsx` copies were byte-identical and are removed (in git history).
+
 # Validation — 8 December 2026 (named workbooks)
 
 - Notebook, `run_model.py` and tests now use `inputs/craftwerk_*_named.xlsx` (v3

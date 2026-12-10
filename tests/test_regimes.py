@@ -13,8 +13,8 @@ from compare_modes import evaluate_state  # noqa: E402
 from dsm_model import DSMModel  # noqa: E402
 from regimes import BANDWIDTH_BOUND, COMPUTE_BOUND, describe_regime, operating_regime, regime_table  # noqa: E402
 
-MODEL = DSMModel.from_excel(ROOT / "inputs" / "craftwerk_parameters_named.xlsx",
-                            ROOT / "inputs" / "craftwerk_dependencies_named.xlsx")
+MODEL = DSMModel.from_excel(ROOT / "inputs" / "craftwerk_parameters_updated_new.xlsx",
+                            ROOT / "inputs" / "craftwerk_dependencies_updated.xlsx")
 
 
 def _regime(users):
