@@ -484,8 +484,8 @@ def save_mode_comparison(
 def main():
     folder = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description="Compare Craftwerk Interactive vs. Throughput modes.")
-    parser.add_argument("--parameters", type=Path, default=folder / "inputs" / "craftwerk_parameters_named.xlsx")
-    parser.add_argument("--dependencies", type=Path, default=folder / "inputs" / "craftwerk_dependencies_named.xlsx")
+    parser.add_argument("--parameters", type=Path, default=folder / "inputs" / "craftwerk_parameters_updated.xlsx")
+    parser.add_argument("--dependencies", type=Path, default=folder / "inputs" / "craftwerk_dependencies_updated.xlsx")
     parser.add_argument("--interactive-users", type=float, default=1.0)
     parser.add_argument("--throughput-users", type=float, default=100.0)
     parser.add_argument("--min-abs-e", type=float, default=0.20, help="Hide inputs with max |e| below this threshold (0 = show all).")
