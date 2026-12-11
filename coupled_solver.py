@@ -5,7 +5,7 @@ Why this is needed
     everything that only uses known values. A feedback loop breaks that, e.g.
 
         STK_power -> MEM_temp_max -> MEM_refresh_share -> MIF_bw_eff -> MIF_time_read
-                  -> STK_time_token -> STK_interactivity -> CMP_power -> STK_power
+                  -> STK_time_memory -> STK_time_token -> STK_interactivity -> CMP_power -> STK_power
 
     Chip power sets the temperature, the temperature sets DRAM refresh, refresh
     sets bandwidth and speed, and speed sets power again. Every parameter in the

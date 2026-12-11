@@ -113,7 +113,8 @@ def _bottleneck_note(result: ModelResult) -> str:
 
     Not the same as memory CAPACITY (how many users fit, KPI STK_users); see regimes.py.
     """
-    t_mem = result.values.get("MIF_time_read")
+    from regimes import memory_time_id
+    t_mem = result.values.get(memory_time_id(result.model))
     t_comp = result.values.get("CMP_time_step")
     if t_mem is None or t_comp is None:
         return ""

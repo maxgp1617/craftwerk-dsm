@@ -1,6 +1,6 @@
 id;name;unit;value
 STK_interactivity;Interactivity;1/s;809.6150807162736
 STK_throughput;Throughput;1/s;15899.046151850116
-STK_energy_token;Energy/token;J;0.013545680582169085
-STK_cost_token;Cost/token;Euros/token;2.289562515841422e-09
+STK_energy_token;Energy/token;J;0.014895380820410628
+STK_cost_token;Cost/token;Euros/token;2.384858524246897e-09
 STK_users;Users that fit;-;19.63778409090909

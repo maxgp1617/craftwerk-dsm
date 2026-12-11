@@ -1,11 +1,11 @@
 item;value
 users;19.63778409090909
 whole_users;19
-time_memory_read;0.0004568203685841811
+time_memory_read;0.0004496934007001676
 time_compute;0.0011648975719105114
 bottleneck;compute-bound
-bottleneck_ratio;2.5500123287428424
-crossover_users;6.188249079033955
-capacity_levers;lower Model layers per stack (e -3.49), raise Logic die area (e +3.49), raise Memory areal storage density per layer (e +3.49)
+bottleneck_ratio;2.5904262106065574
+crossover_users;6.052901162186188
+capacity_levers;lower Model layers per stack (e -3.49), raise Reference logic die area (e +3.49), raise Memory areal storage density per layer (e +3.49)
 pace_levers;lower Model layers per stack (e +1.00), raise Compute tiles per chiplet (e -1.00), raise Native MAC units per compute tile (e -1.00)
-summary;"Memory capacity: 19.6 users fit (19 whole users); every user that fits is served. To fit more: lower Model layers per stack (e -3.49), raise Logic die area (e +3.49), raise Memory areal storage density per layer (e +3.49). | Step time: memory read 457 µs, compute 1,165 µs, so compute-bound (compute takes 2.6× longer). To shorten it (users fixed): lower Model layers per stack (e +1.00), raise Compute tiles per chiplet (e -1.00), raise Native MAC units per compute tile (e -1.00). | Memory read and compute take equally long at about 6.2 users: up to there more users raise throughput almost one-for-one, above it throughput levels off and interactivity falls."
+summary;"Memory capacity: 19.6 users fit (19 whole users); every user that fits is served. To fit more: lower Model layers per stack (e -3.49), raise Reference logic die area (e +3.49), raise Memory areal storage density per layer (e +3.49). | Step time: memory read 450 µs, compute 1,165 µs, so compute-bound (compute takes 2.6× longer). To shorten it (users fixed): lower Model layers per stack (e +1.00), raise Compute tiles per chiplet (e -1.00), raise Native MAC units per compute tile (e -1.00). | Memory read and compute take equally long at about 6.1 users: up to there more users raise throughput almost one-for-one, above it throughput levels off and interactivity falls."

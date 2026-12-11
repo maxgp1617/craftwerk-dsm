@@ -1,2 +1,2 @@
 ;block;example_cycle
-0;110;LOG_power -> LOG_temp -> LOG_power_leak -> LOG_power_leak_total -> LOG_power
+0;116;LOG_power -> LOG_temp -> LOG_power_leak -> LOG_power_leak_total -> LOG_power

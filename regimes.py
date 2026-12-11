@@ -8,12 +8,14 @@ Two different things are both called "memory-bound" in practice; this module kee
    separate "users requested" input; the number of users is a hard limit set by the design.
 
 2. Time per decode step (what sets the pace). Each step reads the weights and KV caches
-   from memory (MIF_time_read, set by memory BANDWIDTH) and does the arithmetic
-   (CMP_time_step, set by COMPUTE). The longer one sets the step time:
-   "memory-bandwidth-bound" or "compute-bound".
+   from memory (STK_time_memory = DRAM read MIF_time_read + SRAM read SRM_time_read, set by
+   memory BANDWIDTH) and does the arithmetic (CMP_time_step, set by COMPUTE). The longer one
+   sets the step time: "memory-bandwidth-bound" or "compute-bound". Workbooks without the
+   SRAM extension have no STK_time_memory; then MIF_time_read is used.
 
 3. Crossover user count U*: memory read time grows slowly with users (only the KV caches
-   grow), compute time grows in proportion to users. Up to U* users, more users raise
+   grow, each user adds MEM_bytes_kv_user / MIF_bw_eff), compute time grows in proportion
+   to users. Up to U* users, more users raise
    throughput almost one-for-one at nearly the same interactivity; above U* throughput
    levels off and interactivity falls roughly as 1/U. If more users fit than U*, extra
    memory capacity no longer buys throughput. U* is a linear estimate at the current state.
@@ -25,8 +27,22 @@ from __future__ import annotations
 
 import math
 
-IDS = dict(users="STK_users", t_mem="MIF_time_read", t_comp="CMP_time_step",
-           bytes_weights="MEM_bytes_weights", bandwidth="MIF_bw_eff")
+IDS = dict(users="STK_users", t_mem="STK_time_memory", t_comp="CMP_time_step",
+           kv_user="MEM_bytes_kv_user", bandwidth="MIF_bw_eff")
+T_MEM_FALLBACK = "MIF_time_read"   # DRAM read time; the memory time before the SRAM extension
+
+
+def _ids(model):
+    """IDS for this model: falls back to MIF_time_read when there is no STK_time_memory."""
+    ids = dict(IDS)
+    if ids["t_mem"] not in model.meta and T_MEM_FALLBACK in model.meta:
+        ids["t_mem"] = T_MEM_FALLBACK
+    return ids
+
+
+def memory_time_id(model):
+    """ID of the memory time per decode step that enters the bottleneck."""
+    return _ids(model)["t_mem"]
 BANDWIDTH_BOUND, COMPUTE_BOUND = "memory-bandwidth-bound", "compute-bound"
 
 
@@ -62,27 +78,28 @@ def _levers(result, target, count=3, fixed_users=False):
 def operating_regime(result, with_levers=True):
     """Users that fit, time bottleneck and crossover user count at this state, or None."""
     model = result.model
-    if any(key not in model.meta for key in IDS.values()):
+    ids = _ids(model)
+    if any(key not in model.meta for key in ids.values()):
         return None
-    v = {name: _value(result, key) for name, key in IDS.items()}
+    v = {name: _value(result, key) for name, key in ids.items()}
     if any(v[name] is None for name in ("users", "t_mem", "t_comp")):
         return None
     bottleneck = BANDWIDTH_BOUND if v["t_mem"] >= v["t_comp"] else COMPUTE_BOUND
     slow, fast = max(v["t_mem"], v["t_comp"]), min(v["t_mem"], v["t_comp"])
     knee = None
-    if v["bytes_weights"] is not None and v["bandwidth"] and v["users"] > 0:
-        fixed_read = v["bytes_weights"] / v["bandwidth"]          # weight read time, the same for any user count
-        read_per_user = (v["t_mem"] - fixed_read) / v["users"]   # KV-cache read time per user
+    if v["kv_user"] is not None and v["bandwidth"] and v["users"] > 0:
+        read_per_user = v["kv_user"] / v["bandwidth"]               # KV-cache read time per user (DRAM)
+        fixed_read = v["t_mem"] - v["users"] * read_per_user      # weights from DRAM + SRAM, the same for any user count
         compute_per_user = v["t_comp"] / v["users"]
-        if compute_per_user > read_per_user > -math.inf and fixed_read > 0:
+        if compute_per_user > read_per_user and fixed_read > 0:
             knee = fixed_read / (compute_per_user - read_per_user)
     regime = dict(users=v["users"], whole_users=math.floor(v["users"] + 1e-9),
                   time_memory_read=v["t_mem"], time_compute=v["t_comp"], bottleneck=bottleneck,
                   bottleneck_ratio=slow / fast if fast > 0 else math.inf, crossover_users=knee,
                   capacity_levers=[], pace_levers=[])
     if with_levers:
-        regime["capacity_levers"] = _levers(result, IDS["users"])
-        regime["pace_levers"] = _levers(result, IDS["t_mem"] if bottleneck == BANDWIDTH_BOUND else IDS["t_comp"],
+        regime["capacity_levers"] = _levers(result, ids["users"])
+        regime["pace_levers"] = _levers(result, ids["t_mem"] if bottleneck == BANDWIDTH_BOUND else ids["t_comp"],
                                         fixed_users=True)
     return regime
 

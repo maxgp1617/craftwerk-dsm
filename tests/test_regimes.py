@@ -34,7 +34,9 @@ def test_users_are_what_fits_in_memory():
     assert v["STK_users"] == pytest.approx((v["MEM_capacity"] - v["MEM_bytes_weights"]) / kv_user)
     assert regime["users"] == pytest.approx(v["STK_users"]) and regime["whole_users"] == math.floor(regime["users"])
     assert v["STK_throughput"] == pytest.approx(v["STK_users"] * v["STK_interactivity"])
-    assert v["MEM_bytes_read_step"] == pytest.approx(v["MEM_bytes_weights"] + v["STK_users"] * kv_user)
+    # weights kept in SRAM are not read from DRAM again (SRAM extension, 11 Dec 2026)
+    assert v["MEM_bytes_read_step"] == pytest.approx(v["MEM_bytes_weights"] - v["SRM_bytes_resident"]
+                                                     + v["STK_users"] * kv_user)
     # capacity levers: what lets more users fit (total sensitivity of STK_users)
     assert regime["capacity_levers"] and all(abs(item["e"]) > 0 for item in regime["capacity_levers"])
     assert not any(kind == "warning" for kind, _ in describe_regime(regime))
@@ -43,7 +45,8 @@ def test_users_are_what_fits_in_memory():
 def test_bottleneck_follows_the_longer_step_time_and_the_crossover():
     for overrides in ({}, {"MEM_layers": 3}, {"MEM_layers": 5}):
         result, regime = _regime(overrides)
-        t_mem, t_comp = result.values["MIF_time_read"], result.values["CMP_time_step"]
+        t_mem, t_comp = result.values["STK_time_memory"], result.values["CMP_time_step"]
+        assert regime["time_memory_read"] == pytest.approx(t_mem)       # DRAM + SRAM, not DRAM alone
         assert regime["bottleneck"] == (BANDWIDTH_BOUND if t_mem >= t_comp else COMPUTE_BOUND)
         assert regime["bottleneck_ratio"] >= 1.0
         # more users fit than the crossover <=> compute sets the pace

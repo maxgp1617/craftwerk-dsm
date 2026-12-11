@@ -21,7 +21,7 @@ def test_steps_change_only_chiplet_level_inputs():
         assert all(key in CHIPLET for step in steps for key in step)
     assert design_after(MODEL, "interactive", 2) == {"MEM_layers": 3.0, "MIF_rate_conn": 1.25e9}
     t2 = design_after(MODEL, "throughput", 2)
-    assert t2["CMP_tiles"] == 512.0 and t2["CMP_macs_tile"] == 1536.0 and abs(t2["LOG_area"] - 6.6e-4) < 1e-12
+    assert t2["CMP_tiles"] == 512.0 and t2["CMP_macs_tile"] == 1408.0 and abs(t2["LOG_area"] - 6.6e-4) < 1e-12
 
 
 def test_each_step_follows_the_dsm_and_moves_the_bottleneck_within_limits():
@@ -33,8 +33,9 @@ def test_each_step_follows_the_dsm_and_moves_the_bottleneck_within_limits():
     for i, (comp, (b_int, b_thr)) in enumerate(zip(its, expected)):
         assert bottleneck(comp.interactive) == b_int and bottleneck(comp.throughput) == b_thr
         assert exceeded(comp.interactive) == []
-        # throughput step 1 (compute x3) breaks the 50 % tile-area limit; step 2 (larger die) fixes it
-        assert exceeded(comp.throughput) == (["CMP_util_area"] if i == 1 else [])
+        # no step breaks a limit; throughput step 1 (compute x2.75) stays just inside the 50 % tile area
+        assert exceeded(comp.throughput) == []
+    assert 0.48 < its[1].throughput.values["CMP_util_area"] <= 0.5
 
     # Step 1 is read from the workbook KPI DSM
     E0 = its[0].E_interactive
@@ -52,7 +53,7 @@ def test_each_step_follows_the_dsm_and_moves_the_bottleneck_within_limits():
     i2, t2 = its[2].interactive.values, its[2].throughput.values
     assert i2["STK_interactivity"] > 6 * w["STK_interactivity"]
     assert abs(i2["STK_throughput"] / w["STK_throughput"] - 1) < 0.02          # same total throughput
-    assert t2["STK_throughput"] > 2.7 * w["STK_throughput"]
+    assert t2["STK_throughput"] > 2.5 * w["STK_throughput"]
     assert t2["STK_cost_token"] < 0.6 * w["STK_cost_token"] and t2["STK_energy_token"] < w["STK_energy_token"]
     assert round(i2["STK_users"], 2) == 3.16 and round(t2["STK_users"], 1) == 26.5
 

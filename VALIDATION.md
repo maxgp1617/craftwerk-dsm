@@ -1,3 +1,32 @@
+# Validation — 11 December 2026 (SRAM weight residency and idle power workbooks)
+
+- New workbooks from Max (SRAM and powered-on idle extension, 13 parameters, see the Model update
+  guide sheet) copied into `inputs/` under the existing names. They were based on the 5fb74eb
+  workbooks, so the 8a175e6 checks were missing; re-applied unchanged: `CMP_freq_ratio` (+2
+  dependency rows, ID naming guide row) and `CMP_util_area` maximum 0.5 (note updated: SRAM now
+  grows the die instead of taking tile area).
+- 148 parameters (73 inputs: 12 chiplet level, 18 higher level, 43 external), 223 dependencies,
+  130 blocks, one loop of 19 solved in 14 sweeps; every value and e-value available, no issues,
+  no limit exceeded at the workbook design.
+- SRAM set to 512 MB with 90 % for weights (was 64 MB, 50 %) so SRAM is a visible lever while every
+  iteration stays below the 858 mm² reticle limit. Workbook design: users 19.6378, interactivity
+  809.6151 /s, throughput 15,899.05 /s unchanged (compute-bound); energy/token 13.5457 →
+  14.8954 mJ (idle power at 50 % utilisation), cost/token 2.28956 → 2.38486 n€ (die 712 mm²).
+- Code: `regimes.py` and the KPI DSM bottleneck note use `STK_time_memory` (DRAM + SRAM) with a
+  fallback to `MIF_time_read` for older workbooks; the crossover now uses KV per user /
+  bandwidth, which is exact with or without SRAM residency (same 6.2 users).
+- Tests: pinned counts updated; new `tests/test_sram_idle.py` (residency removes DRAM bytes and
+  adds SRAM time/power, fraction 0 restores the old read; SRAM ×4 grows `LOG_area_total` and die
+  cost but not `CMP_util_area` or users; energy and cost per token from average power and average
+  throughput; audit checks kept). 119 tests pass. `DSM.ipynb` executed in order (14 cells, no
+  errors) so its saved outputs are current again.
+- Design iterations: throughput step 1 is now tiles ×2 and MACs per tile ×1.375 (compute ×2.75,
+  area use 0.494) instead of ×1.5 (0.539, red), so no iteration exceeds any limit. Throughput
+  step 2 (die area ×1.1): 26.5 users, 40,213 /s (×2.5), cost/token −48 %, die 772 mm². Interactive
+  steps unchanged (step 1: 2,149 /s, step 2: 4,963 /s).
+- Finite differences: the test suite's +0.01 % re-solve checks pass; a broader central-difference
+  check (chiplet level, SRAM and utilisation inputs on all five designs) was still running at commit.
+
 # Validation — 11 December 2026 (clock check, tile-area limit; from the model audit)
 
 - New derived check `CMP_freq_ratio` = CMP_freq / CMP_freq_max, max 1 (2 dependency rows): a

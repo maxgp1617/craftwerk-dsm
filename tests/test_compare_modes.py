@@ -110,7 +110,7 @@ def test_energy_and_cost_rows_are_shown_inverted_so_blue_means_better():
 def test_groups_in_order_chiplet_level_then_higher_level_then_external():
     chiplet, higher, external = ([key for key in MODEL.design_ids if design_parameter_type(MODEL, key) == name]
                                  for name in DESIGN_PARAMETER_TYPES)
-    assert (len(chiplet), len(higher), len(external)) == (12, 17, 40)
+    assert (len(chiplet), len(higher), len(external)) == (12, 18, 43)
     strong = lambda key: abs(WORKBOOK.E_interactive[key]).max() >= 0.2
     cols = _select_columns(WORKBOOK, min_abs_e=0.2, sort="workbook")
     # chiplet level first, all of them; then the strong higher level and external inputs; workbook order
@@ -120,8 +120,8 @@ def test_groups_in_order_chiplet_level_then_higher_level_then_external():
     fig = plot_mode_comparison(WORKBOOK, min_abs_e=0.2)
     joined = " ".join(_texts(fig))
     assert "Chiplet level design parameters (12)" in joined
-    assert "Higher level design parameters (" in joined and "of 17 shown)" in joined
-    assert "External effects (" in joined and "of 40 shown)" in joined
+    assert "Higher level design parameters (" in joined and "of 18 shown)" in joined
+    assert "External effects (" in joined and "of 43 shown)" in joined
     matplotlib.pyplot.close(fig)
     table = WORKBOOK.sensitivity_table
     assert list(table.index) == chiplet + higher + external

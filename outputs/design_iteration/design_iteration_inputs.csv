@@ -5,12 +5,12 @@ interactive;1;MIF_rate_conn;Data rate per vertical connection;bit/s;500000000.0
 interactive;1;MEM_layers;Number of stacked memory layers;-;3.0
 interactive;2;MIF_rate_conn;Data rate per vertical connection;bit/s;1250000000.0
 interactive;2;MEM_layers;Number of stacked memory layers;-;3.0
-throughput;0;LOG_area;Logic die area;m^2;0.0006
+throughput;0;LOG_area;Reference logic die area;m^2;0.0006
 throughput;0;CMP_tiles;Compute tiles per chiplet;-;256.0
 throughput;0;CMP_macs_tile;Native MAC units per compute tile;-;1024.0
-throughput;1;LOG_area;Logic die area;m^2;0.0006
+throughput;1;LOG_area;Reference logic die area;m^2;0.0006
 throughput;1;CMP_tiles;Compute tiles per chiplet;-;512.0
-throughput;1;CMP_macs_tile;Native MAC units per compute tile;-;1536.0
-throughput;2;LOG_area;Logic die area;m^2;0.00066
+throughput;1;CMP_macs_tile;Native MAC units per compute tile;-;1408.0
+throughput;2;LOG_area;Reference logic die area;m^2;0.00066
 throughput;2;CMP_tiles;Compute tiles per chiplet;-;512.0
-throughput;2;CMP_macs_tile;Native MAC units per compute tile;-;1536.0
+throughput;2;CMP_macs_tile;Native MAC units per compute tile;-;1408.0

@@ -17,8 +17,9 @@ The notebook, `run_model.py`, `compare_modes.py` and the tests all read the same
 workbooks in `inputs/`: `craftwerk_parameters_updated_new.xlsx` and
 `craftwerk_dependencies_updated.xlsx` (the v3 model, updated 2026-12-09 with the
 frequency-voltage model and interconnect cost; the parameter workbook got the
-`design_parameter_type` column on 2026-12-10). Edit only these two files. This
-inventory has 135 valid IDs and 201 dependencies. They follow the naming convention in the
+`design_parameter_type` column on 2026-12-10, and the SRAM weight residency and
+powered-on idle extension on 2026-12-11, see *SRAM weights and idle power* below). Edit only
+these two files. This inventory has 148 valid IDs and 223 dependencies. They follow the naming convention in the
 workbook's **ID naming guide** sheet: `GROUP_description`, with a three-letter group
 for the component (EXT outside the stack, LOG logic die, CMP compute block, SRM SRAM
 buffers, NOC on-chip network, MIF memory connection, MEM main memory, STK chiplet
@@ -259,7 +260,9 @@ Where: `solve_coupled_block()` in `coupled_solver.py`, called from
 `ExcelDSMModel.evaluate()` in `excel_input.py`. Each loop parameter's `reason`
 column and `model_issues.csv` (code `loop_solved`) give the number of sweeps and the step size.
 
-With the named (v3) workbooks the 17-parameter loop settles in 15 full-step sweeps
+With the current workbooks the loop has 19 parameters (the SRAM read power and the combined
+memory time joined it on 2026-12-11, because SRAM read power grows with the token rate) and
+settles in 14 full-step sweeps. With the named (v3) workbooks the 17-parameter loop settled in 15 full-step sweeps
 (`MEM_temp_max` = 338.8 K, `STK_power` = 247 W, refresh loss 0.8 %); the largest
 eigenvalue of the loop's sensitivity block is about 0.52. Raising `EXT_temp_top`
 shows the thermal limit of the model: a steady state exists up to about 415 K;
@@ -306,8 +309,8 @@ would equal the model weight count, so it was removed.)
 (DSM figure header, explorer, `run_model.py`, `operating_regime.csv`, KPI DSM):
 
 - **Memory capacity**: how many users fit, with the inputs that let more fit.
-- **Time per decode step**: memory read time (`MIF_time_read`, bandwidth) against compute
-  time (`CMP_time_step`). The longer one sets the pace: **memory-bandwidth-bound** or
+- **Time per decode step**: memory read time (`STK_time_memory` = DRAM read `MIF_time_read`
+  + SRAM read `SRM_time_read`, bandwidth) against compute time (`CMP_time_step`). The longer one sets the pace: **memory-bandwidth-bound** or
   **compute-bound**, with the inputs that shorten it at a fixed user count.
 - **Crossover user count**: memory read and compute take equally long at about U* users
   (linear estimate at the current state). Up to U* more users raise throughput almost
@@ -333,8 +336,8 @@ The columns are grouped by the last column of the parameter workbook,
 `design_parameter_type`, in this order, with a thick line between the groups:
 
 1. **Chiplet level design parameters** (12): the engineer's own choices; in bold and always shown.
-2. **Higher level design parameters** (17): workload and system around the chiplet.
-3. **External effects** (40): technology values and boundary conditions.
+2. **Higher level design parameters** (18): workload and system around the chiplet.
+3. **External effects** (43): technology values and boundary conditions.
 
 Groups 2 and 3 show the inputs with |e| ≥ 0.2 in either design (`--min-abs-e 0` shows all).
 Within a group the columns keep workbook order, so they stay in the same place when input
@@ -351,20 +354,21 @@ large enough to move the bottleneck, and reruns the full model (all limits check
 
 | Design | Step | Read from the DSM | Change | Result (vs. workbook) |
 |---|---|---|---|---|
-| Interactive | 1 | workbook: interactivity e = −3.30 on memory layers (each user that fits slows the others) | memory layers 4 → 3 | 3.2 users fit, interactivity 2,099 /s (×2.6), throughput −58 %; now memory-bandwidth-bound |
-| Interactive | 2 | iteration 1: interactivity e = +0.97 on data rate, no effect on users, cost/token e = −0.69 | data rate per connection ×2.5 | interactivity 4,963 /s (×6.1) at the same throughput (15,686 /s, −1 %); cost/token +24 %, energy/token ×2.8; compute-bound |
-| Throughput | 1 | workbook: throughput e = +0.95 on tiles and MACs, cost/token e = −0.78 | tiles 256 → 512, MACs per tile 1,024 → 1,536 | throughput 37,500 /s (×2.4), cost/token −47 %; now memory-bandwidth-bound, but the tiles take 54 % of the non-SRAM logic area (limit 50 %, red row) |
-| Throughput | 2 | iteration 1: throughput e = +3.07 on die area (more users fit); a larger die also relieves the area limit | die area ×1.1 (600 → 660 mm²) | 26.5 users fit, throughput 43,346 /s (×2.7), cost/token −50 %, energy/token −14 %, interactivity 1,637 /s, area use 0.49; compute-bound |
+| Interactive | 1 | workbook: interactivity e = −3.30 on memory layers (each user that fits slows the others) | memory layers 4 → 3 | 3.2 users fit, interactivity 2,149 /s (×2.65), throughput −57 %; now memory-bandwidth-bound |
+| Interactive | 2 | iteration 1: interactivity e = +0.96 on data rate, no effect on users, cost/token e = −0.69 | data rate per connection ×2.5 | interactivity 4,963 /s (×6.1) at the same throughput (15,686 /s, −1 %); cost/token +23 %, energy/token ×2.6; compute-bound |
+| Throughput | 1 | workbook: throughput e = +0.95 on tiles and MACs, cost/token e = −0.79 | tiles 256 → 512, MACs per tile 1,024 → 1,408 (compute ×2.75) | throughput 38,019 /s (×2.4), cost/token −48 %; now memory-bandwidth-bound; tiles take 49 % of the non-SRAM logic area, just inside the 50 % limit (×3 compute would break it) |
+| Throughput | 2 | iteration 1: throughput e = +3.04 on die area (more users fit) | die area ×1.1 (reference 600 → 660 mm², physical die 712 → 772 mm²) | 26.5 users fit, throughput 40,213 /s (×2.5), cost/token −48 %, energy/token −18 %, interactivity 1,518 /s, area use 0.45; compute-bound |
 
-Only throughput step 1 breaks a limit (tile area), and step 2 fixes it: more compute is not free,
-it needs die area. The linear DSM estimate is right while the bottleneck stays (×2.58 predicted,
-×2.59 found for one layer fewer) and overshoots when a step reaches the crossover (×2.83 vs ×2.36
-for compute, ×1.34 vs ×1.16 for the larger die): sensitivities are local, so the DSM is evaluated
-again after every step. The interactive design keeps only about 0.8 GB of memory free after the
-weights, so its user count is very sensitive (users e = +16 on die area): a few % less capacity
-and fewer than 1 user fits. Outputs in `outputs/design_iteration/`: `kpi_dsm_iteration_0/1/2.png`
-with the same columns, `design_iteration_inputs.csv`, `design_iteration_kpis.csv` and
-`design_iteration_delta_e.csv` (every cell per step, signs as in the figures, sorted by |Δe|).
+No step breaks a limit. The step sizes are chosen for that: compute is raised only as far as the
+tile-area limit allows, and the die stays below the 858 mm² reticle limit. The linear DSM estimate
+is right while the bottleneck stays (×2.59 predicted, ×2.65 found for one layer fewer) and
+overshoots when a step reaches the crossover (×2.61 vs ×2.39 for compute, ×1.34 vs ×1.06 for the
+larger die): sensitivities are local, so the DSM is evaluated again after every step. The
+interactive design keeps only about 0.8 GB of memory free after the weights, so its user count is
+very sensitive (users e = +16 on die area): a few % less capacity and fewer than 1 user fits.
+Outputs in `outputs/design_iteration/`: `kpi_dsm_iteration_0/1/2.png` with the same columns,
+`design_iteration_inputs.csv`, `design_iteration_kpis.csv` and `design_iteration_delta_e.csv`
+(every cell per step, signs as in the figures, sorted by |Δe|).
 
 Checks added on 11 December 2026 (red row when exceeded, with a limit traceback):
 
@@ -376,12 +380,45 @@ Checks added on 11 December 2026 (red row when exceeded, with a limit traceback)
   mm² for tiles alone and 1.2–1.4 for whole GPU dies, so tiles fill roughly 30–70 % of a die. This
   is an assumption to confirm with Euclyd. More tiles now cost die area.
 
+## SRAM weights and idle power (workbook extension, 11 December 2026)
+
+The workbooks of 11 December add two things (details in the workbook's **Model update guide**):
+
+- **SRAM keeps part of the weights.** `SRM_bytes_resident` = Min(`SRM_fraction_weights` ×
+  `SRM_capacity`, `MEM_bytes_weights`) is read from SRAM every decode step instead of DRAM, so
+  `MEM_bytes_read_step` = weights − resident + users × KV. SRAM read time
+  (`SRM_time_read` = resident / `SRM_bw`) is added to the DRAM read time (`STK_time_memory`,
+  serial and so conservative) and SRAM read power (`SRM_power_dynamic`, 0.1 pJ/bit) to the logic
+  power. DRAM keeps the full backing copy, so SRAM does not add users.
+- **SRAM grows the die.** `LOG_area` is now the reference die area; the non-SRAM area
+  `LOG_area_active` = `LOG_area` − `SRM_area_ref` (16 mm², fixed) and the physical die
+  `LOG_area_total` = `LOG_area_active` + `SRM_area` (maximum 858 mm²) sets die cost, dies per
+  wafer and current density. More SRAM makes a bigger, dearer die; it no longer takes area from
+  the compute tiles (`CMP_util_area` is unchanged by SRAM). The DRAM footprint and the thermal
+  path stay on `MEM_area` = `LOG_area`.
+- **Idle power counts in energy and cost per token.** For the share 1 − `EXT_util_system` of the
+  time the stack is on but not serving (`STK_power_idle` = leakage + DRAM refresh).
+  `STK_energy_token` = `EXT_power_facility_avg` / `STK_throughput_avg` and `STK_cost_token` uses
+  the same average throughput and average electricity. Interactivity and throughput keep their
+  active meaning. At `EXT_util_system` = 1 energy/token is the old active value.
+
+SRAM size (set 11 December 2026): 512 MB per logic die, 90 % of it holding weights (461 MB of
+the 12.8 GB). This is the largest round size at which every design iteration stays below the
+858 mm² reticle limit (physical die 712 mm² at the workbook design, 772 mm² after throughput
+step 2), and it is above Euclyd's example range of 32–256 MB. Effect at the workbook design: users,
+interactivity and throughput unchanged (compute-bound); energy/token 13.55 → 14.90 mJ (idle power
+counted, SRAM saves a little DRAM energy), cost/token 2.290 → 2.385 n€ (+4 %, larger die). SRAM
+stays a small lever because each step reads the whole DRAM (about 18 GB): e(SRAM capacity) is
++0.02 on interactivity and throughput in the memory-bound designs, 0 in compute-bound ones,
++0.025 on cost/token and −0.004 to −0.02 on energy/token. The SRAM coefficients (90 % for
+weights, 100 TB/s, 0.1 pJ/bit) are estimates, not Craftwerk data.
+
 ## Folded input rows
 
 A design input depends on nothing, so its DSM row is empty. As agreed with the
 lecturers, the static figures (`dsm.png`, `dsm_structural.png` and the limit
-excerpts) leave these rows out: with the current workbooks the DSM shows 66 rows
-(calculated parameters and KPIs) by 135 columns (all parameters). Every input keeps
+excerpts) leave these rows out: with the current workbooks the DSM shows 75 rows
+(calculated parameters and KPIs) by 148 columns (all parameters). Every input keeps
 its column, left of the dark vertical line, so its effect on the calculated
 parameters stays visible; right of the line is the square DSM of the calculated
 parameters with the diagonal and the coupled block. An input that is still

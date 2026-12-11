@@ -78,9 +78,9 @@ def test_combined_model_compacts_only_empty_available_input_rows():
     result = DSMModel.from_excel(p, d).evaluate()
     data = build_viewer_data(result)
     folded = {node["id"] for node in data["parameters"] if node["foldable"]}
-    assert len(folded) == 69
-    assert len(data["order"]) == 135
-    assert len([edge for edge in data["dependencies"] if edge["exists"] == 1]) == 201
+    assert len(folded) == 73
+    assert len(data["order"]) == 148
+    assert len([edge for edge in data["dependencies"] if edge["exists"] == 1]) == 223
     assert not folded & {"STK_cost_token", "STK_energy_token", "STK_throughput", "STK_interactivity"}
     assert all(any(edge["source"] == key and edge["exists"] == 1 for edge in data["dependencies"]) for key in folded)
     assert len(data["summary"]["kpis"]) == 5

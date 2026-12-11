@@ -1,31 +1,31 @@
 design;iteration;id;name;unit;value;change_vs_workbook_pct
 interactive;0;STK_interactivity;Interactivity;1/s;809.6150807162736;0.0
 interactive;0;STK_throughput;Throughput;1/s;15899.046151850116;0.0
-interactive;0;STK_energy_token;Energy/token;J;0.013545680582169085;0.0
-interactive;0;STK_cost_token;Cost/token;Euros/token;2.289562515841422e-09;0.0
+interactive;0;STK_energy_token;Energy/token;J;0.014895380820410628;0.0
+interactive;0;STK_cost_token;Cost/token;Euros/token;2.384858524246897e-09;0.0
 interactive;0;STK_users;Users that fit;-;19.63778409090909;0.0
-interactive;1;STK_interactivity;Interactivity;1/s;2098.882204409629;159.2444550999136
-interactive;1;STK_throughput;Throughput;1/s;6633.541057970767;-58.27711301285301
-interactive;1;STK_energy_token;Energy/token;J;0.03977497132620103;193.63582792996746
-interactive;1;STK_cost_token;Cost/token;Euros/token;4.8210525611162114e-09;110.56653957948197
+interactive;1;STK_interactivity;Interactivity;1/s;2148.6095021209094;165.38654643389492
+interactive;1;STK_throughput;Throughput;1/s;6790.704747470197;-57.288602834327975
+interactive;1;STK_energy_token;Energy/token;J;0.042245692030213264;183.61605882761614
+interactive;1;STK_cost_token;Cost/token;Euros/token;4.93911137545942e-09;107.10290884106506
 interactive;1;STK_users;Users that fit;-;3.16051136363636;-83.90596745027126
 interactive;2;STK_interactivity;Interactivity;1/s;4963.120726186781;513.0222675442093
 interactive;2;STK_throughput;Throughput;1/s;15685.999454212466;-1.339996724349768
-interactive;2;STK_energy_token;Energy/token;J;0.038057410514617744;180.9560603748089
-interactive;2;STK_cost_token;Cost/token;Euros/token;2.843604974379052e-09;24.198616753385195
+interactive;2;STK_energy_token;Energy/token;J;0.03885094561578862;160.82546048471954
+interactive;2;STK_cost_token;Cost/token;Euros/token;2.9243435386065745e-09;22.621258614493243
 interactive;2;STK_users;Users that fit;-;3.16051136363636;-83.90596745027126
 throughput;0;STK_interactivity;Interactivity;1/s;809.6150807162736;0.0
 throughput;0;STK_throughput;Throughput;1/s;15899.046151850116;0.0
-throughput;0;STK_energy_token;Energy/token;J;0.013545680582169085;0.0
-throughput;0;STK_cost_token;Cost/token;Euros/token;2.289562515841422e-09;0.0
+throughput;0;STK_energy_token;Energy/token;J;0.014895380820410628;0.0
+throughput;0;STK_cost_token;Cost/token;Euros/token;2.384858524246897e-09;0.0
 throughput;0;STK_users;Users that fit;-;19.63778409090909;0.0
-throughput;1;STK_interactivity;Interactivity;1/s;1909.5976882425957;135.86488613245172
-throughput;1;STK_throughput;Throughput;1/s;37500.267102207225;135.86488613245172
-throughput;1;STK_energy_token;Energy/token;J;0.012838502488774233;-5.220690751602019
-throughput;1;STK_cost_token;Cost/token;Euros/token;1.2069901506051002e-09;-47.28293539687309
+throughput;1;STK_interactivity;Interactivity;1/s;1936.0095850902537;139.1271644023045
+throughput;1;STK_throughput;Throughput;1/s;38018.93822993289;139.1271644023045
+throughput;1;STK_energy_token;Energy/token;J;0.013417495625210399;-9.921768453043732
+throughput;1;STK_cost_token;Cost/token;Euros/token;1.2366929321910228e-09;-48.14397082185191
 throughput;1;STK_users;Users that fit;-;19.63778409090909;0.0
-throughput;2;STK_interactivity;Interactivity;1/s;1636.6555914085739;102.15231044864063
-throughput;2;STK_throughput;Throughput;1/s;43345.800428711445;172.6314523193421
-throughput;2;STK_energy_token;Energy/token;J;0.011593324527735998;-14.41312632901649
-throughput;2;STK_cost_token;Cost/token;Euros/token;1.1362707562516744e-09;-50.371708639102565
+throughput;2;STK_interactivity;Interactivity;1/s;1518.3512713442542;87.53989488448701
+throughput;2;STK_throughput;Throughput;1/s;40212.584452007985;152.92450923119424
+throughput;2;STK_energy_token;Energy/token;J;0.012258131842781751;-17.705146376755575
+throughput;2;STK_cost_token;Cost/token;Euros/token;1.2377628779062403e-09;-48.09910670499386
 throughput;2;STK_users;Users that fit;-;26.484375;34.86437613019893
