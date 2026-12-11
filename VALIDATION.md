@@ -1,3 +1,22 @@
+# Validation — 11 December 2026 (users = users that fit; design iterations)
+
+- Both workbooks edited in place: `EXT_users_req`, `EXT_users`, `MEM_users_max` and
+  `STK_model_coverage` removed; new `MEM_bytes_kv_user` (KV cache per user) and KPI
+  `STK_users` (users that fit, minimum 1); seven equations now use `STK_users`. Dependency
+  sheet rewritten to match the equations (199 rows, none inferred, none inconsistent); ID
+  naming guide, model update guides and the dependency guide example updated. 134 parameters,
+  69 inputs, one loop of 17 solved in 14 sweeps, every value and e-value calculated.
+- The workbook design gives exactly the former 100-users-requested state (19.6 users,
+  interactivity 809.6 /s, throughput 15,899 /s, energy 13.55 mJ, cost 2.29 n€ per token).
+- Model coverage removed because with users = users that fit it reduces algebraically to the
+  model weight count (EXT_weights), whatever the design.
+- KPI DSM (`compare_modes.py`): one panel for one design, two for an interactive and a
+  throughput design; energy and cost drawn as tokens per joule / per euro (e sign flipped) so
+  blue = better in every row. Finite-difference check (+0.01 %) of the total e on four inputs
+  in both a bandwidth-bound and a compute-bound design (`tests/test_compare_modes.py`).
+- `design_iteration.py`: two DSM-guided steps per design, all limits respected, results and
+  DSM reasons in the README; `tests/test_design_iteration.py` checks every claim.
+
 # Validation — 10 December 2026 (design parameter types, fixed column order)
 
 - Parameter workbook replaced by `inputs/craftwerk_parameters_updated_new.xlsx`: the only

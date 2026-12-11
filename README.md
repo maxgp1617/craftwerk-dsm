@@ -18,7 +18,7 @@ workbooks in `inputs/`: `craftwerk_parameters_updated_new.xlsx` and
 `craftwerk_dependencies_updated.xlsx` (the v3 model, updated 2026-12-09 with the
 frequency-voltage model and interconnect cost; the parameter workbook got the
 `design_parameter_type` column on 2026-12-10). Edit only these two files. This
-inventory has 136 valid IDs and 208 dependencies. They follow the naming convention in the
+inventory has 134 valid IDs and 199 dependencies. They follow the naming convention in the
 workbook's **ID naming guide** sheet: `GROUP_description`, with a three-letter group
 for the component (EXT outside the stack, LOG logic die, CMP compute block, SRM SRAM
 buffers, NOC on-chip network, MIF memory connection, MEM main memory, STK chiplet
@@ -291,49 +291,89 @@ estimate gives +0.48 % throughput and −1.86 % energy/token; a rerun with that 
 gives 330.01 K, +0.36 % and −1.64 %, because refresh falls exponentially with
 temperature. Quote rerun numbers, not estimates.
 
-## Memory capacity, memory bandwidth and compute
+## Users that fit, memory bandwidth and compute
+
+The number of users is not an input. Every user that fits in memory is served: the KPI
+`STK_users` (users that fit) = (`MEM_capacity` − `MEM_bytes_weights`) / `MEM_bytes_kv_user`,
+the memory left after the model weights divided by the KV cache every user needs
+(`MEM_bytes_kv_user` = context length × KV bytes per token). It feeds the step time, power and
+throughput (`STK_throughput` = `STK_users` × `STK_interactivity`). Minimum 1: at least one
+user must fit. (Until 11 December 2026 the workbook had a "users required" input with
+`Min(requested, fit)` and a model-coverage KPI; with users = users that fit, model coverage
+would equal the model weight count, so it was removed.)
 
 "Memory-bound" can mean two different things, so `regimes.py` reports them separately
-(DSM figure header, explorer, `run_model.py`, `operating_regime.csv`, mode comparison):
+(DSM figure header, explorer, `run_model.py`, `operating_regime.csv`, KPI DSM):
 
-- **Memory capacity** — how many users fit. Each user needs KV cache next to the weights,
-  so at most `MEM_users_max` users fit. `EXT_users = Min(EXT_users_req, MEM_users_max)`:
-  when more users are requested than fit, only the users that fit are served and the state
-  is **capacity-capped** (orange warning). KPIs and sensitivities are then for the served
-  users, and memory-capacity inputs also change the number of users. The warning lists the
-  inputs that let more users fit (total sensitivity of `MEM_users_max`).
-- **Time per decode step** — memory read time (`MIF_time_read`, bandwidth) against compute
+- **Memory capacity**: how many users fit, with the inputs that let more fit.
+- **Time per decode step**: memory read time (`MIF_time_read`, bandwidth) against compute
   time (`CMP_time_step`). The longer one sets the pace: **memory-bandwidth-bound** or
   **compute-bound**, with the inputs that shorten it at a fixed user count.
-- **Crossover user count** — memory read and compute take equally long at about U* users
-  (linear estimate at the current state). Below U* more users raise throughput almost
-  one-for-one; above it throughput levels off and interactivity falls. With the committed
-  values: U* ≈ 6.2, while 19.6 users fit.
+- **Crossover user count**: memory read and compute take equally long at about U* users
+  (linear estimate at the current state). Up to U* more users raise throughput almost
+  one-for-one; above it throughput levels off and interactivity falls. Workbook design:
+  U* ≈ 6.2 while 19.6 users fit, so it is compute-bound and every extra user that fits slows
+  the others (interactivity e = −3.30 on memory layers).
 
-## Inputs → KPIs: interactive vs. throughput (`compare_modes.py`)
+## KPI DSM: inputs → KPIs (`compare_modes.py`)
 
-`python compare_modes.py` evaluates the model twice, with only the requested users changed
-(default 1 and 100), and draws the total sensitivity of every KPI to every design input in both
-states (`outputs/mode_comparison.png`, CSVs `mode_comparison_*.csv`).
+`python compare_modes.py` draws the total sensitivity of every KPI to every design input of
+the workbook design (`outputs/mode_comparison.png`, CSVs `mode_comparison_*.csv`). Because the
+number of users follows from the design, an interactive and a throughput configuration are two
+DESIGNS: `compare_modes(model, interactive_overrides=..., throughput_overrides=...)` evaluates
+both and the figure then has two panels (interactive design on top), as used by
+`design_iteration.py`. `plot_mode_comparison(..., columns=...)` fixes the columns so figures line up. For slides: `bare=True` (no title, notes,
+legend or footer), `panel_labels=(...)` and `boxed=((panel, KPI id, input id), ...)` (black boxes).
+
+Colours: blue = the KPI improves (e > 0), red = it gets worse. Energy and cost are drawn as
+**tokens per joule** and **tokens per euro** (1 / energy per token, 1 / cost per token; the
+sign of e flips exactly), so in every row higher is better. The CSVs keep the model KPIs.
+
 The columns are grouped by the last column of the parameter workbook,
 `design_parameter_type`, in this order, with a thick line between the groups:
 
 1. **Chiplet level design parameters** (12): the engineer's own choices; in bold and always shown.
-2. **Higher level design parameters** (18): workload, users and system around the chiplet.
+2. **Higher level design parameters** (17): workload and system around the chiplet.
 3. **External effects** (40): technology values and boundary conditions.
 
-Groups 2 and 3 show the inputs with |e| ≥ 0.2 in either state (`--min-abs-e 0` shows all).
+Groups 2 and 3 show the inputs with |e| ≥ 0.2 in either design (`--min-abs-e 0` shows all).
 Within a group the columns keep workbook order, so they stay in the same place when input
 values change; only the cell values change (`--sort max_e` ranks them by |e| instead).
 `mode_comparison_sensitivities.csv` lists every input in the same order, with its
 `design_parameter_type`. A blank or unknown type goes to a last group, "Not classified".
 
+## Design iterations: interactive vs. throughput design (`design_iteration.py`)
+
+`python design_iteration.py` shows how the KPI DSM guides the design. Iteration 0 is the
+workbook design (19.6 users fit, compute-bound). Each step changes only the chiplet level
+inputs that the KPI DSM of the current design ranks highest for that mode's KPI, sized just
+large enough to move the bottleneck, and reruns the full model (all limits checked again):
+
+| Design | Step | Read from the DSM | Change | Result (vs. workbook) |
+|---|---|---|---|---|
+| Interactive | 1 | workbook: interactivity e = −3.30 on memory layers (each user that fits slows the others) | memory layers 4 → 3 | 3.2 users fit, interactivity 2,099 /s (×2.6), throughput −58 %; now memory-bandwidth-bound |
+| Interactive | 2 | iteration 1: interactivity e = +0.97 on data rate, no effect on users, cost/token e = −0.69 | data rate per connection ×2.5 | interactivity 4,963 /s (×6.1) at the same throughput (15,686 /s, −1 %); cost/token +24 %, energy/token ×2.8; compute-bound |
+| Throughput | 1 | workbook: throughput e = +0.95 on tiles and MACs, cost/token e = −0.78 | tiles 256 → 512, MACs per tile 1,024 → 1,536 | throughput 37,500 /s (×2.4), cost/token −47 %; now memory-bandwidth-bound |
+| Throughput | 2 | iteration 1: throughput e = +2.95 on memory layers (more users fit) | memory layers 4 → 5 | 35.7 users fit, throughput 43,405 /s (×2.7), cost/token −49 %, energy/token −21 %, interactivity 1,216 /s; compute-bound |
+
+No limit is exceeded in any design. The linear DSM estimate is right while the bottleneck
+stays (×2.58 predicted, ×2.59 found for one layer fewer) and overshoots when a step reaches the
+crossover (×2.83 vs ×2.36 for compute, ×1.93 vs ×1.16 for one layer more): sensitivities are
+local, so the DSM is evaluated again after every step. The interactive design keeps only about
+0.8 GB of memory free after the weights, so its user count is very sensitive (users e = +16 on
+die area): a few % less capacity and fewer than 1 user fits. Outputs in
+`outputs/design_iteration/`: `kpi_dsm_iteration_0/1/2.png` with the same columns,
+`design_iteration_inputs.csv`, `design_iteration_kpis.csv` and `design_iteration_delta_e.csv`
+(every cell per step, signs as in the figures, sorted by |Δe|). Model caveat: compute tiles
+cost nothing extra because die area is a fixed input (only the area-utilisation limit, 0.54
+after step 1, stops them).
+
 ## Folded input rows
 
 A design input depends on nothing, so its DSM row is empty. As agreed with the
 lecturers, the static figures (`dsm.png`, `dsm_structural.png` and the limit
-excerpts) leave these rows out: with the named workbooks the DSM shows 66 rows
-(calculated parameters and KPIs) by 136 columns (all parameters). Every input keeps
+excerpts) leave these rows out: with the current workbooks the DSM shows 65 rows
+(calculated parameters and KPIs) by 134 columns (all parameters). Every input keeps
 its column, left of the dark vertical line, so its effect on the calculated
 parameters stays visible; right of the line is the square DSM of the calculated
 parameters with the diagonal and the coupled block. An input that is still

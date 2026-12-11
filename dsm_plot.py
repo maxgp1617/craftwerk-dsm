@@ -19,7 +19,7 @@ COLORS = {
 }
 ROLE_LETTERS = {"design": "C", "derived": "D", "performance": "P"}
 LIMIT_COLOR = "#E60000"  # calculated value outside its Excel min/max
-REGIME_WARNING = "#B35900"  # more users requested than fit in memory (regimes.py)
+REGIME_WARNING = "#B35900"  # warning lines from regimes.py (none at present)
 
 
 def _display_order(model, order):
@@ -178,7 +178,7 @@ def plot_dsm(result, order=None, feedback_blocks=(), subset=None, fold_inputs=Fa
         pending = int((result.parameters["calculation_status"] != "available").sum())
         if pending:
             header_lines.append((f"{pending} of {count} parameter values pending or blocked.", "#245DA8", False))
-        # Memory capacity vs requested users, and memory bandwidth vs compute (regimes.py), one compact line
+        # Users that fit, and memory bandwidth vs compute (regimes.py), one compact line
         from regimes import compact_regime_lines, operating_regime
         header_lines += [(text, REGIME_WARNING if kind == "warning" else "#245DA8", kind == "warning")
                          for kind, text in compact_regime_lines(operating_regime(result, with_levers=False))]

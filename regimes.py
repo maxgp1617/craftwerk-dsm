@@ -2,36 +2,32 @@
 
 Two different things are both called "memory-bound" in practice; this module keeps them apart.
 
-1. Memory CAPACITY (how many users fit). Each user needs KV cache next to the model
-   weights, so memory holds at most MEM_users_max users. The workbook serves
-   EXT_users = Min(EXT_users_req, MEM_users_max): if more users are requested than fit,
-   the model silently serves only the users that fit. That state is called
-   "capacity-capped" here. Its values and sensitivities belong to the served users, and
-   memory-capacity inputs then act on the number of users.
+1. Memory CAPACITY (how many users fit). Each user needs a KV cache (MEM_bytes_kv_user) next
+   to the model weights. The system serves every user that fits:
+   STK_users = (MEM_capacity - MEM_bytes_weights) / MEM_bytes_kv_user (a KPI). There is no
+   separate "users requested" input; the number of users is a hard limit set by the design.
 
-2. Time per decode step (what sets the pace). Each step reads the weights and KV cache
+2. Time per decode step (what sets the pace). Each step reads the weights and KV caches
    from memory (MIF_time_read, set by memory BANDWIDTH) and does the arithmetic
    (CMP_time_step, set by COMPUTE). The longer one sets the step time:
    "memory-bandwidth-bound" or "compute-bound".
 
-3. Crossover user count U*: memory read time grows slowly with users (only the KV cache
-   grows), compute time grows in proportion to users. Below U* more users raise
+3. Crossover user count U*: memory read time grows slowly with users (only the KV caches
+   grow), compute time grows in proportion to users. Up to U* users, more users raise
    throughput almost one-for-one at nearly the same interactivity; above U* throughput
-   levels off and interactivity falls roughly as 1/U. U* is a linear estimate at the
-   current state (bandwidth and compute efficiency held at their current values).
+   levels off and interactivity falls roughly as 1/U. If more users fit than U*, extra
+   memory capacity no longer buys throughput. U* is a linear estimate at the current state.
 
-The IDs are those of the Craftwerk named workbooks; any missing ID makes
-operating_regime() return None, so other models are unaffected.
+The IDs are those of the Craftwerk workbooks; any missing ID makes operating_regime()
+return None, so other models are unaffected.
 """
 from __future__ import annotations
 
 import math
 
-IDS = dict(requested="EXT_users_req", fit="MEM_users_max", served="EXT_users",
-           t_mem="MIF_time_read", t_comp="CMP_time_step", bytes_weights="MEM_bytes_weights",
-           bandwidth="MIF_bw_eff")
+IDS = dict(users="STK_users", t_mem="MIF_time_read", t_comp="CMP_time_step",
+           bytes_weights="MEM_bytes_weights", bandwidth="MIF_bw_eff")
 BANDWIDTH_BOUND, COMPUTE_BOUND = "memory-bandwidth-bound", "compute-bound"
-CAPACITY_TOLERANCE = 1e-9  # relative; requested users above fit*(1+tol) count as capped
 
 
 def _value(result, key):
@@ -45,53 +41,47 @@ def _value(result, key):
 def _levers(result, target, count=3, fixed_users=False):
     """Strongest inputs on `target` by total sensitivity (all paths, incl. loops).
 
-    fixed_users: hold the number of served users constant. When the state is
-    capacity-capped, EXT_users follows MEM_users_max, so every input that adds memory
-    capacity would also add users; for "what makes one step faster" that path is cut.
+    fixed_users: hold the number of users constant. Inputs that add memory capacity also
+    add users; for "what makes one step faster" that path is cut.
     """
     from dataclasses import replace
     from limits import total_sensitivities
     if fixed_users:
         E = result.E.copy()
-        E.loc[IDS["served"], [key for key in (IDS["fit"], IDS["requested"]) if key in E.columns]] = 0.0
+        E.loc[IDS["users"], :] = 0.0
         result = replace(result, E=E)
     totals = total_sensitivities(result, target)["totals"]
     if not totals:
         return []
     meta = result.model.meta
-    ranked = sorted(((key, e) for key, e in totals.items() if abs(e) >= 1e-3 and key != IDS["requested"]),
-                    key=lambda item: -abs(item[1]))
+    ranked = sorted(((key, e) for key, e in totals.items() if abs(e) >= 1e-3), key=lambda item: -abs(item[1]))
     return [dict(id=key, name=meta[key]["name"], e=e, fixed=meta[key].get("value_status") == "known")
             for key, e in ranked[:count]]
 
 
 def operating_regime(result, with_levers=True):
-    """Capacity, time bottleneck and crossover user count at this state, or None."""
+    """Users that fit, time bottleneck and crossover user count at this state, or None."""
     model = result.model
     if any(key not in model.meta for key in IDS.values()):
         return None
     v = {name: _value(result, key) for name, key in IDS.items()}
-    if any(v[name] is None for name in ("requested", "fit", "served", "t_mem", "t_comp")):
+    if any(v[name] is None for name in ("users", "t_mem", "t_comp")):
         return None
-    capped = v["requested"] > v["fit"] * (1 + CAPACITY_TOLERANCE)
     bottleneck = BANDWIDTH_BOUND if v["t_mem"] >= v["t_comp"] else COMPUTE_BOUND
     slow, fast = max(v["t_mem"], v["t_comp"]), min(v["t_mem"], v["t_comp"])
     knee = None
-    if v["bytes_weights"] is not None and v["bandwidth"] and v["served"] > 0:
+    if v["bytes_weights"] is not None and v["bandwidth"] and v["users"] > 0:
         fixed_read = v["bytes_weights"] / v["bandwidth"]          # weight read time, the same for any user count
-        read_per_user = (v["t_mem"] - fixed_read) / v["served"]  # KV-cache read time per user
-        compute_per_user = v["t_comp"] / v["served"]
+        read_per_user = (v["t_mem"] - fixed_read) / v["users"]   # KV-cache read time per user
+        compute_per_user = v["t_comp"] / v["users"]
         if compute_per_user > read_per_user > -math.inf and fixed_read > 0:
             knee = fixed_read / (compute_per_user - read_per_user)
-    regime = dict(users_requested=v["requested"], users_fit=v["fit"], users_served=v["served"],
-                  whole_users_fit=math.floor(v["fit"] + 1e-9), capacity_capped=capped,
-                  unused_user_slots=max(0.0, v["fit"] - v["served"]),
+    regime = dict(users=v["users"], whole_users=math.floor(v["users"] + 1e-9),
                   time_memory_read=v["t_mem"], time_compute=v["t_comp"], bottleneck=bottleneck,
                   bottleneck_ratio=slow / fast if fast > 0 else math.inf, crossover_users=knee,
                   capacity_levers=[], pace_levers=[])
     if with_levers:
-        if capped:
-            regime["capacity_levers"] = _levers(result, IDS["fit"])
+        regime["capacity_levers"] = _levers(result, IDS["users"])
         regime["pace_levers"] = _levers(result, IDS["t_mem"] if bottleneck == BANDWIDTH_BOUND else IDS["t_comp"],
                                         fixed_users=True)
     return regime
@@ -115,17 +105,11 @@ def describe_regime(regime):
     if regime is None:
         return []
     r = regime
-    lines = []
-    if r["capacity_capped"]:
-        text = (f"⚠ Memory capacity: {_users(r['users_requested'])} requested, only {r['users_fit']:.3g} fit "
-                f"({r['whole_users_fit']} whole users), so {r['users_served']:.3g} are served. "
-                f"KPIs and sensitivities are for {r['users_served']:.3g} users.")
-        if r["capacity_levers"]:
-            text += " To fit more: " + _lever_text(r["capacity_levers"], +1) + "."
-        lines.append(("warning", text))
-    else:
-        lines.append(("info", f"Memory capacity: {_users(r['users_requested'])} requested, {r['users_fit']:.3g} fit, "
-                              f"all served ({r['unused_user_slots']:.3g} user slots unused)."))
+    text = (f"Memory capacity: {_users(r['users'])} fit ({r['whole_users']} whole users); "
+            "every user that fits is served.")
+    if r["capacity_levers"]:
+        text += " To fit more: " + _lever_text(r["capacity_levers"], +1) + "."
+    lines = [("info", text)]
     side = "memory read" if r["bottleneck"] == BANDWIDTH_BOUND else "compute"
     text = (f"Step time: memory read {r['time_memory_read'] * 1e6:,.0f} µs, compute {r['time_compute'] * 1e6:,.0f} µs, "
             f"so {r['bottleneck']} ({side} takes {r['bottleneck_ratio']:.1f}× longer).")
@@ -134,8 +118,8 @@ def describe_regime(regime):
     lines.append(("info", text))
     if r["crossover_users"] is not None:
         lines.append(("info", f"Memory read and compute take equally long at about {r['crossover_users']:.1f} users: "
-                              "below that more users raise throughput almost one-for-one, above it throughput levels off "
-                              "and interactivity falls."))
+                              "up to there more users raise throughput almost one-for-one, above it throughput levels "
+                              "off and interactivity falls."))
     return lines
 
 
@@ -152,19 +136,12 @@ def regime_table(regime):
 
 
 def compact_regime_lines(regime):
-    """Short version for figure headers: [(kind, text)], at most two lines, no lever lists."""
+    """Short version for figure headers: [(kind, text)], one line, no lever lists."""
     if regime is None:
         return []
-    r, lines = regime, []
-    if r["capacity_capped"]:
-        lines.append(("warning", f"⚠ {_users(r['users_requested'])} requested, only {r['users_fit']:.3g} fit in memory: "
-                                 f"the values are for {r['users_served']:.3g} users (capacity-capped)."))
-        users = f"{r['users_served']:.3g} users served"
-    else:
-        users = f"{_users(r['users_requested'])} requested, {r['users_fit']:.3g} fit in memory"
-    text = (f"{users} · {r['bottleneck']} (memory read {r['time_memory_read'] * 1e6:,.0f} µs, "
+    r = regime
+    text = (f"{_users(r['users'])} fit in memory · {r['bottleneck']} (memory read {r['time_memory_read'] * 1e6:,.0f} µs, "
             f"compute {r['time_compute'] * 1e6:,.0f} µs per step)")
     if r["crossover_users"] is not None:
         text += f" · throughput stops rising above about {r['crossover_users']:.1f} users"
-    lines.append(("info", text + "."))
-    return lines
+    return [("info", text + ".")]
