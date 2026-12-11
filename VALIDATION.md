@@ -1,3 +1,18 @@
+# Validation — 11 December 2026 (clock check, tile-area limit; from the model audit)
+
+- New derived check `CMP_freq_ratio` = CMP_freq / CMP_freq_max, max 1 (2 dependency rows): a
+  requested clock above the voltage-limited clock is no longer clipped silently. 0.65 V gives
+  ratio 1.109 (1.2 GHz capped at 1.08 GHz, throughput −9.4 %), 2.4 GHz gives 1.846; both red.
+- `CMP_util_area` maximum 1 → 0.5 (assumption from Euclyd 2.1 reference densities, Q36).
+  Compute ×3 (tiles ×2, MACs ×1.5) now exceeds it (0.539); with die area ×1.1 it is 0.488.
+- Workbook design unchanged to every printed digit (19.6378 users, 809.6151 /s, 15,899.05 /s,
+  13.5457 mJ, 2.28956 n€). 135 parameters, 201 dependencies, 119 blocks.
+- `design_iteration.py`: throughput step 2 is now die area ×1.1 (largest throughput e at
+  iteration 1, +3.07, and it relieves the area limit) instead of memory layers 4 → 5: 26.5 users,
+  43,346 /s, cost/token −50 %. Interactive path unchanged.
+- All e-values were checked against finite differences in the audit before this change (476 cells,
+  0 mismatches); see notes/2026-12-11-model-audit.md.
+
 # Validation — 11 December 2026 (users = users that fit; design iterations)
 
 - Both workbooks edited in place: `EXT_users_req`, `EXT_users`, `MEM_users_max` and

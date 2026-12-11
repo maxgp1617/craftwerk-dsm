@@ -13,9 +13,10 @@ Interactive design (goal: interactivity, tokens/s per user)
      connection density) does not cost user slots and lowers cost per token -> data rate x2.5.
 Throughput design (goal: throughput, tokens/s per system)
   1. Iteration 0 DSM: throughput e = +0.95 on compute tiles and MACs per tile, which also lower
-     cost per token -> tiles x2, MACs per tile x1.5: now memory-bandwidth-bound.
-  2. Iteration 1 DSM: throughput e = +2.95 on memory layers (more users fit) -> one memory layer
-     more (4 -> 5).
+     cost per token -> tiles x2, MACs per tile x1.5: now memory-bandwidth-bound, but the tiles
+     take 54 % of the non-SRAM logic area, above the 50 % limit (red row).
+  2. Iteration 1 DSM: throughput e = +3.07 on logic die area (more users fit), and a larger die
+     also relieves the area limit -> die area x1.1 (600 -> 660 mm2): area use 0.49.
 
 Run `python design_iteration.py`; results go to outputs/design_iteration/.
 """
@@ -37,7 +38,7 @@ from regimes import operating_regime
 # Per mode, one dict per iteration: factor on the workbook value of each changed input.
 STEPS = {
     "interactive": [{"MEM_layers": 0.75}, {"MIF_rate_conn": 2.5}],
-    "throughput": [{"CMP_tiles": 2.0, "CMP_macs_tile": 1.5}, {"MEM_layers": 1.25}],
+    "throughput": [{"CMP_tiles": 2.0, "CMP_macs_tile": 1.5}, {"LOG_area": 1.1}],
 }
 MIN_ABS_E = 0.20
 

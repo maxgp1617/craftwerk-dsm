@@ -73,3 +73,17 @@ def test_regime_reaches_csv_figure_and_explorer(tmp_path):
     matplotlib.pyplot.close(figure)
     data = build_viewer_data(result)
     assert data["regime"] and all(line["kind"] == "info" for line in data["regime"])
+
+
+def test_clock_above_voltage_limit_and_tile_area_are_flagged():
+    from limits import exceeded_limits
+    flagged = lambda overrides: [item["id"] for item in exceeded_limits(evaluate_state(MODEL, overrides))]
+    assert flagged({}) == []
+    # 0.65 V cannot reach the requested 1.2 GHz: the clock is capped, and now a red row says so
+    result = evaluate_state(MODEL, {"CMP_voltage": 0.65})
+    assert result.values["CMP_freq_eff"] < result.values["CMP_freq"]
+    assert flagged({"CMP_voltage": 0.65}) == ["CMP_freq_ratio"]
+    assert flagged({"CMP_freq": 2.4e9}) == ["CMP_freq_ratio"]
+    # compute tiles may use at most half of the non-SRAM logic area
+    assert flagged({"CMP_tiles": 512.0, "CMP_macs_tile": 1536.0}) == ["CMP_util_area"]
+    assert flagged({"CMP_tiles": 512.0, "CMP_macs_tile": 1536.0, "LOG_area": 6.6e-4}) == []

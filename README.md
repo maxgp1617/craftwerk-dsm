@@ -18,7 +18,7 @@ workbooks in `inputs/`: `craftwerk_parameters_updated_new.xlsx` and
 `craftwerk_dependencies_updated.xlsx` (the v3 model, updated 2026-12-09 with the
 frequency-voltage model and interconnect cost; the parameter workbook got the
 `design_parameter_type` column on 2026-12-10). Edit only these two files. This
-inventory has 134 valid IDs and 199 dependencies. They follow the naming convention in the
+inventory has 135 valid IDs and 201 dependencies. They follow the naming convention in the
 workbook's **ID naming guide** sheet: `GROUP_description`, with a three-letter group
 for the component (EXT outside the stack, LOG logic die, CMP compute block, SRM SRAM
 buffers, NOC on-chip network, MIF memory connection, MEM main memory, STK chiplet
@@ -353,27 +353,35 @@ large enough to move the bottleneck, and reruns the full model (all limits check
 |---|---|---|---|---|
 | Interactive | 1 | workbook: interactivity e = −3.30 on memory layers (each user that fits slows the others) | memory layers 4 → 3 | 3.2 users fit, interactivity 2,099 /s (×2.6), throughput −58 %; now memory-bandwidth-bound |
 | Interactive | 2 | iteration 1: interactivity e = +0.97 on data rate, no effect on users, cost/token e = −0.69 | data rate per connection ×2.5 | interactivity 4,963 /s (×6.1) at the same throughput (15,686 /s, −1 %); cost/token +24 %, energy/token ×2.8; compute-bound |
-| Throughput | 1 | workbook: throughput e = +0.95 on tiles and MACs, cost/token e = −0.78 | tiles 256 → 512, MACs per tile 1,024 → 1,536 | throughput 37,500 /s (×2.4), cost/token −47 %; now memory-bandwidth-bound |
-| Throughput | 2 | iteration 1: throughput e = +2.95 on memory layers (more users fit) | memory layers 4 → 5 | 35.7 users fit, throughput 43,405 /s (×2.7), cost/token −49 %, energy/token −21 %, interactivity 1,216 /s; compute-bound |
+| Throughput | 1 | workbook: throughput e = +0.95 on tiles and MACs, cost/token e = −0.78 | tiles 256 → 512, MACs per tile 1,024 → 1,536 | throughput 37,500 /s (×2.4), cost/token −47 %; now memory-bandwidth-bound, but the tiles take 54 % of the non-SRAM logic area (limit 50 %, red row) |
+| Throughput | 2 | iteration 1: throughput e = +3.07 on die area (more users fit); a larger die also relieves the area limit | die area ×1.1 (600 → 660 mm²) | 26.5 users fit, throughput 43,346 /s (×2.7), cost/token −50 %, energy/token −14 %, interactivity 1,637 /s, area use 0.49; compute-bound |
 
-No limit is exceeded in any design. The linear DSM estimate is right while the bottleneck
-stays (×2.58 predicted, ×2.59 found for one layer fewer) and overshoots when a step reaches the
-crossover (×2.83 vs ×2.36 for compute, ×1.93 vs ×1.16 for one layer more): sensitivities are
-local, so the DSM is evaluated again after every step. The interactive design keeps only about
-0.8 GB of memory free after the weights, so its user count is very sensitive (users e = +16 on
-die area): a few % less capacity and fewer than 1 user fits. Outputs in
-`outputs/design_iteration/`: `kpi_dsm_iteration_0/1/2.png` with the same columns,
-`design_iteration_inputs.csv`, `design_iteration_kpis.csv` and `design_iteration_delta_e.csv`
-(every cell per step, signs as in the figures, sorted by |Δe|). Model caveat: compute tiles
-cost nothing extra because die area is a fixed input (only the area-utilisation limit, 0.54
-after step 1, stops them).
+Only throughput step 1 breaks a limit (tile area), and step 2 fixes it: more compute is not free,
+it needs die area. The linear DSM estimate is right while the bottleneck stays (×2.58 predicted,
+×2.59 found for one layer fewer) and overshoots when a step reaches the crossover (×2.83 vs ×2.36
+for compute, ×1.34 vs ×1.16 for the larger die): sensitivities are local, so the DSM is evaluated
+again after every step. The interactive design keeps only about 0.8 GB of memory free after the
+weights, so its user count is very sensitive (users e = +16 on die area): a few % less capacity
+and fewer than 1 user fits. Outputs in `outputs/design_iteration/`: `kpi_dsm_iteration_0/1/2.png`
+with the same columns, `design_iteration_inputs.csv`, `design_iteration_kpis.csv` and
+`design_iteration_delta_e.csv` (every cell per step, signs as in the figures, sorted by |Δe|).
+
+Checks added on 11 December 2026 (red row when exceeded, with a limit traceback):
+
+- `CMP_freq_ratio` = requested clock / voltage-limited clock ≤ 1. Above 1 the model calculates with
+  the capped clock (`CMP_freq_eff`), which used to happen silently (e.g. 0.65 V caps 1.2 GHz at
+  1.08 GHz).
+- `CMP_util_area` ≤ 0.5 (was 1): compute tiles take at most half of the non-SRAM logic area; the
+  rest holds the NoC, control, memory-interface PHYs and I/O. Basis: Euclyd gives 2–4 TFLOP/s per
+  mm² for tiles alone and 1.2–1.4 for whole GPU dies, so tiles fill roughly 30–70 % of a die. This
+  is an assumption to confirm with Euclyd. More tiles now cost die area.
 
 ## Folded input rows
 
 A design input depends on nothing, so its DSM row is empty. As agreed with the
 lecturers, the static figures (`dsm.png`, `dsm_structural.png` and the limit
-excerpts) leave these rows out: with the current workbooks the DSM shows 65 rows
-(calculated parameters and KPIs) by 134 columns (all parameters). Every input keeps
+excerpts) leave these rows out: with the current workbooks the DSM shows 66 rows
+(calculated parameters and KPIs) by 135 columns (all parameters). Every input keeps
 its column, left of the dark vertical line, so its effect on the calculated
 parameters stays visible; right of the line is the square DSM of the calculated
 parameters with the diagonal and the coupled block. An input that is still

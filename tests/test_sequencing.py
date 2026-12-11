@@ -109,15 +109,15 @@ def test_combined_workbook_sequence_before_evaluation():
     if not parameters.exists() or not dependencies.exists():
         pytest.skip("Combined inventory is not included in this checkout.")
     model = DSMModel.from_excel(parameters, dependencies)
-    assert len(model.sequence.order) == 134
-    assert len(model.sequence.blocks) == 118
+    assert len(model.sequence.order) == 135
+    assert len(model.sequence.blocks) == 119
     assert len(model.sequence.feedback_blocks) == 1
     assert len(model.sequence.feedback_blocks[0]) == 17
     assert_block_order(model.sequence)
     result = model.evaluate()
     # The feedback loop is solved by coupled_solver.py, so everything is calculated.
-    assert (result.parameters.calculation_status == "available").sum() == 134
-    assert (result.dependencies.e_status == "ok").sum() == 199
+    assert (result.parameters.calculation_status == "available").sum() == 135
+    assert (result.dependencies.e_status == "ok").sum() == 201
     assert "loop_solved" in set(result.issues.code)
 
 

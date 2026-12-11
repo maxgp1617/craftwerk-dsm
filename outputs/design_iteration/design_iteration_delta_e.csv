@@ -1034,265 +1034,265 @@ throughput;1;Users that fit;CMP_freq_area_ref;Reference clock used for hardware 
 throughput;1;Users that fit;MIF_rate_ref;Reference rated memory-connection speed;0.0;0.0;0.0
 throughput;1;Users that fit;MIF_cost_rate_share;Baseline manufacturing share for memory interface;0.0;0.0;0.0
 throughput;1;Users that fit;MIF_cost_rate_exp;Memory-interface manufacturing rate exponent;0.0;0.0;0.0
-throughput;2;Throughput;LOG_area;Logic die area;3.067646123065993;0.00928891377414263;-3.05835720929185
-throughput;2;Throughput;MEM_layers;Number of stacked memory layers;2.9483625516991276;0.008703478032074816;-2.9396590736670527
-throughput;2;Tokens per euro;LOG_area;Logic die area;1.7514992988570304;-0.6115787294295001;-2.3630780282865302
-throughput;2;Tokens per euro;MEM_layers;Number of stacked memory layers;1.834167816810021;-0.44602609310311514;-2.280193909913136
-throughput;2;Throughput;EXT_model_layers;Model layers per stack;-3.067637874051843;-0.8675366533779013;2.2001012206739414
-throughput;2;Throughput;MEM_storage_density;Memory areal storage density per layer;2.1922734068061316;0.009288913774142628;-2.182984493031989
-throughput;2;Throughput;CMP_bytes_weight;Bytes per weight;-2.1861458372966207;-0.005366494302288283;2.1807793429943323
-throughput;2;Interactivity;LOG_area;Logic die area;-0.41879148995389814;-2.3588702902059584;-1.9400788002520604
-throughput;2;Interactivity;MEM_layers;Number of stacked memory layers;-0.364476507975375;-2.210201994604742;-1.8457254866293673
-throughput;2;Tokens per euro;EXT_model_layers;Model layers per stack;-2.8180669173487645;-1.08100856561835;1.7370583517304146
-throughput;2;Tokens per euro;MEM_storage_density;Memory areal storage density per layer;1.901282144183181;0.1824407518279606;-1.7188413923552206
-throughput;2;Tokens per euro;CMP_bytes_weight;Bytes per weight;-1.8972937156109921;-0.17973031655235325;1.717563399058639
-throughput;2;Throughput;EXT_weights_layer;Weights per model layer on stack;-2.1883643316332604;-0.8463900710541685;1.3419742605790919
-throughput;2;Users that fit;EXT_weights_layer;Weights per model layer on stack;-2.4864376130198917;-1.3681592039801;1.1182784090397917
-throughput;2;Users that fit;CMP_bytes_weight;Bytes per weight;-2.4864376130198917;-1.3681592039801;1.1182784090397917
-throughput;2;Users that fit;EXT_model_layers;Model layers per stack;-3.4864376130198917;-2.3681592039801003;1.1182784090397915
-throughput;2;Users that fit;MEM_storage_density;Memory areal storage density per layer;3.4864376130198913;2.3681592039801003;-1.118278409039791
-throughput;2;Users that fit;LOG_area;Logic die area;3.4864376130198913;2.3681592039801007;-1.1182784090397906
-throughput;2;Tokens per euro;EXT_weights_layer;Weights per model layer on stack;-2.0518446774803145;-0.9341906947919201;1.1176539826883944
-throughput;2;Users that fit;MEM_layers;Number of stacked memory layers;3.312839059674503;2.2189054726368167;-1.0939335870376863
-throughput;2;Interactivity;EXT_model_layers;Model layers per stack;0.41879973896804856;1.500622550602199;1.0818228116341504
-throughput;2;Interactivity;MEM_storage_density;Memory areal storage density per layer;-1.2941642062137595;-2.358870290205958;-1.0647060839921985
-throughput;2;Interactivity;CMP_bytes_weight;Bytes per weight;0.30029177572327076;1.3627927096778119;1.062500933954541
-throughput;2;Interactivity;CMP_bytes_kv;Bytes per KV element;0.12077189234543169;0.9960775805281458;0.875305688182714
-throughput;2;Throughput;CMP_bytes_kv;Bytes per KV element;-0.879228107654568;-0.003922419471854344;0.8753056881827137
-throughput;2;Interactivity;MIF_rate_conn;Data rate per vertical connection;0.8704499221550035;-0.0;-0.8704499221550035
-throughput;2;Interactivity;MIF_eff;Memory bandwidth utilization efficiency;0.8704499221550035;-0.0;-0.8704499221550035
-throughput;2;Throughput;MIF_rate_conn;Data rate per vertical connection;0.8704499221550034;-0.0;-0.8704499221550034
-throughput;2;Throughput;MIF_eff;Memory bandwidth utilization efficiency;0.8704499221550034;-0.0;-0.8704499221550034
-throughput;2;Tokens per euro;MIF_yield_bond;Yield per 3D vertical bonding step;2.337697522740344;3.207999487762671;0.8703019650223274
-throughput;2;Interactivity;CMP_freq;Requested logic clock frequency;0.02152075856347047;0.8832554427233185;0.861734684159848
-throughput;2;Throughput;CMP_freq;Requested logic clock frequency;0.021520758563470466;0.8832554427233182;0.8617346841598478
-throughput;2;Interactivity;CMP_tiles;Compute tiles per chiplet;0.010707898571318165;0.8707210139628581;0.8600131153915399
-throughput;2;Throughput;CMP_tiles;Compute tiles per chiplet;0.010707898571318163;0.8707210139628578;0.8600131153915397
-throughput;2;Interactivity;CMP_macs_tile;Native MAC units per compute tile;0.0;0.858247739603759;0.858247739603759
-throughput;2;Interactivity;CMP_eff;Compute utilization efficiency;0.0;0.858247739603759;0.858247739603759
-throughput;2;Throughput;CMP_macs_tile;Native MAC units per compute tile;0.0;0.8582477396037588;0.8582477396037588
-throughput;2;Throughput;CMP_eff;Compute utilization efficiency;0.0;0.8582477396037588;0.8582477396037588
-throughput;2;Interactivity;EXT_kv_elements_layer;KV elements per token per model layer;0.12072645758141731;0.9788534176762672;0.8581269600948499
-throughput;2;Interactivity;EXT_context_length;Context length per user;0.12072645758141731;0.9788534176762672;0.8581269600948499
-throughput;2;Throughput;EXT_kv_elements_layer;KV elements per token per model layer;-0.8792735424185825;-0.021146582323732854;0.8581269600948496
-throughput;2;Throughput;EXT_context_length;Context length per user;-0.8792735424185825;-0.02114658232373285;0.8581269600948496
-throughput;2;Tokens per joule;LOG_area;Logic die area;1.3646508770258867;0.5376099562667578;-0.8270409207591289
-throughput;2;Interactivity;MIF_conn_density;Vertical signal connection density;0.9187797057895423;0.11893463648097269;-0.7998450693085696
-throughput;2;Tokens per joule;MEM_layers;Number of stacked memory layers;1.323533822194292;0.5249874723960393;-0.7985463497982528
-throughput;2;Tokens per joule;EXT_model_layers;Model layers per stack;-2.363043506992609;-1.5703379954666488;0.7927055115259602
-throughput;2;Tokens per joule;MEM_storage_density;Memory areal storage density per layer;1.3707402956776749;0.5793467864571175;-0.7913935092205574
-throughput;2;Tokens per joule;CMP_bytes_weight;Bytes per weight;-1.370651997222352;-0.5794145130928845;0.7912374841294676
-throughput;2;Throughput;MIF_conn_density;Vertical signal connection density;0.7885807907805007;-0.0004683485936542502;-0.789049139374155
-throughput;2;Tokens per joule;EXT_weights_layer;Weights per model layer on stack;-1.8029389577045087;-1.1354510325244371;0.6674879251800716
-throughput;2;Tokens per euro;CMP_bytes_kv;Bytes per KV element;-0.7630570361693662;-0.1313665222800836;0.6316905138892825
-throughput;2;Tokens per euro;EXT_kv_elements_layer;KV elements per token per model layer;-0.76622223986845;-0.14681787082642994;0.61940436904202
-throughput;2;Tokens per euro;EXT_context_length;Context length per user;-0.76622223986845;-0.14681787082642994;0.61940436904202
-throughput;2;Tokens per euro;CMP_freq;Requested logic clock frequency;0.014201649300786339;0.6258510653746557;0.6116494160738694
-throughput;2;Tokens per euro;CMP_tiles;Compute tiles per chiplet;0.006741383588047324;0.6166331408414123;0.609891757253365
-throughput;2;Tokens per euro;CMP_macs_tile;Native MAC units per compute tile;-0.0;0.6081312791351362;0.6081312791351362
-throughput;2;Tokens per euro;CMP_eff;Compute utilization efficiency;-0.0;0.6081312791351362;0.6081312791351362
-throughput;2;Tokens per euro;MIF_rate_conn;Data rate per vertical connection;0.54519275860895;-0.0320799948776267;-0.5772727534865767
+throughput;2;Throughput;LOG_area;Logic die area;3.067646123065993;0.015010094204197298;-3.0526360288617957
+throughput;2;Throughput;MEM_layers;Number of stacked memory layers;2.9483625516991276;0.014262703621415691;-2.934099848077712
+throughput;2;Interactivity;LOG_area;Logic die area;-0.41879148995389814;-2.8286477229049476;-2.4098562329510496
+throughput;2;Interactivity;MEM_layers;Number of stacked memory layers;-0.364476507975375;-2.6878021931337472;-2.3233256851583723
+throughput;2;Tokens per euro;LOG_area;Logic die area;1.7514992988570304;-0.46079015854180566;-2.212289457398836
+throughput;2;Throughput;EXT_model_layers;Model layers per stack;-3.067637874051843;-0.8720894441989939;2.195548429852849
+throughput;2;Throughput;MEM_storage_density;Memory areal storage density per layer;2.1922734068061316;0.015010094204197301;-2.177263312601934
+throughput;2;Throughput;CMP_bytes_weight;Bytes per weight;-2.1861458372966207;-0.009731648213302193;2.1764141890833186
+throughput;2;Tokens per euro;MEM_layers;Number of stacked memory layers;1.834167816810021;-0.2734101355472216;-2.107577952357243
+throughput;2;Tokens per euro;EXT_model_layers;Model layers per stack;-2.8180669173487645;-1.2046670104341404;1.613399906914624
+throughput;2;Tokens per euro;MEM_storage_density;Memory areal storage density per layer;1.901282144183181;0.3021122421508638;-1.5991699020323173
+throughput;2;Tokens per euro;CMP_bytes_weight;Bytes per weight;-1.8972937156109921;-0.2986055356815172;1.598688179929475
+throughput;2;Interactivity;EXT_model_layers;Model layers per stack;0.41879973896804856;1.9715683729101514;1.5527686339421027
+throughput;2;Interactivity;MEM_storage_density;Memory areal storage density per layer;-1.2941642062137595;-2.828647722904948;-1.5344835166911885
+throughput;2;Interactivity;CMP_bytes_weight;Bytes per weight;0.30029177572327076;1.8339261688958428;1.533634393172572
+throughput;2;Throughput;EXT_weights_layer;Weights per model layer on stack;-2.1883643316332604;-0.849610283752261;1.3387540478809994
+throughput;2;Tokens per euro;EXT_weights_layer;Weights per model layer on stack;-2.0518446774803145;-1.0277700780527232;1.0240745994275913
+throughput;2;Interactivity;CMP_bytes_kv;Bytes per KV element;0.12077189234543169;0.9947215540091051;0.8739496616636734
+throughput;2;Throughput;CMP_bytes_kv;Bytes per KV element;-0.879228107654568;-0.005278445990895109;0.8739496616636729
+throughput;2;Interactivity;MIF_rate_conn;Data rate per vertical connection;0.8704499221550035;0.0;-0.8704499221550035
+throughput;2;Interactivity;MIF_eff;Memory bandwidth utilization efficiency;0.8704499221550035;0.0;-0.8704499221550035
+throughput;2;Throughput;MIF_rate_conn;Data rate per vertical connection;0.8704499221550034;0.0;-0.8704499221550034
+throughput;2;Throughput;MIF_eff;Memory bandwidth utilization efficiency;0.8704499221550034;0.0;-0.8704499221550034
+throughput;2;Interactivity;CMP_freq;Requested logic clock frequency;0.02152075856347047;0.882063620992843;0.8605428624293725
+throughput;2;Throughput;CMP_freq;Requested logic clock frequency;0.021520758563470466;0.882063620992843;0.8605428624293725
+throughput;2;Interactivity;CMP_tiles;Compute tiles per chiplet;0.010707898571318165;0.8695303373954322;0.858822438824114
+throughput;2;Throughput;CMP_tiles;Compute tiles per chiplet;0.010707898571318163;0.8695303373954322;0.858822438824114
+throughput;2;Interactivity;CMP_macs_tile;Native MAC units per compute tile;0.0;0.8570793499947966;0.8570793499947966
+throughput;2;Interactivity;CMP_eff;Compute utilization efficiency;0.0;0.8570793499947966;0.8570793499947966
+throughput;2;Throughput;CMP_macs_tile;Native MAC units per compute tile;0.0;0.8570793499947966;0.8570793499947966
+throughput;2;Throughput;CMP_eff;Compute utilization efficiency;0.0;0.8570793499947966;0.8570793499947966
+throughput;2;Interactivity;EXT_kv_elements_layer;KV elements per token per model layer;0.12072645758141731;0.9775208395532673;0.85679438197185
+throughput;2;Interactivity;EXT_context_length;Context length per user;0.12072645758141731;0.9775208395532673;0.85679438197185
+throughput;2;Throughput;EXT_kv_elements_layer;KV elements per token per model layer;-0.8792735424185825;-0.022479160446732982;0.8567943819718495
+throughput;2;Throughput;EXT_context_length;Context length per user;-0.8792735424185825;-0.022479160446732982;0.8567943819718495
+throughput;2;Interactivity;MIF_conn_density;Vertical signal connection density;0.9187797057895423;0.10563414732840054;-0.8131455584611418
+throughput;2;Throughput;MIF_conn_density;Vertical signal connection density;0.7885807907805007;-0.0005605429370862062;-0.7891413337175869
+throughput;2;Interactivity;EXT_weights_layer;Weights per model layer on stack;0.29807328138663114;0.9940475333568841;0.695974251970253
+throughput;2;Users that fit;EXT_model_layers;Model layers per stack;-3.4864376130198917;-2.8436578171091447;0.6427797959107471
+throughput;2;Users that fit;EXT_weights_layer;Weights per model layer on stack;-2.4864376130198917;-1.8436578171091447;0.6427797959107471
+throughput;2;Users that fit;LOG_area;Logic die area;3.4864376130198913;2.8436578171091442;-0.6427797959107471
+throughput;2;Users that fit;CMP_bytes_weight;Bytes per weight;-2.4864376130198917;-1.8436578171091447;0.6427797959107471
+throughput;2;Users that fit;MEM_storage_density;Memory areal storage density per layer;3.4864376130198913;2.8436578171091447;-0.6427797959107466
+throughput;2;Users that fit;MEM_layers;Number of stacked memory layers;3.312839059674503;2.702064896755162;-0.6107741629193408
+throughput;2;Tokens per euro;CMP_bytes_kv;Bytes per KV element;-0.7630570361693662;-0.16196364255365492;0.6010933936157112
+throughput;2;Tokens per euro;EXT_kv_elements_layer;KV elements per token per model layer;-0.76622223986845;-0.17689693238141724;0.5893253074870327
+throughput;2;Tokens per euro;EXT_context_length;Context length per user;-0.76622223986845;-0.17689693238141724;0.5893253074870327
+throughput;2;Tokens per euro;CMP_freq;Requested logic clock frequency;0.014201649300786339;0.5950321864404882;0.5808305371397018
+throughput;2;Tokens per euro;CMP_tiles;Compute tiles per chiplet;0.006741383588047324;0.5862323744640312;0.5794909908759839
+throughput;2;Tokens per euro;CMP_macs_tile;Native MAC units per compute tile;-0.0;0.5781780219054452;0.5781780219054452
+throughput;2;Tokens per euro;CMP_eff;Compute utilization efficiency;-0.0;0.5781780219054452;0.5781780219054452
+throughput;2;Tokens per euro;MIF_rate_conn;Data rate per vertical connection;0.54519275860895;-0.030192140330324007;-0.575384898939274
 throughput;2;Tokens per euro;MIF_eff;Memory bandwidth utilization efficiency;0.5744139776432046;-0.0;-0.5744139776432046
-throughput;2;Tokens per euro;MIF_conn_density;Vertical signal connection density;0.5034117398936252;-0.009198693369477007;-0.5126104332631022
-throughput;2;Interactivity;EXT_weights_layer;Weights per model layer on stack;0.29807328138663114;0.5217691329259315;0.22369585153930038
-throughput;2;Interactivity;MEM_temp_ref;Reference temperature for refresh and leakage;0.21426863866561258;-0.0;-0.21426863866561258
-throughput;2;Throughput;MEM_temp_ref;Reference temperature for refresh and leakage;0.21426863866561255;-0.0;-0.21426863866561255
-throughput;2;Interactivity;EXT_temp_top;Top-of-stack boundary temperature;-0.19931201164721157;-0.0;0.19931201164721157
-throughput;2;Throughput;EXT_temp_top;Top-of-stack boundary temperature;-0.19931201164721155;-0.0;0.19931201164721155
-throughput;2;Tokens per joule;CMP_voltage;Core supply voltage;-0.890150869765999;-1.0692092959500474;-0.17905842618404844
-throughput;2;Tokens per euro;MEM_temp_ref;Reference temperature for refresh and leakage;0.33720878028553897;0.18550378277808757;-0.1517049975074514
-throughput;2;Tokens per euro;EXT_temp_top;Top-of-stack boundary temperature;-0.31367054349330525;-0.17255503345670778;0.14111551003659747
-throughput;2;Tokens per euro;EXT_wafer_diameter;Silicon wafer diameter;1.330923822133284;1.4607733780634693;0.12984955593018532
-throughput;2;Tokens per joule;CMP_bytes_kv;Bytes per KV element;-0.5512513123374259;-0.4234993350242536;0.12775197731317228
-throughput;2;Tokens per joule;EXT_kv_elements_layer;KV elements per token per model layer;-0.5601045492881003;-0.43488696294221174;0.12521758634588853
-throughput;2;Tokens per joule;EXT_context_length;Context length per user;-0.5601045492881003;-0.43488696294221174;0.12521758634588853
-throughput;2;Tokens per joule;MIF_energy_bit;3D main memory access energy per bit;-0.5163326364218452;-0.4233402731190399;0.09299236330280536
-throughput;2;Throughput;MEM_ecc_overhead;Memory ECC parity overhead fraction;-0.09280979784730714;-0.00028148223558007964;0.09252831561172706
-throughput;2;Tokens per joule;CMP_cap_op;Effective switched capacitance per FLOP;-0.4411401974328313;-0.5326204957803375;-0.09148029834750626
-throughput;2;Throughput;MIF_area_tsv;Silicon area per vertical TSV with keep-out zone;-0.08186913137450283;-0.0004683485936542502;0.08140078278084859
-throughput;2;Interactivity;MIF_area_tsv;Silicon area per vertical TSV with keep-out zone;0.048329783634538735;0.11893463648097269;0.07060485284643395
-throughput;2;Tokens per euro;MEM_ecc_overhead;Memory ECC parity overhead fraction;-0.07502109460079956;-0.0055285076311503215;0.06949258696964924
-throughput;2;Tokens per euro;MEM_cost_wafer;Processed 300 mm DRAM wafer cost;-0.5093428666636417;-0.5727456379966196;-0.06340277133297789
-throughput;2;Tokens per euro;MIF_area_tsv;Silicon area per vertical TSV with keep-out zone;-0.07100223774957937;-0.009198693369477007;0.06180354438010236
-throughput;2;Interactivity;MEM_ecc_overhead;Memory ECC parity overhead fraction;0.01283982678965928;0.07148091788502903;0.058641091095369746
-throughput;2;Tokens per euro;STK_lifetime;Economic service STK_lifetime;0.5844243806850862;0.6415998975525342;0.05717551686744804
-throughput;2;Tokens per euro;MIF_energy_bit;3D main memory access energy per bit;-0.18459891900165978;-0.1285872012744441;0.05601171772721569
-throughput;2;Tokens per euro;EXT_util_system;System utilization duty cycle;0.6457948454162177;0.6962556849905788;0.050460839574361094
-throughput;2;Tokens per euro;EXT_eff_power_delivery;Power delivery and converter efficiency;0.35420515458378216;0.3037443150094213;-0.05046083957436087
-throughput;2;Tokens per euro;EXT_pue;Data center Power Usage Effectiveness;-0.35420515458378216;-0.3037443150094213;0.05046083957436087
-throughput;2;Tokens per euro;EXT_cost_energy;Electricity price per joule;-0.35420515458378216;-0.3037443150094213;0.05046083957436087
-throughput;2;Tokens per joule;MEM_temp_ref;Reference temperature for refresh and leakage;0.5613560258166844;0.6107234723795038;0.04936744656281933
-throughput;2;Tokens per joule;EXT_temp_top;Top-of-stack boundary temperature;-0.5221716040788172;-0.5680930471121924;-0.0459214430333752
-throughput;2;Tokens per joule;CMP_freq;Requested logic clock frequency;0.0008572838286529204;0.03581776363234103;0.03496047980368811
-throughput;2;Tokens per joule;CMP_macs_tile;Native MAC units per compute tile;-0.0;0.03480365156917344;0.03480365156917344
-throughput;2;Tokens per joule;CMP_eff;Compute utilization efficiency;-0.0;0.03480365156917344;0.03480365156917344
-throughput;2;Tokens per joule;CMP_tiles;Compute tiles per chiplet;-0.0004904562011633227;0.03420207166244124;0.034692527863604564
+throughput;2;Tokens per joule;LOG_area;Logic die area;1.3646508770258867;0.8167389498356167;-0.54791192719027
+throughput;2;Tokens per joule;MEM_layers;Number of stacked memory layers;1.323533822194292;0.803900771765938;-0.5196330504283541
+throughput;2;Tokens per euro;MIF_conn_density;Vertical signal connection density;0.5034117398936252;-0.011282199914347611;-0.5146939398079728
+throughput;2;Tokens per joule;EXT_model_layers;Model layers per stack;-2.363043506992609;-1.8509538887312658;0.5120896182613432
+throughput;2;Tokens per joule;MEM_storage_density;Memory areal storage density per layer;1.3707402956776749;0.8600282587040022;-0.5107120369736726
+throughput;2;Tokens per joule;CMP_bytes_weight;Bytes per weight;-1.370651997222352;-0.8599645144810258;0.5106874827413262
+throughput;2;Tokens per joule;EXT_weights_layer;Weights per model layer on stack;-1.8029389577045087;-1.3739820568098629;0.4289569008946459
+throughput;2;Interactivity;MEM_temp_ref;Reference temperature for refresh and leakage;0.21426863866561258;0.0;-0.21426863866561258
+throughput;2;Throughput;MEM_temp_ref;Reference temperature for refresh and leakage;0.21426863866561255;0.0;-0.21426863866561255
+throughput;2;Interactivity;EXT_temp_top;Top-of-stack boundary temperature;-0.19931201164721157;0.0;0.19931201164721157
+throughput;2;Throughput;EXT_temp_top;Top-of-stack boundary temperature;-0.19931201164721155;0.0;0.19931201164721155
+throughput;2;Tokens per euro;MEM_temp_ref;Reference temperature for refresh and leakage;0.33720878028553897;0.19622263578351362;-0.14098614450202535
+throughput;2;Tokens per euro;EXT_temp_top;Top-of-stack boundary temperature;-0.31367054349330525;-0.18252567670327396;0.1311448667900313
+throughput;2;Throughput;MEM_ecc_overhead;Memory ECC parity overhead fraction;-0.09280979784730714;-0.0004548513395211304;0.09235494650778601
+throughput;2;Tokens per joule;CMP_voltage;Core supply voltage;-0.890150869765999;-0.9821288843604907;-0.09197801459449173
+throughput;2;Tokens per joule;CMP_bytes_kv;Bytes per KV element;-0.5512513123374259;-0.4664447526545084;0.08480655968291745
+throughput;2;Tokens per joule;EXT_kv_elements_layer;KV elements per token per model layer;-0.5601045492881003;-0.47697183192140297;0.0831327173666973
+throughput;2;Tokens per joule;EXT_context_length;Context length per user;-0.5601045492881003;-0.47697183192140297;0.0831327173666973
+throughput;2;Throughput;MIF_area_tsv;Silicon area per vertical TSV with keep-out zone;-0.08186913137450283;-0.0005605429370862062;0.08130858843741662
+throughput;2;Tokens per euro;MIF_yield_bond;Yield per 3D vertical bonding step;2.337697522740344;2.41537122642592;0.07767370368557636
+throughput;2;Interactivity;MEM_ecc_overhead;Memory ECC parity overhead fraction;0.01283982678965928;0.08571659766378631;0.07287677087412703
+throughput;2;Tokens per euro;MEM_ecc_overhead;Memory ECC parity overhead fraction;-0.07502109460079956;-0.009154916428814056;0.0658661781719855
+throughput;2;Tokens per euro;MIF_area_tsv;Silicon area per vertical TSV with keep-out zone;-0.07100223774957937;-0.011282199914347611;0.059720037835231755
+throughput;2;Tokens per euro;EXT_wafer_diameter;Silicon wafer diameter;1.330923822133284;1.3882546120896222;0.057330789956338224
+throughput;2;Interactivity;MIF_area_tsv;Silicon area per vertical TSV with keep-out zone;0.048329783634538735;0.10563414732840054;0.057304363693861805
+throughput;2;Tokens per joule;MIF_energy_bit;3D main memory access energy per bit;-0.5163326364218452;-0.46622181971520804;0.050110816706637196
+throughput;2;Tokens per joule;CMP_cap_op;Effective switched capacitance per FLOP;-0.4411401974328313;-0.48834623687466794;-0.047206039441836656
+throughput;2;Tokens per joule;CMP_freq;Requested logic clock frequency;0.0008572838286529204;0.037253584865097146;0.03639630103644423
+throughput;2;Tokens per joule;CMP_tiles;Compute tiles per chiplet;-0.0004904562011633227;0.03570890361327591;0.03619935981443923
+throughput;2;Tokens per joule;CMP_macs_tile;Native MAC units per compute tile;-0.0;0.03619838472106373;0.03619838472106373
+throughput;2;Tokens per joule;CMP_eff;Compute utilization efficiency;-0.0;0.03619838472106373;0.03619838472106373
 throughput;2;Tokens per joule;MIF_rate_conn;Data rate per vertical connection;0.03467455107192756;-0.0;-0.03467455107192756
 throughput;2;Tokens per joule;MIF_eff;Memory bandwidth utilization efficiency;0.03467455107192756;-0.0;-0.03467455107192756
-throughput;2;Users that fit;MEM_ecc_overhead;Memory ECC parity overhead fraction;-0.10564962463696642;-0.0717624001206091;0.033887224516357325
-throughput;2;Tokens per joule;MEM_ecc_overhead;Memory ECC parity overhead fraction;-0.0425883286893819;-0.017555963225973255;0.025032365463408646
-throughput;2;Tokens per joule;MIF_area_tsv;Silicon area per vertical TSV with keep-out zone;-0.05118947162281773;-0.029210762342375674;0.021978709280442054
-throughput;2;Tokens per euro;EXT_data_act_c2c;Activation data sent off-chiplet per user;-0.06440084504290931;-0.0803509004150369;-0.015950055372127583
-throughput;2;Tokens per euro;EXT_bw_c2c;Chiplet-to-chiplet link bandwidth;0.06402405480498521;0.07996440044439586;0.015940345639410644
-throughput;2;Interactivity;EXT_bw_c2c;Chiplet-to-chiplet link bandwidth;0.09702015565447018;0.11285271500550802;0.015832559351037834
-throughput;2;Throughput;EXT_bw_c2c;Chiplet-to-chiplet link bandwidth;0.09702015565447017;0.11285271500550799;0.01583255935103782
-throughput;2;Interactivity;EXT_data_act_c2c;Activation data sent off-chiplet per user;-0.09702556427178853;-0.11285271500550802;-0.015827150733719486
-throughput;2;Throughput;EXT_data_act_c2c;Activation data sent off-chiplet per user;-0.09702556427178852;-0.11285271500550799;-0.015827150733719472
-throughput;2;Tokens per joule;MIF_conn_density;Vertical signal connection density;-0.016514920550890173;-0.029210762342375674;-0.012695841791485502
-throughput;2;Users that fit;MIF_conn_density;Vertical signal connection density;-0.13019891500904157;-0.11940298507462692;0.010795929934414653
-throughput;2;Users that fit;MIF_area_tsv;Silicon area per vertical TSV with keep-out zone;-0.13019891500904157;-0.11940298507462692;0.010795929934414653
-throughput;2;Interactivity;MEM_refresh_temp_coeff;DRAM refresh thermal scaling coefficient;0.009626409591965823;-0.0;-0.009626409591965823
-throughput;2;Throughput;MEM_refresh_temp_coeff;DRAM refresh thermal scaling coefficient;0.00962640959196582;-0.0;-0.00962640959196582
-throughput;2;Tokens per joule;EXT_voltage_droop;Voltage margin for power delivery droop;-0.047474713054186615;-0.057024495784002524;-0.009549782729815909
-throughput;2;Interactivity;MEM_refresh_share_ref;Baseline DRAM refresh share at MEM_temp_ref;-0.008519443237717556;-0.0;0.008519443237717556
-throughput;2;Throughput;MEM_refresh_share_ref;Baseline DRAM refresh share at MEM_temp_ref;-0.008519443237717556;-0.0;0.008519443237717556
-throughput;2;Tokens per euro;LOG_cost_wafer;Processed 300 mm logic wafer cost;-0.06924700232984911;-0.06229347046880939;0.006953531861039718
-throughput;2;Tokens per euro;EXT_cost_overhead_hour;Operating overhead per hour;-0.06137046473113188;-0.054655787438044626;0.006714677293087251
-throughput;2;Tokens per euro;CMP_voltage;Core supply voltage;-0.3182461783665753;-0.32476624520005276;-0.006520066833477445
-throughput;2;Tokens per euro;MEM_refresh_temp_coeff;DRAM refresh thermal scaling coefficient;0.006414866154977149;6.938476620653187e-05;-0.006345481388770617
-throughput;2;Tokens per joule;LOG_current_leak_density_ref;Baseline logic leakage current density at MEM_temp_ref;-0.05511608001680604;-0.06074031327831193;-0.005624233261505893
-throughput;2;Tokens per euro;MEM_refresh_share_ref;Baseline DRAM refresh share at MEM_temp_ref;-0.005677203692900721;-6.888573003216946e-05;0.005608317962868551
-throughput;2;Interactivity;LOG_hotspot_factor;Thermal hotspot peaking factor;-0.005213398992239602;-0.0;0.005213398992239602
-throughput;2;Throughput;LOG_hotspot_factor;Thermal hotspot peaking factor;-0.005213398992239602;-0.0;0.005213398992239602
-throughput;2;Tokens per joule;LOG_hotspot_factor;Thermal hotspot peaking factor;-0.015862139882591973;-0.020667601259960647;-0.004805461377368675
-throughput;2;Interactivity;CMP_voltage;Core supply voltage;-0.004568249435809876;-0.0;0.004568249435809876
-throughput;2;Throughput;CMP_voltage;Core supply voltage;-0.004568249435809876;-0.0;0.004568249435809876
-throughput;2;Tokens per euro;MEM_defect_density;DRAM wafer fatal defect density;-0.03667268639978219;-0.041237685935756614;-0.004564999535974425
-throughput;2;Interactivity;MIF_res_thermal_bond;Specific thermal resistance per bond layer;-0.0045156136152336036;-0.0;0.0045156136152336036
-throughput;2;Throughput;MIF_res_thermal_bond;Specific thermal resistance per bond layer;-0.004515613615233603;-0.0;0.004515613615233603
-throughput;2;Tokens per euro;CMP_cap_op;Effective switched capacitance per FLOP;-0.15771616556840623;-0.161780447650777;-0.004064282082370779
-throughput;2;Tokens per joule;MIF_res_thermal_bond;Specific thermal resistance per bond layer;-0.013227796980275899;-0.017255809160031218;-0.004028012179755319
-throughput;2;Tokens per euro;EXT_data_act_noc;Activation data moved on NoC per user;-0.014825953219318138;-0.01837085051896641;-0.0035448972996482715
-throughput;2;Tokens per euro;NOC_width;On-chip NoC channel width;0.014170123232066375;0.01769812005701275;0.0035279968249463754
-throughput;2;Interactivity;NOC_width;On-chip NoC channel width;0.021472984893032048;0.024977125918878823;0.003504141025846775
-throughput;2;Throughput;NOC_width;On-chip NoC channel width;0.021472984893032048;0.024977125918878816;0.003504141025846768
-throughput;2;Interactivity;EXT_data_act_noc;Activation data moved on NoC per user;-0.021482398972989356;-0.024977125918878823;-0.0034947269458894675
-throughput;2;Throughput;EXT_data_act_noc;Activation data moved on NoC per user;-0.021482398972989356;-0.024977125918878816;-0.0034947269458894606
-throughput;2;Tokens per euro;MIF_rate_ref;Reference rated memory-connection speed;0.0292212190342545;0.0320799948776267;0.0028587758433721994
-throughput;2;Tokens per euro;LOG_hotspot_factor;Thermal hotspot peaking factor;-0.008985237905429506;-0.006277666387594599;0.0027075715178349067
-throughput;2;Interactivity;MIF_energy_bit;3D main memory access energy per bit;-0.002649816289731178;-0.0;0.002649816289731178
-throughput;2;Throughput;MIF_energy_bit;3D main memory access energy per bit;-0.002649816289731178;-0.0;0.002649816289731178
-throughput;2;Tokens per euro;MIF_res_thermal_bond;Specific thermal resistance per bond layer;-0.007601513870810664;-0.00524135393324698;0.0023601599375636835
-throughput;2;Interactivity;CMP_cap_op;Effective switched capacitance per FLOP;-0.00226392910065386;-0.0;0.00226392910065386
-throughput;2;Throughput;CMP_cap_op;Effective switched capacitance per FLOP;-0.00226392910065386;-0.0;0.00226392910065386
-throughput;2;Interactivity;EXT_sync_count;Inter-chiplet synchronizations per token;-0.006080595539251369;-0.0038918422711734946;0.002188753268077874
-throughput;2;Interactivity;EXT_latency_c2c;Inter-chiplet link latency per message;-0.006080595539251369;-0.0038918422711734946;0.002188753268077874
-throughput;2;Throughput;EXT_sync_count;Inter-chiplet synchronizations per token;-0.006080595539251368;-0.0038918422711734938;0.002188753268077874
-throughput;2;Throughput;EXT_latency_c2c;Inter-chiplet link latency per message;-0.006080595539251368;-0.0038918422711734938;0.002188753268077874
-throughput;2;Tokens per euro;LOG_leak_temp_coeff;CMOS leakage thermal exponent;0.008138132732047387;0.006601698167660659;-0.001536434564386728
-throughput;2;Tokens per euro;LOG_current_leak_density_ref;Baseline logic leakage current density at MEM_temp_ref;-0.019705066217040153;-0.018449524850178516;0.0012555413668616372
-throughput;2;Tokens per euro;EXT_sync_count;Inter-chiplet synchronizations per token;-0.004012613455687041;-0.0027576548231325686;0.0012549586325544724
-throughput;2;Tokens per euro;EXT_latency_c2c;Inter-chiplet link latency per message;-0.004012613455687041;-0.0027576548231325686;0.0012549586325544724
-throughput;2;Tokens per euro;LOG_defect_density;Logic wafer fatal defect density;-0.010802532363456461;-0.009717781393134263;0.0010847509703221982
-throughput;2;Tokens per joule;LOG_leak_temp_coeff;CMOS leakage thermal exponent;0.02276277429908005;0.021734392518443984;-0.0010283817806360646
-throughput;2;Tokens per joule;EXT_data_act_c2c;Activation data sent off-chiplet per user;-0.004918719391973859;-0.005848853585211112;-0.0009301341932372535
-throughput;2;Tokens per joule;MEM_conductivity_si;Thermal conductivity of silicon;0.0026343429023160713;0.0034117920999294266;0.0007774491976133553
-throughput;2;Tokens per euro;MIF_cost_bond;3D bonding process cost per memory layer;-0.00583451169159543;-0.006560789087104932;-0.0007262773955095019
-throughput;2;Tokens per joule;EXT_bw_c2c;Chiplet-to-chiplet link bandwidth;0.003864817787470855;0.004576401883097637;0.0007115840956267816
-throughput;2;Interactivity;MEM_conductivity_si;Thermal conductivity of silicon;0.0006977853770059988;-0.0;-0.0006977853770059988
-throughput;2;Throughput;MEM_conductivity_si;Thermal conductivity of silicon;0.0006977853770059987;-0.0;-0.0006977853770059987
-throughput;2;Interactivity;MEM_thickness;Memory die thickness;-0.000693591390578295;-0.0;0.000693591390578295
-throughput;2;Throughput;MEM_thickness;Memory die thickness;-0.0006935913905782949;-0.0;0.0006935913905782949
-throughput;2;Tokens per joule;MEM_thickness;Memory die thickness;-0.0018171194299849043;-0.0023794481510811634;-0.000562328721096259
-throughput;2;Tokens per joule;EXT_data_act_noc;Activation data moved on NoC per user;-0.0026897708377691216;-0.003227664041024397;-0.0005378932032552752
-throughput;2;Tokens per joule;NOC_energy_bit_hop;On-chip NoC energy per bit per hop;-0.0018343900830706569;-0.002214791944115209;-0.0003804018610445521
-throughput;2;Tokens per euro;MEM_thickness;Memory die thickness;-0.0010915508134555266;-0.000722743848750582;0.00036880696470494457
-throughput;2;Tokens per euro;EXT_voltage_droop;Voltage margin for power delivery droop;-0.016973129512884023;-0.017320866410669482;-0.00034773689778545835
-throughput;2;Tokens per euro;MEM_conductivity_si;Thermal conductivity of silicon;0.0013837240346188395;0.0010363124543476187;-0.0003474115802712208
-throughput;2;Tokens per joule;MEM_refresh_temp_coeff;DRAM refresh thermal scaling coefficient;0.0005595075567244698;0.00022843148917661138;-0.0003310760675478584
-throughput;2;Interactivity;LOG_current_leak_density_ref;Baseline logic leakage current density at MEM_temp_ref;-0.00028285542371824527;-0.0;0.00028285542371824527
-throughput;2;Throughput;LOG_current_leak_density_ref;Baseline logic leakage current density at MEM_temp_ref;-0.00028285542371824527;-0.0;0.00028285542371824527
-throughput;2;Tokens per joule;MEM_refresh_share_ref;Baseline DRAM refresh share at MEM_temp_ref;-0.000495168299774655;-0.0002267885409807022;0.0002683797587939528
-throughput;2;Interactivity;EXT_voltage_droop;Voltage margin for power delivery droop;-0.00024363996990986006;-0.0;0.00024363996990986006
-throughput;2;Throughput;EXT_voltage_droop;Voltage margin for power delivery droop;-0.00024363996990986003;-0.0;0.00024363996990986003
-throughput;2;Tokens per joule;EXT_energy_bit_c2c;Inter-chiplet link energy per bit;-0.0010539016045030007;-0.0012724517021134765;-0.00021855009761047577
-throughput;2;Tokens per joule;LOG_thickness;Logic die silicon thickness;-0.0008172234723311676;-0.0010323439488482632;-0.0002151204765170956
-throughput;2;Tokens per joule;NOC_width;On-chip NoC channel width;0.0008553807546984645;0.0010128720969091874;0.00015749134221072292
-throughput;2;Tokens per joule;SRM_storage_density;On-die SRAM areal density;-0.0015100295895015352;-0.0016641181720085457;-0.00015408858250701043
-throughput;2;Tokens per joule;SRM_capacity;On-die SRAM buffer capacity per chiplet;0.001280921651784062;0.001411631276945177;0.00013070962516111505
-throughput;2;Interactivity;LOG_leak_temp_coeff;CMOS leakage thermal exponent;0.0001168184342465178;-0.0;-0.0001168184342465178
-throughput;2;Throughput;LOG_leak_temp_coeff;CMOS leakage thermal exponent;0.00011681843424651779;-0.0;-0.00011681843424651779
-throughput;2;Tokens per joule;EXT_sync_count;Inter-chiplet synchronizations per token;-0.00024222176969298473;-0.0001578219389551069;8.439983073787782e-05
-throughput;2;Tokens per joule;EXT_latency_c2c;Inter-chiplet link latency per message;-0.00024222176969298473;-0.0001578219389551069;8.439983073787782e-05
-throughput;2;Tokens per joule;MEM_power_refresh_byte;DRAM full-duty refresh power per byte;-0.00015582638832428987;-0.00022678854098070268;-7.096215265641281e-05
-throughput;2;Tokens per euro;SRM_storage_density;On-die SRAM areal density;-0.0005398648278641137;-0.000505466434251466;3.439839361264762e-05
-throughput;2;Tokens per euro;SRM_capacity;On-die SRAM buffer capacity per chiplet;0.0004579543022571452;0.0004287749752615875;-2.9179326995557692e-05
-throughput;2;Tokens per joule;SRM_current_leak_byte_ref;Baseline SRAM leakage current per byte at MEM_temp_ref;-0.00022910793771746942;-0.00025248689506336425;-2.337895734589484e-05
-throughput;2;Tokens per euro;LOG_thickness;Logic die silicon thickness;-0.0002921732211633132;-0.0003135686055970368;-2.1395384433723578e-05
-throughput;2;Interactivity;NOC_cycles_hop;NoC router latency per hop;-4.7773670438414595e-05;-3.0577200680613697e-05;1.71964697578009e-05
-throughput;2;Throughput;NOC_cycles_hop;NoC router latency per hop;-4.777367043841459e-05;-3.057720068061369e-05;1.71964697578009e-05
-throughput;2;Tokens per euro;NOC_energy_bit_hop;On-chip NoC energy per bit per hop;-0.0006558299872517634;-0.0006727304619536588;-1.6900474701895337e-05
-throughput;2;Tokens per euro;MEM_power_refresh_byte;DRAM full-duty refresh power per byte;-5.5710952218591466e-05;-6.88857300321696e-05;-1.317477781357814e-05
-throughput;2;Tokens per euro;NOC_cycles_hop;NoC router latency per hop;-3.152606871996325e-05;-2.1666182506764766e-05;9.859886213198483e-06
-throughput;2;Tokens per euro;EXT_energy_bit_c2c;Inter-chiplet link energy per bit;-0.0003767902379241075;-0.0003864999706410301;-9.709732716922615e-06
-throughput;2;Interactivity;NOC_energy_bit_hop;On-chip NoC energy per bit per hop;-9.41407995730618e-06;-0.0;9.41407995730618e-06
-throughput;2;Throughput;NOC_energy_bit_hop;On-chip NoC energy per bit per hop;-9.414079957306179e-06;-0.0;9.414079957306179e-06
-throughput;2;Interactivity;SRM_storage_density;On-die SRAM areal density;-7.749463663513567e-06;-0.0;7.749463663513567e-06
-throughput;2;Throughput;SRM_storage_density;On-die SRAM areal density;-7.749463663513567e-06;-0.0;7.749463663513567e-06
-throughput;2;Interactivity;SRM_capacity;On-die SRAM buffer capacity per chiplet;6.573682969739102e-06;-0.0;-6.573682969739102e-06
-throughput;2;Throughput;SRM_capacity;On-die SRAM buffer capacity per chiplet;6.573682969739101e-06;-0.0;-6.573682969739101e-06
-throughput;2;Interactivity;EXT_energy_bit_c2c;Inter-chiplet link energy per bit;-5.408617318360401e-06;-0.0;5.408617318360401e-06
-throughput;2;Throughput;EXT_energy_bit_c2c;Inter-chiplet link energy per bit;-5.4086173183604e-06;-0.0;5.4086173183604e-06
-throughput;2;Tokens per euro;SRM_current_leak_byte_ref;Baseline SRAM leakage current per byte at MEM_temp_ref;-8.191052560696723e-05;-7.669145898987722e-05;5.21906661709001e-06
-throughput;2;Interactivity;LOG_thickness;Logic die silicon thickness;-4.193986427703926e-06;-0.0;4.193986427703926e-06
-throughput;2;Throughput;LOG_thickness;Logic die silicon thickness;-4.193986427703926e-06;-0.0;4.193986427703926e-06
-throughput;2;Interactivity;SRM_current_leak_byte_ref;Baseline SRAM leakage current per byte at MEM_temp_ref;-1.1757806937744475e-06;-0.0;1.1757806937744475e-06
-throughput;2;Throughput;SRM_current_leak_byte_ref;Baseline SRAM leakage current per byte at MEM_temp_ref;-1.1757806937744473e-06;-0.0;1.1757806937744473e-06
-throughput;2;Interactivity;MEM_power_refresh_byte;DRAM full-duty refresh power per byte;-7.997001797390609e-07;-0.0;7.997001797390609e-07
-throughput;2;Throughput;MEM_power_refresh_byte;DRAM full-duty refresh power per byte;-7.997001797390608e-07;-0.0;7.997001797390608e-07
-throughput;2;Tokens per joule;NOC_cycles_hop;NoC router latency per hop;-1.9030739544546246e-06;-1.2399662583907272e-06;6.631076960638974e-07
+throughput;2;Tokens per euro;MIF_energy_bit;3D main memory access energy per bit;-0.18459891900165978;-0.15840285035656246;0.026196068645097326
+throughput;2;Users that fit;MIF_conn_density;Vertical signal connection density;-0.13019891500904157;-0.10619469026548672;0.024004224743554847
+throughput;2;Users that fit;MIF_area_tsv;Silicon area per vertical TSV with keep-out zone;-0.13019891500904157;-0.10619469026548672;0.024004224743554847
+throughput;2;Users that fit;MEM_ecc_overhead;Memory ECC parity overhead fraction;-0.10564962463696642;-0.08617144900330742;0.019478175633659
+throughput;2;Tokens per euro;STK_lifetime;Economic service STK_lifetime;0.5844243806850862;0.60384280660648;0.019418425921393867
+throughput;2;Tokens per joule;MIF_area_tsv;Silicon area per vertical TSV with keep-out zone;-0.05118947162281773;-0.03211723787691295;0.019072233745904776
+throughput;2;Tokens per euro;MEM_cost_wafer;Processed 300 mm DRAM wafer cost;-0.5093428666636417;-0.5263219950335644;-0.016979128369922658
+throughput;2;Tokens per joule;MEM_ecc_overhead;Memory ECC parity overhead fraction;-0.0425883286893819;-0.02606146238496977;0.016526866304412132
+throughput;2;Tokens per joule;MEM_temp_ref;Reference temperature for refresh and leakage;0.5613560258166844;0.5775355312002071;0.01617950538352264
+throughput;2;Throughput;EXT_bw_c2c;Chiplet-to-chiplet link bandwidth;0.09702015565447017;0.11269908111464978;0.015678925460179613
+throughput;2;Interactivity;EXT_bw_c2c;Chiplet-to-chiplet link bandwidth;0.09702015565447018;0.11269908111464978;0.0156789254601796
+throughput;2;Throughput;EXT_data_act_c2c;Activation data sent off-chiplet per user;-0.09702556427178852;-0.1126990811146498;-0.01567351684286128
+throughput;2;Interactivity;EXT_data_act_c2c;Activation data sent off-chiplet per user;-0.09702556427178853;-0.1126990811146498;-0.015673516842861265
+throughput;2;Tokens per joule;MIF_conn_density;Vertical signal connection density;-0.016514920550890173;-0.03211723787691295;-0.01560231732602278
+throughput;2;Tokens per euro;CMP_voltage;Core supply voltage;-0.3182461783665753;-0.33368668758412834;-0.015440509217553022
+throughput;2;Tokens per joule;EXT_temp_top;Top-of-stack boundary temperature;-0.5221716040788172;-0.5372217289385705;-0.015050124859753211
+throughput;2;Tokens per euro;EXT_util_system;System utilization duty cycle;0.6457948454162177;0.6602414480443602;0.014446602628142569
+throughput;2;Tokens per euro;EXT_eff_power_delivery;Power delivery and converter efficiency;0.35420515458378216;0.33975855195563975;-0.014446602628142402
+throughput;2;Tokens per euro;EXT_pue;Data center Power Usage Effectiveness;-0.35420515458378216;-0.33975855195563975;0.014446602628142402
+throughput;2;Tokens per euro;EXT_cost_energy;Electricity price per joule;-0.35420515458378216;-0.33975855195563986;0.014446602628142291
+throughput;2;Tokens per euro;EXT_data_act_c2c;Activation data sent off-chiplet per user;-0.06440084504290931;-0.07642217570586174;-0.012021330662952426
+throughput;2;Tokens per euro;EXT_bw_c2c;Chiplet-to-chiplet link bandwidth;0.06402405480498521;0.07602578663203718;0.01200173182705197
+throughput;2;Interactivity;MEM_refresh_temp_coeff;DRAM refresh thermal scaling coefficient;0.009626409591965823;0.0;-0.009626409591965823
+throughput;2;Throughput;MEM_refresh_temp_coeff;DRAM refresh thermal scaling coefficient;0.00962640959196582;0.0;-0.00962640959196582
+throughput;2;Interactivity;MEM_refresh_share_ref;Baseline DRAM refresh share at MEM_temp_ref;-0.008519443237717556;0.0;0.008519443237717556
+throughput;2;Throughput;MEM_refresh_share_ref;Baseline DRAM refresh share at MEM_temp_ref;-0.008519443237717556;0.0;0.008519443237717556
+throughput;2;Tokens per euro;CMP_cap_op;Effective switched capacitance per FLOP;-0.15771616556840623;-0.16591981029352304;-0.00820364472511681
+throughput;2;Tokens per euro;MEM_refresh_temp_coeff;DRAM refresh thermal scaling coefficient;0.006414866154977149;6.27791563101121e-05;-0.006352086998667037
+throughput;2;Tokens per euro;MEM_refresh_share_ref;Baseline DRAM refresh share at MEM_temp_ref;-0.005677203692900721;-5.4085727745824494e-05;0.0056231179651548965
+throughput;2;Interactivity;LOG_hotspot_factor;Thermal hotspot peaking factor;-0.005213398992239602;0.0;0.005213398992239602
+throughput;2;Throughput;LOG_hotspot_factor;Thermal hotspot peaking factor;-0.005213398992239602;0.0;0.005213398992239602
+throughput;2;Tokens per euro;MEM_defect_density;DRAM wafer fatal defect density;-0.03667268639978219;-0.041684702006658296;-0.0050120156068761065
+throughput;2;Tokens per euro;EXT_cost_overhead_hour;Operating overhead per hour;-0.06137046473113188;-0.056398641437879996;0.004971823293251881
+throughput;2;Tokens per joule;EXT_voltage_droop;Voltage margin for power delivery droop;-0.047474713054186615;-0.05238020716589284;-0.004905494111706224
+throughput;2;Interactivity;CMP_voltage;Core supply voltage;-0.004568249435809876;6.025587202411528e-17;0.004568249435809936
+throughput;2;Throughput;CMP_voltage;Core supply voltage;-0.004568249435809876;6.025587202411528e-17;0.004568249435809936
+throughput;2;Interactivity;MIF_res_thermal_bond;Specific thermal resistance per bond layer;-0.0045156136152336036;0.0;0.0045156136152336036
+throughput;2;Throughput;MIF_res_thermal_bond;Specific thermal resistance per bond layer;-0.004515613615233603;0.0;0.004515613615233603
+throughput;2;Tokens per euro;LOG_hotspot_factor;Thermal hotspot peaking factor;-0.008985237905429506;-0.005348216974520639;0.003637020930908867
+throughput;2;Interactivity;NOC_width;On-chip NoC channel width;0.021472984893032048;0.024943122899658714;0.0034701380066266656
+throughput;2;Throughput;NOC_width;On-chip NoC channel width;0.021472984893032048;0.024943122899658714;0.0034701380066266656
+throughput;2;Interactivity;EXT_data_act_noc;Activation data moved on NoC per user;-0.021482398972989356;-0.024943122899658717;-0.0034607239266693617
+throughput;2;Throughput;EXT_data_act_noc;Activation data moved on NoC per user;-0.021482398972989356;-0.024943122899658717;-0.0034607239266693617
+throughput;2;Tokens per euro;MIF_res_thermal_bond;Specific thermal resistance per bond layer;-0.007601513870810664;-0.004442618203864328;0.003158895666946336
+throughput;2;Tokens per euro;LOG_cost_wafer;Processed 300 mm logic wafer cost;-0.06924700232984911;-0.07215897287247508;-0.0029119705426259718
+throughput;2;Tokens per euro;EXT_data_act_noc;Activation data moved on NoC per user;-0.014825953219318138;-0.017516349541515264;-0.002690396322197126
+throughput;2;Tokens per euro;NOC_width;On-chip NoC channel width;0.014170123232066375;0.016826406397910113;0.0026562831658437387
+throughput;2;Interactivity;MIF_energy_bit;3D main memory access energy per bit;-0.002649816289731178;0.0;0.002649816289731178
+throughput;2;Throughput;MIF_energy_bit;3D main memory access energy per bit;-0.002649816289731178;0.0;0.002649816289731178
+throughput;2;Tokens per joule;LOG_current_leak_density_ref;Baseline logic leakage current density at MEM_temp_ref;-0.05511608001680604;-0.05759949396172873;-0.0024834139449226925
+throughput;2;Interactivity;CMP_cap_op;Effective switched capacitance per FLOP;-0.00226392910065386;3.1734759266034063e-17;0.0022639291006538915
+throughput;2;Throughput;CMP_cap_op;Effective switched capacitance per FLOP;-0.00226392910065386;3.1734759266034063e-17;0.0022639291006538915
+throughput;2;Tokens per joule;LOG_leak_temp_coeff;CMOS leakage thermal exponent;0.02276277429908005;0.0243877980459164;0.001625023746836353
+throughput;2;Tokens per euro;LOG_defect_density;Logic wafer fatal defect density;-0.010802532363456461;-0.012382479744916724;-0.0015799473814602626
+throughput;2;Tokens per joule;EXT_data_act_c2c;Activation data sent off-chiplet per user;-0.004918719391973859;-0.005926476863839063;-0.0010077574718652038
+throughput;2;Tokens per euro;MIF_rate_ref;Reference rated memory-connection speed;0.0292212190342545;0.030192140330324007;0.0009709212960695053
+throughput;2;Tokens per joule;EXT_bw_c2c;Chiplet-to-chiplet link bandwidth;0.003864817787470855;0.0047597981399542895;0.0008949803524834344
+throughput;2;Interactivity;EXT_sync_count;Inter-chiplet synchronizations per token;-0.006080595539251369;-0.005237297892507438;0.0008432976467439308
+throughput;2;Interactivity;EXT_latency_c2c;Inter-chiplet link latency per message;-0.006080595539251369;-0.005237297892507438;0.0008432976467439308
+throughput;2;Throughput;EXT_sync_count;Inter-chiplet synchronizations per token;-0.006080595539251368;-0.005237297892507438;0.0008432976467439299
+throughput;2;Throughput;EXT_latency_c2c;Inter-chiplet link latency per message;-0.006080595539251368;-0.005237297892507438;0.0008432976467439299
+throughput;2;Tokens per euro;EXT_voltage_droop;Voltage margin for power delivery droop;-0.016973129512884023;-0.017796623337820176;-0.0008234938249361522
+throughput;2;Interactivity;MEM_conductivity_si;Thermal conductivity of silicon;0.0006977853770059988;0.0;-0.0006977853770059988
+throughput;2;Throughput;MEM_conductivity_si;Thermal conductivity of silicon;0.0006977853770059987;0.0;-0.0006977853770059987
+throughput;2;Interactivity;MEM_thickness;Memory die thickness;-0.000693591390578295;0.0;0.000693591390578295
+throughput;2;Throughput;MEM_thickness;Memory die thickness;-0.0006935913905782949;0.0;0.0006935913905782949
+throughput;2;Tokens per euro;MEM_thickness;Memory die thickness;-0.0010915508134555266;-0.0006027091611314809;0.0004888416523240458
+throughput;2;Tokens per euro;EXT_sync_count;Inter-chiplet synchronizations per token;-0.004012613455687041;-0.003533034059959432;0.00047957939572760904
+throughput;2;Tokens per euro;EXT_latency_c2c;Inter-chiplet link latency per message;-0.004012613455687041;-0.003533034059959432;0.00047957939572760904
+throughput;2;Tokens per euro;MEM_conductivity_si;Thermal conductivity of silicon;0.0013837240346188395;0.0009055987706563101;-0.0004781252639625294
+throughput;2;Tokens per euro;MIF_cost_bond;3D bonding process cost per memory layer;-0.00583451169159543;-0.005361838700440624;0.00047267299115480617
+throughput;2;Tokens per joule;EXT_data_act_noc;Activation data moved on NoC per user;-0.0026897708377691216;-0.003084148885921109;-0.0003943780481519875
+throughput;2;Tokens per joule;MEM_refresh_temp_coeff;DRAM refresh thermal scaling coefficient;0.0005595075567244698;0.00018477579430674284;-0.00037473176241772693
+throughput;2;Tokens per joule;MEM_refresh_share_ref;Baseline DRAM refresh share at MEM_temp_ref;-0.000495168299774655;-0.00015918871632372077;0.00033597958345093424
+throughput;2;Interactivity;LOG_current_leak_density_ref;Baseline logic leakage current density at MEM_temp_ref;-0.00028285542371824527;0.0;0.00028285542371824527
+throughput;2;Throughput;LOG_current_leak_density_ref;Baseline logic leakage current density at MEM_temp_ref;-0.00028285542371824527;0.0;0.00028285542371824527
+throughput;2;Interactivity;EXT_voltage_droop;Voltage margin for power delivery droop;-0.00024363996990986006;3.2136465079528153e-18;0.00024363996990986328
+throughput;2;Throughput;EXT_voltage_droop;Voltage margin for power delivery droop;-0.00024363996990986003;3.2136465079528153e-18;0.00024363996990986326
+throughput;2;Tokens per joule;NOC_width;On-chip NoC channel width;0.0008553807546984645;0.0010534622714595833;0.00019808151676111883
+throughput;2;Tokens per joule;NOC_energy_bit_hop;On-chip NoC energy per bit per hop;-0.0018343900830706569;-0.0020306866144615254;-0.00019629653139086847
+throughput;2;Tokens per joule;MIF_res_thermal_bond;Specific thermal resistance per bond layer;-0.013227796980275899;-0.013075809801674611;0.00015198717860128753
+throughput;2;Tokens per euro;LOG_leak_temp_coeff;CMOS leakage thermal exponent;0.008138132732047387;0.00828596294946714;0.00014783021741975218
+throughput;2;Tokens per euro;LOG_current_leak_density_ref;Baseline logic leakage current density at MEM_temp_ref;-0.019705066217040153;-0.019569920661814573;0.0001351455552255805
+throughput;2;Tokens per joule;LOG_hotspot_factor;Thermal hotspot peaking factor;-0.015862139882591973;-0.015741228421584874;0.0001209114610070984
+throughput;2;Interactivity;LOG_leak_temp_coeff;CMOS leakage thermal exponent;0.0001168184342465178;0.0;-0.0001168184342465178
+throughput;2;Throughput;LOG_leak_temp_coeff;CMOS leakage thermal exponent;0.00011681843424651779;0.0;-0.00011681843424651779
+throughput;2;Tokens per joule;EXT_energy_bit_c2c;Inter-chiplet link energy per bit;-0.0010539016045030007;-0.0011666787238847785;-0.00011277711938177779
+throughput;2;Tokens per joule;SRM_storage_density;On-die SRAM areal density;-0.0015100295895015352;-0.0014310433282417074;7.898626125982786e-05
+throughput;2;Tokens per joule;LOG_thickness;Logic die silicon thickness;-0.0008172234723311676;-0.0008914848729528835;-7.426140062171587e-05
+throughput;2;Tokens per joule;SRM_capacity;On-die SRAM buffer capacity per chiplet;0.001280921651784062;0.0012139195129222803;-6.70021388617817e-05
+throughput;2;Tokens per euro;SRM_storage_density;On-die SRAM areal density;-0.0005398648278641137;-0.00048620920898918195;5.3655618874931716e-05
+throughput;2;Tokens per euro;SRM_capacity;On-die SRAM buffer capacity per chiplet;0.0004579543022571452;0.00041243953590116964;-4.551476635597556e-05
+throughput;2;Tokens per joule;MEM_thickness;Memory die thickness;-0.0018171194299849043;-0.0017739337469573774;4.3185683027526954e-05
+throughput;2;Tokens per euro;NOC_energy_bit_hop;On-chip NoC energy per bit per hop;-0.0006558299872517634;-0.0006899431436051485;-3.4113156353385104e-05
+throughput;2;Tokens per joule;MEM_conductivity_si;Thermal conductivity of silicon;0.0026343429023160713;0.0026654186199102604;3.107571759418913e-05
+throughput;2;Tokens per joule;EXT_sync_count;Inter-chiplet synchronizations per token;-0.00024222176969298473;-0.00022119506672626217;2.1026702966722564e-05
+throughput;2;Tokens per joule;EXT_latency_c2c;Inter-chiplet link latency per message;-0.00024222176969298473;-0.00022119506672626217;2.1026702966722564e-05
+throughput;2;Tokens per euro;EXT_energy_bit_c2c;Inter-chiplet link energy per bit;-0.0003767902379241075;-0.0003963890738245461;-1.9598835900438614e-05
+throughput;2;Tokens per joule;SRM_current_leak_byte_ref;Baseline SRAM leakage current per byte at MEM_temp_ref;-0.00022910793771746942;-0.0002171238153194241;1.1984122398045325e-05
+throughput;2;Tokens per euro;LOG_thickness;Logic die silicon thickness;-0.0002921732211633132;-0.00030288960952482924;-1.0716388361516039e-05
+throughput;2;Interactivity;NOC_energy_bit_hop;On-chip NoC energy per bit per hop;-9.41407995730618e-06;0.0;9.41407995730618e-06
+throughput;2;Throughput;NOC_energy_bit_hop;On-chip NoC energy per bit per hop;-9.414079957306179e-06;0.0;9.414079957306179e-06
+throughput;2;Tokens per euro;SRM_current_leak_byte_ref;Baseline SRAM leakage current per byte at MEM_temp_ref;-8.191052560696723e-05;-7.37696730880113e-05;8.140852518955929e-06
+throughput;2;Interactivity;SRM_storage_density;On-die SRAM areal density;-7.749463663513567e-06;0.0;7.749463663513567e-06
+throughput;2;Throughput;SRM_storage_density;On-die SRAM areal density;-7.749463663513567e-06;0.0;7.749463663513567e-06
+throughput;2;Interactivity;NOC_cycles_hop;NoC router latency per hop;-4.7773670438414595e-05;-4.114809838762248e-05;6.625572050792117e-06
+throughput;2;Throughput;NOC_cycles_hop;NoC router latency per hop;-4.777367043841459e-05;-4.114809838762248e-05;6.62557205079211e-06
+throughput;2;Interactivity;SRM_capacity;On-die SRAM buffer capacity per chiplet;6.573682969739102e-06;0.0;-6.573682969739102e-06
+throughput;2;Throughput;SRM_capacity;On-die SRAM buffer capacity per chiplet;6.573682969739101e-06;0.0;-6.573682969739101e-06
+throughput;2;Interactivity;EXT_energy_bit_c2c;Inter-chiplet link energy per bit;-5.408617318360401e-06;0.0;5.408617318360401e-06
+throughput;2;Throughput;EXT_energy_bit_c2c;Inter-chiplet link energy per bit;-5.4086173183604e-06;0.0;5.4086173183604e-06
+throughput;2;Interactivity;LOG_thickness;Logic die silicon thickness;-4.193986427703926e-06;0.0;4.193986427703926e-06
+throughput;2;Throughput;LOG_thickness;Logic die silicon thickness;-4.193986427703926e-06;0.0;4.193986427703926e-06
+throughput;2;Tokens per euro;NOC_cycles_hop;NoC router latency per hop;-3.152606871996325e-05;-2.7758137132892814e-05;3.7679315870704345e-06
+throughput;2;Tokens per joule;MEM_power_refresh_byte;DRAM full-duty refresh power per byte;-0.00015582638832428987;-0.00015918871632371952;-3.362327999429645e-06
+throughput;2;Tokens per euro;MEM_power_refresh_byte;DRAM full-duty refresh power per byte;-5.5710952218591466e-05;-5.4085727745824074e-05;1.6252244727673923e-06
+throughput;2;Interactivity;SRM_current_leak_byte_ref;Baseline SRAM leakage current per byte at MEM_temp_ref;-1.1757806937744475e-06;0.0;1.1757806937744475e-06
+throughput;2;Throughput;SRM_current_leak_byte_ref;Baseline SRAM leakage current per byte at MEM_temp_ref;-1.1757806937744473e-06;0.0;1.1757806937744473e-06
+throughput;2;Interactivity;MEM_power_refresh_byte;DRAM full-duty refresh power per byte;-7.997001797390609e-07;0.0;7.997001797390609e-07
+throughput;2;Throughput;MEM_power_refresh_byte;DRAM full-duty refresh power per byte;-7.997001797390608e-07;0.0;7.997001797390608e-07
+throughput;2;Tokens per joule;NOC_cycles_hop;NoC router latency per hop;-1.9030739544546246e-06;-1.737872573857231e-06;1.6520138059739354e-07
 throughput;2;Users that fit;EXT_kv_elements_layer;KV elements per token per model layer;-0.9999999999999998;-1.0;-2.220446049250313e-16
 throughput;2;Users that fit;EXT_context_length;Context length per user;-0.9999999999999998;-1.0;-2.220446049250313e-16
 throughput;2;Users that fit;CMP_bytes_kv;Bytes per KV element;-0.9999999999999998;-1.0;-2.220446049250313e-16
 throughput;2;Tokens per euro;MIF_cost_rate_share;Baseline manufacturing share for memory interface;-1.9470714980029657e-16;-0.0;1.9470714980029657e-16
-throughput;2;Interactivity;EXT_eff_power_delivery;Power delivery and converter efficiency;0.0;-0.0;-0.0
-throughput;2;Interactivity;EXT_pue;Data center Power Usage Effectiveness;0.0;-0.0;-0.0
-throughput;2;Interactivity;EXT_cost_energy;Electricity price per joule;0.0;-0.0;-0.0
-throughput;2;Interactivity;EXT_cost_overhead_hour;Operating overhead per hour;0.0;-0.0;-0.0
-throughput;2;Interactivity;EXT_wafer_diameter;Silicon wafer diameter;0.0;-0.0;-0.0
-throughput;2;Interactivity;EXT_util_system;System utilization duty cycle;0.0;-0.0;-0.0
-throughput;2;Interactivity;EXT_current_density_max;Maximum vertical current density;0.0;-0.0;-0.0
-throughput;2;Interactivity;LOG_cost_wafer;Processed 300 mm logic wafer cost;0.0;-0.0;-0.0
-throughput;2;Interactivity;LOG_defect_density;Logic wafer fatal defect density;0.0;-0.0;-0.0
-throughput;2;Interactivity;CMP_compute_density;Compute tile peak areal density;0.0;-0.0;-0.0
-throughput;2;Interactivity;MIF_yield_bond;Yield per 3D vertical bonding step;0.0;-0.0;-0.0
-throughput;2;Interactivity;MIF_cost_bond;3D bonding process cost per memory layer;0.0;-0.0;-0.0
-throughput;2;Interactivity;MEM_cost_wafer;Processed 300 mm DRAM wafer cost;0.0;-0.0;-0.0
-throughput;2;Interactivity;MEM_defect_density;DRAM wafer fatal defect density;0.0;-0.0;-0.0
-throughput;2;Interactivity;STK_lifetime;Economic service STK_lifetime;0.0;-0.0;-0.0
-throughput;2;Interactivity;CMP_voltage_ref;Reference core voltage for timing fit;0.0;-0.0;-0.0
-throughput;2;Interactivity;CMP_freq_max_ref;Maximum clock at reference voltage;0.0;-0.0;-0.0
-throughput;2;Interactivity;CMP_voltage_th;Effective threshold voltage for timing fit;0.0;-0.0;-0.0
-throughput;2;Interactivity;CMP_freq_voltage_exp;Voltage-delay power-law exponent;0.0;-0.0;-0.0
-throughput;2;Interactivity;CMP_freq_area_ref;Reference clock used for hardware area;0.0;-0.0;-0.0
-throughput;2;Interactivity;MIF_rate_ref;Reference rated memory-connection speed;0.0;-0.0;-0.0
-throughput;2;Interactivity;MIF_cost_rate_share;Baseline manufacturing share for memory interface;0.0;-0.0;-0.0
-throughput;2;Interactivity;MIF_cost_rate_exp;Memory-interface manufacturing rate exponent;0.0;-0.0;-0.0
-throughput;2;Throughput;EXT_eff_power_delivery;Power delivery and converter efficiency;0.0;-0.0;-0.0
-throughput;2;Throughput;EXT_pue;Data center Power Usage Effectiveness;0.0;-0.0;-0.0
-throughput;2;Throughput;EXT_cost_energy;Electricity price per joule;0.0;-0.0;-0.0
-throughput;2;Throughput;EXT_cost_overhead_hour;Operating overhead per hour;0.0;-0.0;-0.0
-throughput;2;Throughput;EXT_wafer_diameter;Silicon wafer diameter;0.0;-0.0;-0.0
-throughput;2;Throughput;EXT_util_system;System utilization duty cycle;0.0;-0.0;-0.0
-throughput;2;Throughput;EXT_current_density_max;Maximum vertical current density;0.0;-0.0;-0.0
-throughput;2;Throughput;LOG_cost_wafer;Processed 300 mm logic wafer cost;0.0;-0.0;-0.0
-throughput;2;Throughput;LOG_defect_density;Logic wafer fatal defect density;0.0;-0.0;-0.0
-throughput;2;Throughput;CMP_compute_density;Compute tile peak areal density;0.0;-0.0;-0.0
-throughput;2;Throughput;MIF_yield_bond;Yield per 3D vertical bonding step;0.0;-0.0;-0.0
-throughput;2;Throughput;MIF_cost_bond;3D bonding process cost per memory layer;0.0;-0.0;-0.0
-throughput;2;Throughput;MEM_cost_wafer;Processed 300 mm DRAM wafer cost;0.0;-0.0;-0.0
-throughput;2;Throughput;MEM_defect_density;DRAM wafer fatal defect density;0.0;-0.0;-0.0
-throughput;2;Throughput;STK_lifetime;Economic service STK_lifetime;0.0;-0.0;-0.0
-throughput;2;Throughput;CMP_voltage_ref;Reference core voltage for timing fit;0.0;-0.0;-0.0
-throughput;2;Throughput;CMP_freq_max_ref;Maximum clock at reference voltage;0.0;-0.0;-0.0
-throughput;2;Throughput;CMP_voltage_th;Effective threshold voltage for timing fit;0.0;-0.0;-0.0
-throughput;2;Throughput;CMP_freq_voltage_exp;Voltage-delay power-law exponent;0.0;-0.0;-0.0
-throughput;2;Throughput;CMP_freq_area_ref;Reference clock used for hardware area;0.0;-0.0;-0.0
-throughput;2;Throughput;MIF_rate_ref;Reference rated memory-connection speed;0.0;-0.0;-0.0
-throughput;2;Throughput;MIF_cost_rate_share;Baseline manufacturing share for memory interface;0.0;-0.0;-0.0
-throughput;2;Throughput;MIF_cost_rate_exp;Memory-interface manufacturing rate exponent;0.0;-0.0;-0.0
-throughput;2;Tokens per joule;EXT_eff_power_delivery;Power delivery and converter efficiency;1.0;1.0;0.0
-throughput;2;Tokens per joule;EXT_pue;Data center Power Usage Effectiveness;-1.0;-1.0;0.0
+throughput;2;Tokens per joule;EXT_eff_power_delivery;Power delivery and converter efficiency;1.0;0.9999999999999999;-1.1102230246251565e-16
+throughput;2;Tokens per joule;EXT_pue;Data center Power Usage Effectiveness;-1.0;-0.9999999999999999;1.1102230246251565e-16
+throughput;2;Interactivity;EXT_eff_power_delivery;Power delivery and converter efficiency;0.0;0.0;0.0
+throughput;2;Interactivity;EXT_pue;Data center Power Usage Effectiveness;0.0;0.0;0.0
+throughput;2;Interactivity;EXT_cost_energy;Electricity price per joule;0.0;0.0;0.0
+throughput;2;Interactivity;EXT_cost_overhead_hour;Operating overhead per hour;0.0;0.0;0.0
+throughput;2;Interactivity;EXT_wafer_diameter;Silicon wafer diameter;0.0;0.0;0.0
+throughput;2;Interactivity;EXT_util_system;System utilization duty cycle;0.0;0.0;0.0
+throughput;2;Interactivity;EXT_current_density_max;Maximum vertical current density;0.0;0.0;0.0
+throughput;2;Interactivity;LOG_cost_wafer;Processed 300 mm logic wafer cost;0.0;0.0;0.0
+throughput;2;Interactivity;LOG_defect_density;Logic wafer fatal defect density;0.0;0.0;0.0
+throughput;2;Interactivity;CMP_compute_density;Compute tile peak areal density;0.0;0.0;0.0
+throughput;2;Interactivity;MIF_yield_bond;Yield per 3D vertical bonding step;0.0;0.0;0.0
+throughput;2;Interactivity;MIF_cost_bond;3D bonding process cost per memory layer;0.0;0.0;0.0
+throughput;2;Interactivity;MEM_cost_wafer;Processed 300 mm DRAM wafer cost;0.0;0.0;0.0
+throughput;2;Interactivity;MEM_defect_density;DRAM wafer fatal defect density;0.0;0.0;0.0
+throughput;2;Interactivity;STK_lifetime;Economic service STK_lifetime;0.0;0.0;0.0
+throughput;2;Interactivity;CMP_voltage_ref;Reference core voltage for timing fit;0.0;0.0;0.0
+throughput;2;Interactivity;CMP_freq_max_ref;Maximum clock at reference voltage;0.0;0.0;0.0
+throughput;2;Interactivity;CMP_voltage_th;Effective threshold voltage for timing fit;0.0;0.0;0.0
+throughput;2;Interactivity;CMP_freq_voltage_exp;Voltage-delay power-law exponent;0.0;0.0;0.0
+throughput;2;Interactivity;CMP_freq_area_ref;Reference clock used for hardware area;0.0;0.0;0.0
+throughput;2;Interactivity;MIF_rate_ref;Reference rated memory-connection speed;0.0;0.0;0.0
+throughput;2;Interactivity;MIF_cost_rate_share;Baseline manufacturing share for memory interface;0.0;0.0;0.0
+throughput;2;Interactivity;MIF_cost_rate_exp;Memory-interface manufacturing rate exponent;0.0;0.0;0.0
+throughput;2;Throughput;EXT_eff_power_delivery;Power delivery and converter efficiency;0.0;0.0;0.0
+throughput;2;Throughput;EXT_pue;Data center Power Usage Effectiveness;0.0;0.0;0.0
+throughput;2;Throughput;EXT_cost_energy;Electricity price per joule;0.0;0.0;0.0
+throughput;2;Throughput;EXT_cost_overhead_hour;Operating overhead per hour;0.0;0.0;0.0
+throughput;2;Throughput;EXT_wafer_diameter;Silicon wafer diameter;0.0;0.0;0.0
+throughput;2;Throughput;EXT_util_system;System utilization duty cycle;0.0;0.0;0.0
+throughput;2;Throughput;EXT_current_density_max;Maximum vertical current density;0.0;0.0;0.0
+throughput;2;Throughput;LOG_cost_wafer;Processed 300 mm logic wafer cost;0.0;0.0;0.0
+throughput;2;Throughput;LOG_defect_density;Logic wafer fatal defect density;0.0;0.0;0.0
+throughput;2;Throughput;CMP_compute_density;Compute tile peak areal density;0.0;0.0;0.0
+throughput;2;Throughput;MIF_yield_bond;Yield per 3D vertical bonding step;0.0;0.0;0.0
+throughput;2;Throughput;MIF_cost_bond;3D bonding process cost per memory layer;0.0;0.0;0.0
+throughput;2;Throughput;MEM_cost_wafer;Processed 300 mm DRAM wafer cost;0.0;0.0;0.0
+throughput;2;Throughput;MEM_defect_density;DRAM wafer fatal defect density;0.0;0.0;0.0
+throughput;2;Throughput;STK_lifetime;Economic service STK_lifetime;0.0;0.0;0.0
+throughput;2;Throughput;CMP_voltage_ref;Reference core voltage for timing fit;0.0;0.0;0.0
+throughput;2;Throughput;CMP_freq_max_ref;Maximum clock at reference voltage;0.0;0.0;0.0
+throughput;2;Throughput;CMP_voltage_th;Effective threshold voltage for timing fit;0.0;0.0;0.0
+throughput;2;Throughput;CMP_freq_voltage_exp;Voltage-delay power-law exponent;0.0;0.0;0.0
+throughput;2;Throughput;CMP_freq_area_ref;Reference clock used for hardware area;0.0;0.0;0.0
+throughput;2;Throughput;MIF_rate_ref;Reference rated memory-connection speed;0.0;0.0;0.0
+throughput;2;Throughput;MIF_cost_rate_share;Baseline manufacturing share for memory interface;0.0;0.0;0.0
+throughput;2;Throughput;MIF_cost_rate_exp;Memory-interface manufacturing rate exponent;0.0;0.0;0.0
 throughput;2;Tokens per joule;EXT_cost_energy;Electricity price per joule;-0.0;-0.0;0.0
 throughput;2;Tokens per joule;EXT_cost_overhead_hour;Operating overhead per hour;-0.0;-0.0;0.0
 throughput;2;Tokens per joule;EXT_wafer_diameter;Silicon wafer diameter;-0.0;-0.0;0.0
