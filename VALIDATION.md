@@ -24,8 +24,12 @@
   area use 0.494) instead of ×1.5 (0.539, red), so no iteration exceeds any limit. Throughput
   step 2 (die area ×1.1): 26.5 users, 40,213 /s (×2.5), cost/token −48 %, die 772 mm². Interactive
   steps unchanged (step 1: 2,149 /s, step 2: 4,963 /s).
-- Finite differences: the test suite's +0.01 % re-solve checks pass; a broader central-difference
-  check (chiplet level, SRAM and utilisation inputs on all five designs) was still running at commit.
+- Finite differences: the test suite's +0.01 % re-solve checks pass, and a central-difference check
+  of the KPI DSM (chiplet level, SRAM and utilisation inputs on all five iteration designs, 375
+  cells) gives 0 mismatches and no unavailable cells.
+- SRAM 512 MB / 90 % vs 64 MB / 50 % on the same designs: interactivity and throughput +2.2 % and
+  +1.3 % in the two memory-bound designs (0 elsewhere), energy/token −0.4 to −1.9 %, cost/token
+  +0.3 to +2.1 % (larger die), users unchanged.
 
 # Validation — 11 December 2026 (clock check, tile-area limit; from the model audit)
 
